@@ -206,7 +206,7 @@
                 { "href": "/p/production-recipes", "text": { "en": "All recipes", "fa": "همه فرمول‌ها" } }
               ]
             },
-            { "id": "items", "component": "def:production-recipe-items", "inputs": { "asked": "?f.productionRecipeId=eq:{{params.id|url}}" } }
+            { "id": "items", "component": "def:production-recipe-items", "asked": "?f.productionRecipeId=eq:{{params.id|url}}" }
           ]
         },
         "reads": {

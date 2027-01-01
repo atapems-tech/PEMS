@@ -142,18 +142,14 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "href": "/services/sport-registration/new?activity={{params.id}}",
-                    "permission": "services.sport-registration.create",
-                    "text": { "fa": "ثبت‌نام", "en": "Register" }
-                  },
-                  { "href": "/services/sport-activity-plan", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "href": "/services/sport-registration/new?activity={{params.id}}",
+                  "permission": "services.sport-registration.create",
+                  "text": { "fa": "ثبت‌نام", "en": "Register" }
+                },
+                { "href": "/services/sport-activity-plan", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "totals",

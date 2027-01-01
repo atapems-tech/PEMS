@@ -100,7 +100,9 @@
               "id": "btn-assess",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" }, "icon": "bi-plus-lg", "href": "/f/equipment-criticality-assess" }
+              "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" },
+              "icon": "bi-plus-lg",
+              "href": "/f/equipment-criticality-assess"
             }
           ],
           "content": [

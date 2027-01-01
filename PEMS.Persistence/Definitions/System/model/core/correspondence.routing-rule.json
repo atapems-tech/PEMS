@@ -174,12 +174,10 @@
               "id": "settings",
               "component": "side-panel-nav",
               "settings": { "variant": "rail" },
-              "inputs": {
-                "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
-                "showHeading": true,
-                "current": "rules",
-                "items": [{ "use": "correspondence.settings-pages" }]
-              }
+              "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
+              "showHeading": true,
+              "current": "rules",
+              "items": [{ "use": "correspondence.settings-pages" }]
             }
           ],
           "content": [

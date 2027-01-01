@@ -1140,7 +1140,7 @@
                 "blocks": [{ "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستور کارها" } }, { "use": "calendar-link" }]
               }
             },
-            { "id": "list", "component": "def:work-order-mine", "inputs": { "asked": "?" }, "filtered": ["status", "equipmentId"] }
+            { "id": "list", "component": "def:work-order-mine", "asked": "?", "filtered": ["status", "equipmentId"] }
           ]
         },
         "reads": {
@@ -2233,14 +2233,15 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/work-orders" }
+              "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+              "href": "/p/work-orders"
             }
           ],
           "content": [
             {
               "id": "stepper",
               "component": "stepper",
-              "inputs": { "label": { "en": "Work order stages", "fa": "مراحل دستور کار" } },
+              "label": { "en": "Work order stages", "fa": "مراحل دستور کار" },
               "bindings": { "steps": { "source": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=stages", "labelField": "label", "stateField": "state" } }
             },
             {
@@ -2271,7 +2272,7 @@
                 { "key": "totalCost", "label": { "en": "Total maintenance cost", "fa": "کل هزینه نگهداری" }, "type": "number" }
               ]
             },
-            { "id": "actions", "component": "def:work-order-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "actions", "component": "def:work-order-head", "asked": "?f.id={{params.id|url}}" },
             {
               "use": "work.workflow-part",
               "grid": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=instance",
@@ -2346,18 +2347,18 @@
               ]
             },
             { "id": "h-status-history", "blocks": [{ "level": 6, "text": { "en": "Status history / business audit", "fa": "تاریخچه‌ی وضعیت / ممیزی کسب‌وکار" } }] },
-            { "id": "status-history", "component": "def:work-order-status-history", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "status-history", "component": "def:work-order-status-history", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-review", "blocks": [{ "level": 6, "text": { "en": "Multi-discipline review", "fa": "بازبینی چند-دیسیپلینه" } }] },
-            { "id": "review", "component": "def:work-order-review", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "findings", "component": "def:work-order-findings", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "review", "component": "def:work-order-review", "asked": "?f.id={{params.id|url}}" },
+            { "id": "findings", "component": "def:work-order-findings", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-labor", "blocks": [{ "level": 6, "text": { "en": "Labor", "fa": "ساعت‌کار واقعی" } }] },
-            { "id": "labor", "component": "def:work-order-labor", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
+            { "id": "labor", "component": "def:work-order-labor", "asked": "?f.workOrderId=eq:{{params.id|url}}" },
             { "id": "h-spares", "blocks": [{ "level": 6, "text": { "en": "Spare parts used", "fa": "قطعات یدکی مصرفی" } }] },
-            { "id": "spares", "component": "def:work-order-spares", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
+            { "id": "spares", "component": "def:work-order-spares", "asked": "?f.workOrderId=eq:{{params.id|url}}" },
             { "id": "h-tasks", "blocks": [{ "level": 6, "text": { "en": "Tasks", "fa": "وظایف" } }] },
-            { "id": "tasks", "component": "def:work-order-tasks", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
+            { "id": "tasks", "component": "def:work-order-tasks", "asked": "?f.workOrderId=eq:{{params.id|url}}" },
             { "id": "h-skills", "blocks": [{ "level": 6, "text": { "en": "Required skills", "fa": "مهارت‌های موردنیاز" } }] },
-            { "id": "skills", "component": "def:work-order-skills", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } },
+            { "id": "skills", "component": "def:work-order-skills", "asked": "?f.workOrderId=eq:{{params.id|url}}" },
             { "id": "h-materials", "blocks": [{ "level": 6, "text": { "en": "Required materials", "fa": "متریال موردنیاز" } }] },
             {
               "id": "materials",
@@ -2411,7 +2412,7 @@
               "idField": null
             },
             { "id": "h-crew", "blocks": [{ "level": 6, "text": { "en": "Crew", "fa": "گروه کاری" } }] },
-            { "id": "crews", "component": "def:work-order-crews", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "crews", "component": "def:work-order-crews", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

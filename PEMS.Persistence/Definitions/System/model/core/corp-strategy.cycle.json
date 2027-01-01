@@ -159,7 +159,7 @@
                 { "href": "/p/corp-strategy-cycle", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "factor", "component": "def:corp-strategy-factor-grid", "inputs": { "asked": "?f.cycleId={{params.id|url}}" } },
+            { "id": "factor", "component": "def:corp-strategy-factor-grid", "asked": "?f.cycleId={{params.id|url}}" },
             {
               "id": "factor-new",
               "blocks": [{ "href": "/f/corp-strategy-factor?cycle={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]

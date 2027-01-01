@@ -106,7 +106,10 @@
           { "key": "isActive", "width": 80 }
         ],
         "width": 100,
-        "buttons": [{ "key": "edit", "url": "/f/asset/{id}", "permission": "Equipment.Edit" }, { "key": "toggle", "url": "/a/asset-toggle-active", "permission": "Equipment.Edit" }],
+        "buttons": [
+          { "key": "edit", "url": "/f/asset/{id}", "permission": "Equipment.Edit" },
+          { "key": "toggle", "url": "/a/asset-toggle-active", "permission": "Equipment.Edit" }
+        ],
         "buttonsWidth": 200,
         "args": { "newUrl": "/f/asset", "newPermission": "Equipment.Create", "newLabel": { "en": "New asset", "fa": "دارایی جدید" } },
         "rows": {
@@ -244,9 +247,9 @@
                 { "href": "/p/assets", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "work-orders", "component": "def:asset-work-orders", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "inspections", "component": "def:asset-inspections", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "failures", "component": "def:asset-failures", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "work-orders", "component": "def:asset-work-orders", "asked": "?f.id={{params.id|url}}" },
+            { "id": "inspections", "component": "def:asset-inspections", "asked": "?f.id={{params.id|url}}" },
+            { "id": "failures", "component": "def:asset-failures", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

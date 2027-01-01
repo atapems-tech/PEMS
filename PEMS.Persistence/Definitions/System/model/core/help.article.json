@@ -735,12 +735,7 @@
               "inputId": "help-filters",
               "resetUrl": "/p/help"
             },
-            {
-              "id": "articles",
-              "component": "def:help-articles-grid",
-              "inputs": { "asked": "?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}" },
-              "filtered": ["categoryId"]
-            }
+            { "id": "articles", "component": "def:help-articles-grid", "asked": "?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}", "filtered": ["categoryId"] }
           ]
         },
         "reads": {
@@ -769,20 +764,13 @@
         "title": { "en": "Help article", "fa": "مقاله‌ی راهنما" },
         "parts": {
           "content": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Help Center", "fa": "مرکز راهنما" }, "href": "/p/help" }
-            },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Help Center", "fa": "مرکز راهنما" }, "href": "/p/help" },
             {
               "id": "ask",
               "component": "button",
               "settings": {},
-              "inputs": {
-                "label": { "en": "Ask PEMS AI about this article", "fa": "پرسش از هوش مصنوعی PEMS درباره‌ی این مقاله" },
-                "href": "/f/help-ask?articleCode={{params.code|url}}"
-              }
+              "label": { "en": "Ask PEMS AI about this article", "fa": "پرسش از هوش مصنوعی PEMS درباره‌ی این مقاله" },
+              "href": "/f/help-ask?articleCode={{params.code|url}}"
             },
             {
               "id": "head",
@@ -799,7 +787,7 @@
               ]
             },
             { "id": "h-related", "blocks": [{ "level": 6, "text": { "en": "Related Help", "fa": "راهنمای مرتبط" } }] },
-            { "id": "related", "component": "def:help-article-related", "inputs": { "asked": "?f.code={{params.code|url}}" } }
+            { "id": "related", "component": "def:help-article-related", "asked": "?f.code={{params.code|url}}" }
           ]
         },
         "reads": {

@@ -1,25 +1,7 @@
-"""The regions of a page: its parts written out, its list, its filters. Standard library only."""
+"""The regions of a page: its list, its records. Standard library only."""
 from __future__ import annotations
 
-import filtered_parts
-import part_shapes
-from section_words import BLOCKS, LIST, LIST_PAGE, PART, TABLE, TILES, TITLED, parts_of
-
-def whole_parts(regions):
-    """The regions with their short parts written out, after the filters they follow: `blocks` is a part of texts and links, `tiles` a row of figures of one
-    source, each tile with the field its `value` shows."""
-    def parts(p):
-        if not isinstance(p, dict) or "component" in p or not (BLOCKS in p or TILES in p):
-            return [part_shapes.whole_part(p)]
-        if BLOCKS in p:
-            return [{**{k: v for k, v in p.items() if k != BLOCKS}, "component": "content-blocks", "inputs": {"id": p["id"], BLOCKS: p[BLOCKS]}}]
-        all_of = {k: v for k, v in p.items() if k not in (TILES, "source")}
-        return [{**all_of, **{k: v for k, v in tile.items() if k in PART}, "component": "kpi-tile",
-            "inputs": {k: v for k, v in tile.items() if k not in PART and k != "value"},
-                 "bindings": {"record": {"source": p["source"], "first": True, "map": {"value": tile["value"]}}}} for tile in p[TILES]]
-    regions = filtered_parts.whole_regions(regions)
-    return ({name: [w for p in some for w in parts(p)] if isinstance(some, list) else some for name, some in regions.items()} if isinstance(regions, dict)
-        else regions)
+from section_words import LIST, LIST_PAGE, TABLE, TITLED, parts_of
 
 
 def list_part(regions) -> dict | None:

@@ -151,7 +151,9 @@
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": { "action": "instrument-export", "label": { "en": "Export", "fa": "خروجی" }, "icon": "bi-download" }
+              "action": "instrument-export",
+              "label": { "en": "Export", "fa": "خروجی" },
+              "icon": "bi-download"
             },
             { "id": "list", "list": "def:entity-list" }
           ]
@@ -487,11 +489,11 @@
                 { "href": "/p/instruments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "calibrations", "component": "def:instrument-calibrations", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "alarms", "component": "def:instrument-alarms", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } },
-            { "id": "cause-effects", "component": "def:instrument-cause-effects", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "control-loop", "component": "def:instrument-control-loop", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } },
-            { "id": "io-points", "component": "def:instrument-io-points", "inputs": { "asked": "?f.instrumentId=eq:{{params.id|url}}" } }
+            { "id": "calibrations", "component": "def:instrument-calibrations", "asked": "?f.id={{params.id|url}}" },
+            { "id": "alarms", "component": "def:instrument-alarms", "asked": "?f.instrumentId=eq:{{params.id|url}}" },
+            { "id": "cause-effects", "component": "def:instrument-cause-effects", "asked": "?f.id={{params.id|url}}" },
+            { "id": "control-loop", "component": "def:instrument-control-loop", "asked": "?f.instrumentId=eq:{{params.id|url}}" },
+            { "id": "io-points", "component": "def:instrument-io-points", "asked": "?f.instrumentId=eq:{{params.id|url}}" }
           ]
         },
         "reads": {

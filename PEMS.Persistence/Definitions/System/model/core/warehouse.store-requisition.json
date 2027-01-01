@@ -558,8 +558,8 @@
                 { "href": "/p/store-requisitions", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "lines", "component": "def:store-requisition-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "history", "component": "def:store-requisition-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "lines", "component": "def:store-requisition-lines", "asked": "?f.id={{params.id|url}}" },
+            { "id": "history", "component": "def:store-requisition-history", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
@@ -637,7 +637,7 @@
                 }
               ]
             },
-            { "id": "lines", "component": "def:warehouse-intake-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "lines", "component": "def:warehouse-intake-lines", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "after-lines",
               "record": "/d/warehouse-intake-header",

@@ -548,9 +548,9 @@
                 { "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "runs", "component": "def:production-order-runs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "runs", "component": "def:production-order-runs", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-shortage", "blocks": [{ "text": { "en": "Material availability & shortage check (ATP)", "fa": "کنترل موجودی و کمبود مواد (ATP)" }, "level": 3 }] },
-            { "id": "shortage", "component": "def:production-order-shortage", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "shortage", "component": "def:production-order-shortage", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
@@ -628,9 +628,9 @@
               ]
             },
             { "id": "h-load", "blocks": [{ "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
-            { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?" }, "filtered": true },
+            { "id": "load", "component": "def:production-work-center-load", "asked": "?", "filtered": true },
             { "id": "h-mps", "blocks": [{ "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }] },
-            { "id": "schedule", "component": "def:production-schedule-schedule", "inputs": { "asked": "?" }, "filtered": ["from", "to", "workCenterId"] }
+            { "id": "schedule", "component": "def:production-schedule-schedule", "asked": "?", "filtered": ["from", "to", "workCenterId"] }
           ]
         },
         "reads": {

@@ -235,7 +235,7 @@
                 { "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "lines", "component": "def:qc-itp-line-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "lines", "component": "def:qc-itp-line-items", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

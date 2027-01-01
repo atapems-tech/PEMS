@@ -16,7 +16,7 @@ from section_words import (
     details_of, inputs, line, names_of,
     norm, over, parts_of, provider_of, same, size, standard, told, unsaid, whole_field, with_options,
 )
-from section_parts import list_args, list_part, shown_parts, whole_parts, with_list
+from section_parts import list_args, list_part, shown_parts, with_list
 from adopted_columns import column_of, short_storage, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
     ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, CREATE, EXPORT, FIELD, Model, ON_ROWS, PAGES, Places, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
@@ -76,7 +76,7 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
     out = over({"layout": PAGES.get(section)}, {k: v for k, v in e.items() if k not in PAGE_OWN})
     names = m.names(key, e.get("rows"))
     if "parts" in e:
-        e = {**e, "parts": whole_parts(e["parts"])}
+        e = {**e, "parts": part_shapes.whole_regions(e["parts"])}
     if isinstance(block := e.get("details"), dict) and "payload" not in block:
         out["details"] = {k: v for k, v in member(block, page(m, section, key + DETAILS, {k: v for k, v in block.items() if k != "version"}), None).items()
             if k != "version"}
@@ -230,3 +230,4 @@ def own_page(kind: str, payload: dict) -> str | None:
 
 # the short parts read this file, so they come last
 import form_steps  # noqa: E402
+import part_shapes  # noqa: E402

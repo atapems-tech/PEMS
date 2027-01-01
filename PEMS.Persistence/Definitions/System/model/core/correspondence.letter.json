@@ -780,10 +780,7 @@
         "approver": { "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver", "where": { "status": "Pending" } } } },
         "sign": {
           "where": { "signed-by": null, "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" } },
-          "message": {
-            "fa": "فقط امضاکنندگان تعیین‌شده‌ی نامه می‌توانند آن را امضا کنند، و فقط یک بار.",
-            "en": "Only the named signers of the letter may sign it, and only once."
-          }
+          "message": { "fa": "فقط امضاکنندگان تعیین‌شده‌ی نامه می‌توانند آن را امضا کنند، و فقط یک بار.", "en": "Only the named signers of the letter may sign it, and only once." }
         },
         "decide": { "anyOf": ["manage", "approver"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "archive": {
@@ -1116,56 +1113,46 @@
               "id": "compose",
               "component": "menu",
               "settings": { "variant": "cta" },
-              "inputs": {
-                "label": { "en": "Compose", "fa": "ایجاد نامه" },
-                "icon": "bi-pencil-square",
-                "items": [
-                  { "label": { "en": "Internal letter", "fa": "نامه داخلی" }, "href": "/f/letter-compose?letterType=Internal", "icon": "bi-building" },
-                  { "label": { "en": "Outgoing letter", "fa": "نامه صادره" }, "href": "/f/letter-compose?letterType=Outgoing", "icon": "bi-send" },
-                  { "label": { "en": "Register incoming letter", "fa": "ثبت نامه وارده" }, "href": "/f/letter-register-incoming", "icon": "bi-box-arrow-in-down" }
-                ]
-              }
+              "label": { "en": "Compose", "fa": "ایجاد نامه" },
+              "icon": "bi-pencil-square",
+              "items": [
+                { "label": { "en": "Internal letter", "fa": "نامه داخلی" }, "href": "/f/letter-compose?letterType=Internal", "icon": "bi-building" },
+                { "label": { "en": "Outgoing letter", "fa": "نامه صادره" }, "href": "/f/letter-compose?letterType=Outgoing", "icon": "bi-send" },
+                { "label": { "en": "Register incoming letter", "fa": "ثبت نامه وارده" }, "href": "/f/letter-register-incoming", "icon": "bi-box-arrow-in-down" }
+              ]
             },
             {
               "id": "folders",
               "component": "side-panel-nav",
               "settings": { "hideZero": true, "variant": "rail" },
-              "inputs": {
-                "label": { "en": "Folders", "fa": "پوشه‌ها" },
-                "current": "{{params.folder}}",
-                "defaultKey": "Active",
-                "items": [
-                  { "label": { "en": "Active correspondence", "fa": "مکاتبات فعال" }, "href": "/p/letters", "key": "Active", "icon": "bi-collection" },
-                  { "label": { "en": "Inbox", "fa": "صندوق ورودی" }, "href": "/p/letters?folder=Inbox", "key": "Inbox", "icon": "bi-inbox", "countTone": "accent" },
-                  {
-                    "label": { "en": "Referred to me", "fa": "ارجاع‌شده به من" },
-                    "href": "/p/letters?folder=Shared",
-                    "key": "Shared",
-                    "icon": "bi-signpost-split",
-                    "countTone": "danger"
-                  },
-                  { "label": { "en": "Sent", "fa": "ارسال‌شده" }, "href": "/p/letters?folder=Sent", "key": "Sent", "icon": "bi-send" },
-                  {
-                    "label": { "en": "Drafts", "fa": "پیش‌نویس" },
-                    "href": "/p/letters?folder=Drafts",
-                    "key": "Drafts",
-                    "icon": "bi-file-earmark",
-                    "countTone": "neutral"
-                  },
-                  { "label": { "en": "Starred", "fa": "ستاره‌دار" }, "href": "/p/letters?folder=Starred", "key": "Starred", "icon": "bi-star" },
-                  { "label": { "en": "My archive", "fa": "آرشیو من" }, "href": "/p/letters?folder=Archive", "key": "Archive", "icon": "bi-archive" },
-                  { "label": { "en": "Trash", "fa": "سطل زباله" }, "href": "/p/letters?folder=Trash", "key": "Trash", "icon": "bi-trash" },
-                  {
-                    "label": { "en": "Delegated", "fa": "تفویض‌شده" },
-                    "href": "/p/letters?folder=Delegated",
-                    "key": "Delegated",
-                    "icon": "bi-person-badge",
-                    "hideWhenZero": true,
-                    "countTone": "warning"
-                  },
-                  { "label": { "en": "All messages", "fa": "همه مکاتبات" }, "href": "/p/letters?folder=All", "key": "All", "icon": "bi-envelope" }
-                ]
-              },
+              "label": { "en": "Folders", "fa": "پوشه‌ها" },
+              "current": "{{params.folder}}",
+              "defaultKey": "Active",
+              "items": [
+                { "label": { "en": "Active correspondence", "fa": "مکاتبات فعال" }, "href": "/p/letters", "key": "Active", "icon": "bi-collection" },
+                { "label": { "en": "Inbox", "fa": "صندوق ورودی" }, "href": "/p/letters?folder=Inbox", "key": "Inbox", "icon": "bi-inbox", "countTone": "accent" },
+                {
+                  "label": { "en": "Referred to me", "fa": "ارجاع‌شده به من" },
+                  "href": "/p/letters?folder=Shared",
+                  "key": "Shared",
+                  "icon": "bi-signpost-split",
+                  "countTone": "danger"
+                },
+                { "label": { "en": "Sent", "fa": "ارسال‌شده" }, "href": "/p/letters?folder=Sent", "key": "Sent", "icon": "bi-send" },
+                { "label": { "en": "Drafts", "fa": "پیش‌نویس" }, "href": "/p/letters?folder=Drafts", "key": "Drafts", "icon": "bi-file-earmark", "countTone": "neutral" },
+                { "label": { "en": "Starred", "fa": "ستاره‌دار" }, "href": "/p/letters?folder=Starred", "key": "Starred", "icon": "bi-star" },
+                { "label": { "en": "My archive", "fa": "آرشیو من" }, "href": "/p/letters?folder=Archive", "key": "Archive", "icon": "bi-archive" },
+                { "label": { "en": "Trash", "fa": "سطل زباله" }, "href": "/p/letters?folder=Trash", "key": "Trash", "icon": "bi-trash" },
+                {
+                  "label": { "en": "Delegated", "fa": "تفویض‌شده" },
+                  "href": "/p/letters?folder=Delegated",
+                  "key": "Delegated",
+                  "icon": "bi-person-badge",
+                  "hideWhenZero": true,
+                  "countTone": "warning"
+                },
+                { "label": { "en": "All messages", "fa": "همه مکاتبات" }, "href": "/p/letters?folder=All", "key": "All", "icon": "bi-envelope" }
+              ],
               "bindings": {
                 "record": {
                   "source": "/d/letter-counts",
@@ -1178,35 +1165,33 @@
               "id": "workflow",
               "component": "side-panel-nav",
               "settings": { "hideZero": true, "variant": "rail" },
-              "inputs": {
-                "label": { "en": "Approval workflow", "fa": "گردش تأیید" },
-                "showHeading": true,
-                "current": "{{params.status}}",
-                "items": [
-                  {
-                    "label": { "en": "Under review", "fa": "در حال بازبینی" },
-                    "href": "/p/letters?folder=All&status=PendingApproval",
-                    "key": "PendingApproval",
-                    "icon": "bi-hourglass-split",
-                    "countTone": "warning"
-                  },
-                  {
-                    "label": { "en": "Returned", "fa": "برگشت‌خورده" },
-                    "href": "/p/letters?folder=All&status=ReturnedForRevision",
-                    "key": "ReturnedForRevision",
-                    "icon": "bi-arrow-return-left",
-                    "countTone": "danger"
-                  },
-                  {
-                    "label": { "en": "Approved", "fa": "تأییدشده" },
-                    "href": "/p/letters?folder=All&status=Approved",
-                    "key": "Approved",
-                    "icon": "bi-check2-square",
-                    "countTone": "neutral"
-                  },
-                  { "label": { "en": "Referred to me", "fa": "ارجاع‌شده به من" }, "href": "/p/letter-my-referrals", "icon": "bi-people", "countTone": "accent" }
-                ]
-              },
+              "label": { "en": "Approval workflow", "fa": "گردش تأیید" },
+              "showHeading": true,
+              "current": "{{params.status}}",
+              "items": [
+                {
+                  "label": { "en": "Under review", "fa": "در حال بازبینی" },
+                  "href": "/p/letters?folder=All&status=PendingApproval",
+                  "key": "PendingApproval",
+                  "icon": "bi-hourglass-split",
+                  "countTone": "warning"
+                },
+                {
+                  "label": { "en": "Returned", "fa": "برگشت‌خورده" },
+                  "href": "/p/letters?folder=All&status=ReturnedForRevision",
+                  "key": "ReturnedForRevision",
+                  "icon": "bi-arrow-return-left",
+                  "countTone": "danger"
+                },
+                {
+                  "label": { "en": "Approved", "fa": "تأییدشده" },
+                  "href": "/p/letters?folder=All&status=Approved",
+                  "key": "Approved",
+                  "icon": "bi-check2-square",
+                  "countTone": "neutral"
+                },
+                { "label": { "en": "Referred to me", "fa": "ارجاع‌شده به من" }, "href": "/p/letter-my-referrals", "icon": "bi-people", "countTone": "accent" }
+              ],
               "bindings": {
                 "record": {
                   "source": "/d/letter-counts",
@@ -1219,14 +1204,12 @@
               "id": "tags",
               "component": "side-panel-nav",
               "settings": { "variant": "rail" },
-              "inputs": {
-                "label": { "en": "Tags", "fa": "برچسب‌ها" },
-                "showHeading": true,
-                "headingHref": "/p/letter-tags",
-                "headingIcon": "bi-gear",
-                "current": "{{params.tagId}}",
-                "emptyText": { "en": "No tags yet", "fa": "هنوز برچسبی وجود ندارد" }
-              },
+              "label": { "en": "Tags", "fa": "برچسب‌ها" },
+              "showHeading": true,
+              "headingHref": "/p/letter-tags",
+              "headingIcon": "bi-gear",
+              "current": "{{params.tagId}}",
+              "emptyText": { "en": "No tags yet", "fa": "هنوز برچسبی وجود ندارد" },
               "bindings": {
                 "navItems": {
                   "source": "/d/cartable-tag-list",
@@ -1247,14 +1230,12 @@
               "id": "rail-footer",
               "component": "side-panel-nav",
               "settings": { "variant": "rail-footer" },
-              "inputs": {
-                "label": { "en": "Cartable tools", "fa": "ابزارهای کارتابل" },
-                "items": [
-                  { "label": { "en": "Dashboard", "fa": "داشبورد" }, "href": "/p/letter-dashboard", "icon": "bi-speedometer2" },
-                  { "label": { "en": "Reports", "fa": "گزارش‌ها" }, "href": "/p/letter-cartable-report", "icon": "bi-bar-chart" },
-                  { "label": { "en": "Settings", "fa": "تنظیمات" }, "href": "/p/letter-settings", "icon": "bi-sliders" }
-                ]
-              }
+              "label": { "en": "Cartable tools", "fa": "ابزارهای کارتابل" },
+              "items": [
+                { "label": { "en": "Dashboard", "fa": "داشبورد" }, "href": "/p/letter-dashboard", "icon": "bi-speedometer2" },
+                { "label": { "en": "Reports", "fa": "گزارش‌ها" }, "href": "/p/letter-cartable-report", "icon": "bi-bar-chart" },
+                { "label": { "en": "Settings", "fa": "تنظیمات" }, "href": "/p/letter-settings", "icon": "bi-sliders" }
+              ]
             }
           ],
           "toolbar": [
@@ -1262,32 +1243,28 @@
               "id": "view-switch",
               "component": "side-panel-nav",
               "settings": { "variant": "segmented" },
-              "inputs": {
-                "label": { "en": "View mode", "fa": "حالت نمایش" },
-                "current": "{{params.view}}",
-                "defaultKey": "flat",
-                "items": [
-                  { "label": { "en": "Flat view", "fa": "نمای تخت" }, "href": "/p/letters?view=flat&folder={{params.folder|url}}", "key": "flat", "icon": "bi-list-ul" },
-                  {
-                    "label": { "en": "Thread view", "fa": "نمای گفتگو" },
-                    "href": "/p/letters?view=thread&folder={{params.folder|url}}",
-                    "key": "thread",
-                    "icon": "bi-diagram-3"
-                  }
-                ]
-              }
+              "label": { "en": "View mode", "fa": "حالت نمایش" },
+              "current": "{{params.view}}",
+              "defaultKey": "flat",
+              "items": [
+                { "label": { "en": "Flat view", "fa": "نمای تخت" }, "href": "/p/letters?view=flat&folder={{params.folder|url}}", "key": "flat", "icon": "bi-list-ul" },
+                {
+                  "label": { "en": "Thread view", "fa": "نمای گفتگو" },
+                  "href": "/p/letters?view=thread&folder={{params.folder|url}}",
+                  "key": "thread",
+                  "icon": "bi-diagram-3"
+                }
+              ]
             },
             { "id": "actions", "blocks": [{ "href": "/p/letter-templates", "text": { "en": "Templates", "fa": "قالب‌ها" } }] },
             {
               "id": "empty-trash",
               "component": "action-button",
               "settings": { "tone": "danger" },
-              "inputs": {
-                "action": "letter-empty-trash",
-                "label": { "en": "Empty trash", "fa": "خالی‌کردن سطل" },
-                "confirm": { "en": "Remove everything in your trash for good?", "fa": "همه‌ی نامه‌های سطل زباله برای همیشه حذف شوند؟" },
-                "icon": "bi-trash3"
-              },
+              "action": "letter-empty-trash",
+              "label": { "en": "Empty trash", "fa": "خالی‌کردن سطل" },
+              "confirm": { "en": "Remove everything in your trash for good?", "fa": "همه‌ی نامه‌های سطل زباله برای همیشه حذف شوند؟" },
+              "icon": "bi-trash3",
               "bindings": { "record": { "source": "/d/letter-counts", "first": true, "showWhen": "params.folder == 'Trash' and record.trash > 0", "map": {} } }
             }
           ],
@@ -4563,9 +4540,10 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral", "css": "pems-btn--floating" },
-              "inputs": { "label": { "en": "Correspondence", "fa": "مکاتبات" }, "href": "/p/letters" }
+              "label": { "en": "Correspondence", "fa": "مکاتبات" },
+              "href": "/p/letters"
             },
-            { "id": "actions", "component": "def:letter-head-actions", "inputs": { "asked": "?f.id={{params.id|url}}" }, "filtered": ["id"] }
+            { "id": "actions", "component": "def:letter-head-actions", "asked": "?f.id={{params.id|url}}", "filtered": ["id"] }
           ],
           "summary": [
             {
@@ -4658,7 +4636,9 @@
               "id": "approval-stepper",
               "component": "stepper",
               "settings": { "variant": "icons" },
-              "inputs": { "label": { "en": "Approval chain", "fa": "زنجیره تأیید" }, "hideWhenEmpty": true, "steps": [] },
+              "label": { "en": "Approval chain", "fa": "زنجیره تأیید" },
+              "hideWhenEmpty": true,
+              "steps": [],
               "bindings": { "steps": { "source": "/d/letter-steps", "labelField": "approver", "detailField": "status", "stateField": "stepState" } },
               "filtered": ["id"]
             }
@@ -4756,42 +4736,42 @@
               "id": "recipients",
               "tab": { "key": "recipients", "label": { "en": "Recipients", "fa": "گیرندگان" }, "icon": "bi-people", "showCount": true },
               "component": "def:letter-recipients",
-              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "asked": "?f.id={{params.id|url}}",
               "filtered": ["id"]
             },
             {
               "id": "referrals",
               "tab": { "key": "referrals", "label": { "en": "Referrals", "fa": "ارجاع‌ها" }, "icon": "bi-forward", "showCount": true },
               "component": "def:letter-referrals",
-              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "asked": "?f.id={{params.id|url}}",
               "filtered": ["id"]
             },
             {
               "id": "attachments",
               "tab": { "key": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" }, "icon": "bi-paperclip", "showCount": true },
               "component": "def:letter-attachments",
-              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "asked": "?f.id={{params.id|url}}",
               "filtered": ["id"]
             },
             {
               "id": "steps",
               "tab": { "key": "steps", "label": { "en": "Approval steps", "fa": "مراحل تأیید" }, "icon": "bi-diagram-3", "showCount": true, "hideWhenEmpty": true },
               "component": "def:letter-steps",
-              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "asked": "?f.id={{params.id|url}}",
               "filtered": ["id"]
             },
             {
               "id": "reviews",
               "tab": { "key": "reviews", "label": { "en": "Reviews", "fa": "بازبینی‌ها" }, "icon": "bi-clipboard-check", "showCount": true, "hideWhenEmpty": true },
               "component": "def:letter-reviews",
-              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "asked": "?f.id={{params.id|url}}",
               "filtered": ["id"]
             },
             {
               "id": "tags",
               "tab": { "key": "tags", "label": { "en": "Tags", "fa": "برچسب‌ها" }, "icon": "bi-tags", "showCount": true, "hideWhenEmpty": true },
               "component": "def:letter-details-tags",
-              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "asked": "?f.id={{params.id|url}}",
               "filtered": ["id"]
             },
             {
@@ -5078,13 +5058,15 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to the letter", "fa": "بازگشت به نامه" }, "href": "/p/letter-details?id={{params.id|url}}" }
+              "label": { "en": "Back to the letter", "fa": "بازگشت به نامه" },
+              "href": "/p/letter-details?id={{params.id|url}}"
             },
             {
               "id": "csv",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "Export CSV", "fa": "خروجی CSV" }, "href": "/a/letter-compliance-csv?f.id={{params.id|url}}" }
+              "label": { "en": "Export CSV", "fa": "خروجی CSV" },
+              "href": "/a/letter-compliance-csv?f.id={{params.id|url}}"
             },
             {
               "id": "head",
@@ -5093,9 +5075,9 @@
               "fields": [{ "key": "number", "label": { "en": "Letter no.", "fa": "شماره نامه" } }, { "key": "subject", "wide": true }, "status", "confidentiality"]
             },
             { "id": "h-viewed", "blocks": [{ "level": 6, "text": { "en": "Who viewed the letter", "fa": "چه کسانی نامه را دیده‌اند" } }] },
-            { "id": "viewed", "component": "def:letter-history-viewed", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "viewed", "component": "def:letter-history-viewed", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-versions", "blocks": [{ "level": 6, "text": { "en": "Versions", "fa": "نسخه‌ها" } }] },
-            { "id": "versions", "component": "def:letter-history-versions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "versions", "component": "def:letter-history-versions", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-audit", "blocks": [{ "level": 6, "text": { "en": "Audit trail", "fa": "ردپای حسابرسی" } }] },
             {
               "id": "audit",
@@ -5137,12 +5119,7 @@
         },
         "parts": {
           "header": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Correspondence", "fa": "مکاتبات" }, "href": "/p/letters" }
-            },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Correspondence", "fa": "مکاتبات" }, "href": "/p/letters" },
             {
               "id": "letter-report-filters",
               "filters": [
@@ -5172,31 +5149,25 @@
             },
             {
               "id": "sla-gauge",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-report",
-                "kind": "gauge",
-                "valueField": "onTimePercent",
-                "unit": "%",
-                "decimals": 0,
-                "centerLabel": { "en": "On-time SLA", "fa": "پاسخ به‌موقع" },
-                "emptyText": { "en": "No response data for this period", "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد" },
-                "ariaLabel": { "en": "On-time SLA rate", "fa": "نرخ پاسخگویی به‌موقع" }
-              },
+              "chart": "/d/letter-report",
+              "kind": "gauge",
+              "valueField": "onTimePercent",
+              "unit": "%",
+              "decimals": 0,
+              "centerLabel": { "en": "On-time SLA", "fa": "پاسخ به‌موقع" },
+              "emptyText": { "en": "No response data for this period", "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد" },
+              "ariaLabel": { "en": "On-time SLA rate", "fa": "نرخ پاسخگویی به‌موقع" },
               "filtered": true
             },
             {
               "id": "sla",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-report-sla",
-                "labelField": "label",
-                "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
-                "kind": "donut",
-                "centerLabel": { "en": "Total", "fa": "مجموع" },
-                "emptyText": { "en": "No response data for this period", "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد" },
-                "ariaLabel": { "en": "Response SLA", "fa": "SLA پاسخ" }
-              },
+              "chart": "/d/letter-report-sla",
+              "labelField": "label",
+              "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
+              "kind": "donut",
+              "centerLabel": { "en": "Total", "fa": "مجموع" },
+              "emptyText": { "en": "No response data for this period", "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد" },
+              "ariaLabel": { "en": "Response SLA", "fa": "SLA پاسخ" },
               "filtered": true
             }
           ],
@@ -5204,15 +5175,12 @@
             { "id": "h-month", "blocks": [{ "level": 6, "text": { "en": "Received by month", "fa": "دریافتی به تفکیک ماه" } }] },
             {
               "id": "months",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-report-months",
-                "labelField": "label",
-                "series": [{ "field": "count", "name": { "en": "Received", "fa": "دریافت‌شده" } }],
-                "monthly": true,
-                "emptyText": { "en": "No received letters for this period", "fa": "برای این بازه نامه دریافتی وجود ندارد" },
-                "ariaLabel": { "en": "Received by month", "fa": "دریافتی به تفکیک ماه" }
-              },
+              "chart": "/d/letter-report-months",
+              "labelField": "label",
+              "series": [{ "field": "count", "name": { "en": "Received", "fa": "دریافت‌شده" } }],
+              "monthly": true,
+              "emptyText": { "en": "No received letters for this period", "fa": "برای این بازه نامه دریافتی وجود ندارد" },
+              "ariaLabel": { "en": "Received by month", "fa": "دریافتی به تفکیک ماه" },
               "filtered": true
             }
           ],
@@ -5220,15 +5188,12 @@
             { "id": "h-disc", "blocks": [{ "level": 6, "text": { "en": "Received by discipline", "fa": "دریافتی به تفکیک دیسیپلین" } }] },
             {
               "id": "disciplines",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-report-disciplines",
-                "labelField": "label",
-                "series": [{ "field": "count", "name": { "en": "Received", "fa": "دریافت‌شده" } }],
-                "kind": "hbar",
-                "emptyText": { "en": "No discipline data for this period", "fa": "برای این بازه داده‌ای از دیسیپلین‌ها وجود ندارد" },
-                "ariaLabel": { "en": "Received by discipline", "fa": "دریافتی به تفکیک دیسیپلین" }
-              },
+              "chart": "/d/letter-report-disciplines",
+              "labelField": "label",
+              "series": [{ "field": "count", "name": { "en": "Received", "fa": "دریافت‌شده" } }],
+              "kind": "hbar",
+              "emptyText": { "en": "No discipline data for this period", "fa": "برای این بازه داده‌ای از دیسیپلین‌ها وجود ندارد" },
+              "ariaLabel": { "en": "Received by discipline", "fa": "دریافتی به تفکیک دیسیپلین" },
               "filtered": true
             }
           ],
@@ -5531,85 +5496,67 @@
                 "styles": ["/dist/dashboards/dashboards.css"]
               }
             },
-            {
-              "id": "back-letters",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Correspondence", "fa": "مکاتبات" }, "href": "/p/letters" }
-            },
+            { "id": "back-letters", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Correspondence", "fa": "مکاتبات" }, "href": "/p/letters" },
             {
               "id": "go-report",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Cartable report", "fa": "گزارش کارتابل" }, "href": "/p/letter-cartable-report" }
+              "label": { "en": "Cartable report", "fa": "گزارش کارتابل" },
+              "href": "/p/letter-cartable-report"
             },
             {
               "id": "send-reminders",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": {
-                "action": "letter-send-reminders",
-                "label": { "en": "Send overdue reminders now", "fa": "ارسال یادآوری‌های معوق" },
-                "confirm": { "en": "Send overdue response and referral reminders now?", "fa": "یادآوری‌های پاسخ و ارجاع‌های معوق اکنون ارسال شوند؟" }
-              }
+              "action": "letter-send-reminders",
+              "label": { "en": "Send overdue reminders now", "fa": "ارسال یادآوری‌های معوق" },
+              "confirm": { "en": "Send overdue response and referral reminders now?", "fa": "یادآوری‌های پاسخ و ارجاع‌های معوق اکنون ارسال شوند؟" }
             }
           ],
           "main": [
             { "id": "h-status", "blocks": [{ "level": 6, "text": { "en": "By status", "fa": "بر اساس وضعیت" } }] },
             {
               "id": "status-chart",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-dashboard-status",
-                "labelField": "key",
-                "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
-                "kind": "donut",
-                "centerLabel": { "en": "Total", "fa": "مجموع" },
-                "emptyText": { "en": "No letters", "fa": "نامه‌ای وجود ندارد" },
-                "ariaLabel": { "en": "Letters by status", "fa": "نامه‌ها بر اساس وضعیت" }
-              }
+              "chart": "/d/letter-dashboard-status",
+              "labelField": "key",
+              "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
+              "kind": "donut",
+              "centerLabel": { "en": "Total", "fa": "مجموع" },
+              "emptyText": { "en": "No letters", "fa": "نامه‌ای وجود ندارد" },
+              "ariaLabel": { "en": "Letters by status", "fa": "نامه‌ها بر اساس وضعیت" }
             }
           ],
           "middle": [
             { "id": "h-type", "blocks": [{ "level": 6, "text": { "en": "By type", "fa": "بر اساس نوع" } }] },
             {
               "id": "type-chart",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-dashboard-type",
-                "labelField": "key",
-                "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
-                "kind": "hbar",
-                "emptyText": { "en": "No letters", "fa": "نامه‌ای وجود ندارد" },
-                "ariaLabel": { "en": "Letters by type", "fa": "نامه‌ها بر اساس نوع" }
-              }
+              "chart": "/d/letter-dashboard-type",
+              "labelField": "key",
+              "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
+              "kind": "hbar",
+              "emptyText": { "en": "No letters", "fa": "نامه‌ای وجود ندارد" },
+              "ariaLabel": { "en": "Letters by type", "fa": "نامه‌ها بر اساس نوع" }
             },
             { "id": "h-priority", "blocks": [{ "level": 6, "text": { "en": "By priority", "fa": "بر اساس اولویت" } }] },
             {
               "id": "priority-chart",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-dashboard-priority",
-                "labelField": "key",
-                "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
-                "kind": "hbar",
-                "emptyText": { "en": "No letters", "fa": "نامه‌ای وجود ندارد" },
-                "ariaLabel": { "en": "Letters by priority", "fa": "نامه‌ها بر اساس اولویت" }
-              }
+              "chart": "/d/letter-dashboard-priority",
+              "labelField": "key",
+              "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
+              "kind": "hbar",
+              "emptyText": { "en": "No letters", "fa": "نامه‌ای وجود ندارد" },
+              "ariaLabel": { "en": "Letters by priority", "fa": "نامه‌ها بر اساس اولویت" }
             }
           ],
           "side": [
             { "id": "h-aging", "blocks": [{ "level": 6, "text": { "en": "Open aging", "fa": "عمر نامه‌های باز" } }] },
             {
               "id": "aging-chart",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/letter-dashboard-aging",
-                "labelField": "key",
-                "series": [{ "field": "count", "name": { "en": "Open", "fa": "باز" } }],
-                "emptyText": { "en": "No open letters", "fa": "نامه بازی وجود ندارد" },
-                "ariaLabel": { "en": "Open letters aging", "fa": "عمر نامه‌های باز" }
-              }
+              "chart": "/d/letter-dashboard-aging",
+              "labelField": "key",
+              "series": [{ "field": "count", "name": { "en": "Open", "fa": "باز" } }],
+              "emptyText": { "en": "No open letters", "fa": "نامه بازی وجود ندارد" },
+              "ariaLabel": { "en": "Open letters aging", "fa": "عمر نامه‌های باز" }
             }
           ],
           "footer": [
@@ -5812,7 +5759,8 @@
               "id": "kpi-TotalLetters",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
-              "inputs": { "label": { "en": "Total", "fa": "کل" }, "icon": "bi-envelope" },
+              "label": { "en": "Total", "fa": "کل" },
+              "icon": "bi-envelope",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalLetters", "map": { "value": "value" } } },
               "col": { "sm": 6, "md": 2 },
               "row": "new",
@@ -5822,7 +5770,8 @@
               "id": "kpi-TotalIncoming",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-green" },
-              "inputs": { "label": { "en": "Incoming", "fa": "ورودی" }, "icon": "bi-envelope-arrow-down" },
+              "label": { "en": "Incoming", "fa": "ورودی" },
+              "icon": "bi-envelope-arrow-down",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalIncoming", "map": { "value": "value" } } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
@@ -5831,7 +5780,8 @@
               "id": "kpi-TotalOutgoing",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-blue" },
-              "inputs": { "label": { "en": "Outgoing", "fa": "خروجی" }, "icon": "bi-envelope-arrow-up" },
+              "label": { "en": "Outgoing", "fa": "خروجی" },
+              "icon": "bi-envelope-arrow-up",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalOutgoing", "map": { "value": "value" } } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
@@ -5840,7 +5790,8 @@
               "id": "kpi-TotalInternal",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-purple" },
-              "inputs": { "label": { "en": "Internal", "fa": "داخلی" }, "icon": "bi-envelope" },
+              "label": { "en": "Internal", "fa": "داخلی" },
+              "icon": "bi-envelope",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalInternal", "map": { "value": "value" } } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
@@ -5849,7 +5800,8 @@
               "id": "kpi-OverdueReferrals",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-red" },
-              "inputs": { "label": { "en": "Overdue Referrals", "fa": "ارجاعات معوق" }, "icon": "bi-exclamation-triangle" },
+              "label": { "en": "Overdue Referrals", "fa": "ارجاعات معوق" },
+              "icon": "bi-exclamation-triangle",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "OverdueReferrals", "map": { "value": "value" } } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
@@ -5858,22 +5810,20 @@
               "id": "kpi-AvgReferralCompletionDays",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
-              "inputs": { "label": { "en": "Avg. Referral Time (days)", "fa": "میانگین زمان ارجاع (روز)" }, "icon": "bi-stopwatch" },
+              "label": { "en": "Avg. Referral Time (days)", "fa": "میانگین زمان ارجاع (روز)" },
+              "icon": "bi-stopwatch",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "AvgReferralCompletionDays", "map": { "value": "value" } } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
             },
             {
               "id": "chart-volume-by-month",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/report-correspondence-chart-volume-by-month",
-                "labelField": "name",
-                "series": [{ "field": "number", "name": { "en": "Incoming", "fa": "ورودی" } }, { "field": "number2", "name": { "en": "Outgoing", "fa": "خروجی" } }],
-                "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
-                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                "monthly": true
-              },
+              "chart": "/d/report-correspondence-chart-volume-by-month",
+              "labelField": "name",
+              "series": [{ "field": "number", "name": { "en": "Incoming", "fa": "ورودی" } }, { "field": "number2", "name": { "en": "Outgoing", "fa": "خروجی" } }],
+              "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
+              "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+              "monthly": true,
               "col": { "lg": 8 },
               "row": "new",
               "card": { "title": { "en": "Correspondence Volume (last 12 months)", "fa": "حجم مکاتبات (۱۲ ماه اخیر)" } },
@@ -5881,33 +5831,27 @@
             },
             {
               "id": "chart-by-status",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/report-correspondence-chart-by-status",
-                "labelField": "name",
-                "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                "kind": "donut",
-                "ariaLabel": { "en": "By status", "fa": "بر اساس وضعیت" },
-                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                "centerLabel": { "en": "Total", "fa": "مجموع" }
-              },
+              "chart": "/d/report-correspondence-chart-by-status",
+              "labelField": "name",
+              "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+              "kind": "donut",
+              "ariaLabel": { "en": "By status", "fa": "بر اساس وضعیت" },
+              "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+              "centerLabel": { "en": "Total", "fa": "مجموع" },
               "col": { "lg": 4 },
               "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } },
               "filtered": true
             },
             {
               "id": "chart-by-discipline",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/report-correspondence-chart-by-discipline",
-                "labelField": "name",
-                "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                "kind": "hbar",
-                "ariaLabel": { "en": "By discipline", "fa": "بر اساس دیسیپلین" },
-                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                "othersLabel": { "en": "Other", "fa": "سایر" },
-                "top": 10
-              },
+              "chart": "/d/report-correspondence-chart-by-discipline",
+              "labelField": "name",
+              "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+              "kind": "hbar",
+              "ariaLabel": { "en": "By discipline", "fa": "بر اساس دیسیپلین" },
+              "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+              "othersLabel": { "en": "Other", "fa": "سایر" },
+              "top": 10,
               "col": { "lg": 6 },
               "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } },
               "filtered": true

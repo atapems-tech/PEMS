@@ -87,11 +87,7 @@
         "page": { "permission": "survey.results.read" },
         "parts": {
           "content": [
-            {
-              "id": "actions",
-              "component": "content-blocks",
-              "inputs": { "id": "actions", "blocks": [{ "href": "/survey/campaign", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
-            },
+            { "id": "actions", "blocks": [{ "href": "/survey/campaign", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] },
             {
               "id": "overall",
               "table": "/d/survey.answer.results-overall?f.campaign={{params.id|url}}",

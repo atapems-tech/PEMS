@@ -302,19 +302,14 @@
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": { "action": "equipment-export", "label": { "en": "Export", "fa": "خروجی" }, "icon": "bi-download" }
+              "action": "equipment-export",
+              "label": { "en": "Export", "fa": "خروجی" },
+              "icon": "bi-download"
             },
             { "id": "list", "list": "def:entity-list" }
           ]
         },
-        "actions": {
-          "equipment-export": {
-            "title": { "en": "Export equipment", "fa": "خروجی تجهیزات" },
-            "handler": "file.export",
-            "format": "xlsx",
-            "fileName": "Equipment"
-          }
-        },
+        "actions": { "equipment-export": { "title": { "en": "Export equipment", "fa": "خروجی تجهیزات" }, "handler": "file.export", "format": "xlsx", "fileName": "Equipment" } },
         "rows": {
           "use": "row",
           "key": "equipment-grid",
@@ -614,13 +609,7 @@
         "title": { "en": "Equipments in functional location", "fa": "تجهیزات محل عملکردی" },
         "description": { "en": "All equipments assigned to this functional location.", "fa": "همه تجهیزات مستقر در این محل عملکردی." },
         "parts": {
-          "content": [
-            {
-              "id": "location-equipments-grid",
-              "component": "def:equipment-by-location",
-              "inputs": { "asked": "?f.functionalLocationId={{params.functionalLocationId|url}}" }
-            }
-          ]
+          "content": [{ "id": "location-equipments-grid", "component": "def:equipment-by-location", "asked": "?f.functionalLocationId={{params.functionalLocationId|url}}" }]
         },
         "reads": {
           "equipment-by-location": {
@@ -731,12 +720,7 @@
                 { "key": "tQCount", "label": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" }, "tab": "quality" }
               ]
             },
-            {
-              "id": "children",
-              "component": "def:equipment-children",
-              "tab": { "key": "overview", "countInTab": false },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
-            },
+            { "id": "children", "component": "def:equipment-children", "tab": { "key": "overview", "countInTab": false }, "asked": "?f.id={{params.id|url}}" },
             {
               "id": "suggested",
               "table": "/d/equipment-suggested-links?f.id={{params.id|url}}",
@@ -762,13 +746,13 @@
               "id": "instrument",
               "component": "def:equipment-instrument",
               "tab": { "key": "instrument", "label": { "en": "Instrument", "fa": "ابزار دقیق" }, "icon": "bi-speedometer2", "hideWhenEmpty": true },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "mechanical",
               "component": "def:equipment-mechanical",
               "tab": { "key": "mechanical", "label": { "en": "Mechanical", "fa": "مکانیکال" }, "icon": "bi-gear-wide-connected", "hideWhenEmpty": true },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "cm",
@@ -836,7 +820,7 @@
               "id": "asset",
               "component": "def:equipment-asset",
               "tab": { "key": "asset", "label": { "en": "Asset", "fa": "دارایی" }, "icon": "bi-diagram-2" },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "asset-actions",
@@ -847,14 +831,14 @@
               "id": "documents",
               "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-file-earmark-text", "showCount": true },
               "component": "def:equipment-documents",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
-            { "id": "vdr", "tab": { "key": "documents" }, "component": "def:equipment-vdr", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "vdr", "tab": { "key": "documents" }, "component": "def:equipment-vdr", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "mrs",
               "component": "def:equipment-mrs",
               "tab": { "key": "procurement", "label": { "en": "Procurement", "fa": "تدارکات" }, "icon": "bi-cart-check", "showCount": true },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "reliability",
@@ -870,14 +854,9 @@
                 { "key": "failureCount", "label": { "en": "Failure count", "fa": "تعداد خرابی" } }
               ]
             },
-            { "id": "work-orders", "component": "def:equipment-work-orders", "tab": { "key": "maintenance" }, "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "work-requests", "component": "def:equipment-work-requests", "tab": { "key": "maintenance" }, "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            {
-              "id": "strategies",
-              "component": "def:equipment-strategies",
-              "tab": { "key": "maintenance", "countInTab": false },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
-            },
+            { "id": "work-orders", "component": "def:equipment-work-orders", "tab": { "key": "maintenance" }, "asked": "?f.id={{params.id|url}}" },
+            { "id": "work-requests", "component": "def:equipment-work-requests", "tab": { "key": "maintenance" }, "asked": "?f.id={{params.id|url}}" },
+            { "id": "strategies", "component": "def:equipment-strategies", "tab": { "key": "maintenance", "countInTab": false }, "asked": "?f.id={{params.id|url}}" },
             {
               "id": "plans",
               "table": "/d/equipment-plans?f.id={{params.id|url}}",
@@ -908,7 +887,7 @@
               "id": "inspections",
               "component": "def:equipment-inspections",
               "tab": { "key": "inspection", "label": { "en": "Inspections", "fa": "بازرسی‌ها" }, "icon": "bi-clipboard-pulse" },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "inspection-actions",
@@ -919,10 +898,10 @@
               "id": "ncrs",
               "component": "def:equipment-ncrs",
               "tab": { "key": "quality", "label": { "en": "Quality & Change", "fa": "کیفیت و تغییر" }, "icon": "bi-shield-exclamation" },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
-            { "id": "mocs", "tab": { "key": "quality" }, "component": "def:equipment-mocs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "tqs", "tab": { "key": "quality" }, "component": "def:equipment-tqs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "mocs", "tab": { "key": "quality" }, "component": "def:equipment-mocs", "asked": "?f.id={{params.id|url}}" },
+            { "id": "tqs", "tab": { "key": "quality" }, "component": "def:equipment-tqs", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "intelligence",
               "table": "/d/equipment-maintenance-intelligence?f.id={{params.id|url}}",
@@ -937,12 +916,7 @@
                 { "key": "classificationSource", "header": { "en": "Source", "fa": "منبع" }, "width": 100 }
               ]
             },
-            {
-              "id": "suggestion",
-              "component": "def:equipment-classification-suggestion",
-              "tab": { "key": "classification" },
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
-            },
+            { "id": "suggestion", "component": "def:equipment-classification-suggestion", "tab": { "key": "classification" }, "asked": "?f.id={{params.id|url}}" },
             {
               "id": "explanation",
               "table": "/d/equipment-classification-explanation?f.id={{params.id|url}}",

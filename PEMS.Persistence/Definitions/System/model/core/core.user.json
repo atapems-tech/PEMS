@@ -255,13 +255,8 @@
         "args": { "id": "users", "viewsKey": "users" },
         "parts": {
           "header": [
-            { "id": "new", "component": "button", "settings": {}, "inputs": { "label": { "en": "New user", "fa": "کاربر جدید" }, "href": "/f/users" } },
-            {
-              "id": "export",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Export", "fa": "خروجی" }, "href": "/f/users-export" }
-            }
+            { "id": "new", "component": "button", "settings": {}, "label": { "en": "New user", "fa": "کاربر جدید" }, "href": "/f/users" },
+            { "id": "export", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Export", "fa": "خروجی" }, "href": "/f/users-export" }
           ],
           "content": [{ "id": "grid", "list": "data-grid", "settings": { "variant": "minimal" } }]
         },
@@ -493,7 +488,8 @@
               "id": "photo",
               "component": "image",
               "settings": { "css": "rounded-circle", "size": 150 },
-              "inputs": { "alt": { "en": "Profile photo", "fa": "عکس پروفایل" }, "empty": { "en": "No photo yet.", "fa": "هنوز عکسی ثبت نشده." } },
+              "alt": { "en": "Profile photo", "fa": "عکس پروفایل" },
+              "empty": { "en": "No photo yet.", "fa": "هنوز عکسی ثبت نشده." },
               "bindings": { "record": { "source": "/d/my-profile", "first": true, "map": { "src": "photoUrl" } } }
             },
             { "id": "photo-link", "blocks": [{ "href": "/f/my-profile-photo", "text": { "en": "Change the photo", "fa": "تغییر عکس" } }] },
@@ -567,13 +563,8 @@
         "description": { "en": "One user with access and authorization views (page definition)", "fa": "یک کاربر با نماهای دسترسی و مجوزدهی (تعریف صفحه)" },
         "parts": {
           "header": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/users" }
-            },
-            { "id": "edit", "component": "button", "settings": {}, "inputs": { "label": { "en": "Edit", "fa": "ویرایش" }, "href": "/f/users/{{params.id}}" } }
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/users" },
+            { "id": "edit", "component": "button", "settings": {}, "label": { "en": "Edit", "fa": "ویرایش" }, "href": "/f/users/{{params.id}}" }
           ],
           "content": [
             {
@@ -705,27 +696,24 @@
             },
             {
               "id": "simulator",
+              "grid": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}",
               "tab": { "key": "access" },
-              "component": "data-grid",
+              "inputId": "user-simulator-result",
               "settings": { "pageSize": 10, "height": 160 },
-              "inputs": {
-                "url": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}",
-                "id": "user-simulator-result",
-                "idField": "resourceName",
-                "columns": [
-                  { "key": "allowed", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 100, "type": "bool", "filterable": false },
-                  { "key": "reason", "width": 160, "filterable": false },
-                  { "field": "detail", "width": 320, "filterable": false },
-                  { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "width": 180, "filterable": false },
-                  {
-                    "key": "matchedScopeType",
-                    "header": { "en": "Scope", "fa": "دامنه" },
-                    "width": 120,
-                    "filterable": false,
-                    "labels": { "Global": { "en": "Global", "fa": "سراسری" } }
-                  }
-                ]
-              },
+              "idField": "resourceName",
+              "columns": [
+                { "key": "allowed", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 100, "type": "bool", "filterable": false },
+                { "key": "reason", "width": 160, "filterable": false },
+                { "field": "detail", "width": 320, "filterable": false },
+                { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "width": 180, "filterable": false },
+                {
+                  "key": "matchedScopeType",
+                  "header": { "en": "Scope", "fa": "دامنه" },
+                  "width": 120,
+                  "filterable": false,
+                  "labels": { "Global": { "en": "Global", "fa": "سراسری" } }
+                }
+              ],
               "filtered": ["resourceName", "actionName", "resourceId"]
             },
             { "id": "sod-title", "tab": { "key": "access" }, "blocks": [{ "level": 6, "text": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }] },

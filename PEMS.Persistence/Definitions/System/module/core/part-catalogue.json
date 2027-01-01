@@ -1038,30 +1038,24 @@
                   },
                   {
                     "id": "chart-trend",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/pc-report-months",
-                      "labelField": "month",
-                      "series": [{ "field": "created", "name": { "en": "Created", "fa": "ایجاد" } }, { "field": "completed", "name": { "en": "Completed", "fa": "تکمیل" } }],
-                      "ariaLabel": { "en": "Requests created and completed by month", "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
-                      "monthly": true
-                    },
+                    "chart": "/d/pc-report-months",
+                    "labelField": "month",
+                    "series": [{ "field": "created", "name": { "en": "Created", "fa": "ایجاد" } }, { "field": "completed", "name": { "en": "Completed", "fa": "تکمیل" } }],
+                    "ariaLabel": { "en": "Requests created and completed by month", "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "monthly": true,
                     "tab": { "key": "summary" },
                     "filtered": true
                   },
                   { "id": "h-chart-status", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By status", "fa": "بر اساس وضعیت" }, "level": 6 }] },
                   {
                     "id": "chart-status",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/pc-report-by-status",
-                      "labelField": "text",
-                      "series": [{ "field": "count", "name": { "en": "Requests", "fa": "درخواست‌ها" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "Requests by status", "fa": "درخواست‌ها بر اساس وضعیت" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
-                    },
+                    "chart": "/d/pc-report-by-status",
+                    "labelField": "text",
+                    "series": [{ "field": "count", "name": { "en": "Requests", "fa": "درخواست‌ها" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "Requests by status", "fa": "درخواست‌ها بر اساس وضعیت" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
                     "tab": { "key": "summary" },
                     "filtered": true
                   },
@@ -1072,17 +1066,14 @@
                   },
                   {
                     "id": "chart-people",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/pc-report-people",
-                      "labelField": "employeeName",
-                      "series": [{ "field": "partNumbersRegistered", "name": { "en": "Part numbers registered", "fa": "شماره قطعه‌ی ثبت‌شده" } }],
-                      "kind": "hbar",
-                      "ariaLabel": { "en": "Part numbers registered by person", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک شخص" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
-                      "top": 10,
-                      "sort": "-partNumbersRegistered"
-                    },
+                    "chart": "/d/pc-report-people",
+                    "labelField": "employeeName",
+                    "series": [{ "field": "partNumbersRegistered", "name": { "en": "Part numbers registered", "fa": "شماره قطعه‌ی ثبت‌شده" } }],
+                    "kind": "hbar",
+                    "ariaLabel": { "en": "Part numbers registered by person", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک شخص" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "top": 10,
+                    "sort": "-partNumbersRegistered",
                     "tab": { "key": "summary" },
                     "filtered": true
                   },
@@ -1093,17 +1084,14 @@
                   },
                   {
                     "id": "chart-equipment",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/pc-report-equipment",
-                      "labelField": "tag",
-                      "series": [{ "field": "registeredPartNumbers", "name": { "en": "Registered part numbers", "fa": "شماره قطعه‌های ثبت‌شده" } }],
-                      "kind": "hbar",
-                      "ariaLabel": { "en": "Registered part numbers by equipment", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک تجهیز" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
-                      "top": 10,
-                      "sort": "-registeredPartNumbers"
-                    },
+                    "chart": "/d/pc-report-equipment",
+                    "labelField": "tag",
+                    "series": [{ "field": "registeredPartNumbers", "name": { "en": "Registered part numbers", "fa": "شماره قطعه‌های ثبت‌شده" } }],
+                    "kind": "hbar",
+                    "ariaLabel": { "en": "Registered part numbers by equipment", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک تجهیز" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "top": 10,
+                    "sort": "-registeredPartNumbers",
                     "tab": { "key": "summary" },
                     "filtered": true
                   },

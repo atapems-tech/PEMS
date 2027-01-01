@@ -2073,7 +2073,9 @@
                     "id": "btn-back-explorer",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Back to Explorer", "fa": "بازگشت به کاوشگر" }, "icon": "bi-arrow-left", "href": "/p/relationship-explorer" }
+                    "label": { "en": "Back to Explorer", "fa": "بازگشت به کاوشگر" },
+                    "icon": "bi-arrow-left",
+                    "href": "/p/relationship-explorer"
                   }
                 ]
               },

@@ -91,28 +91,21 @@
                 { "href": "/p/corp-strategy-micro-objective", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "action", "component": "def:corp-strategy-action-grid", "inputs": { "asked": "?f.microObjectiveId={{params.id|url}}" } },
+            { "id": "action", "component": "def:corp-strategy-action-grid", "asked": "?f.microObjectiveId={{params.id|url}}" },
             {
               "id": "action-new",
               "blocks": [{ "href": "/f/corp-strategy-action?micro-objective={{params.id|url}}", "text": { "fa": "جدید: اقدام", "en": "New: Action" } }]
             },
-            { "id": "measurement", "component": "def:corp-strategy-measurement-grid", "inputs": { "asked": "?f.microObjectiveId={{params.id|url}}" } },
+            { "id": "measurement", "component": "def:corp-strategy-measurement-grid", "asked": "?f.microObjectiveId={{params.id|url}}" },
             {
               "id": "measurement-new",
               "blocks": [{ "href": "/f/corp-strategy-measurement?micro-objective={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" } }]
             },
-            {
-              "id": "corrective-action",
-              "component": "def:corp-strategy-micro-objective-details-corrective-action",
-              "inputs": { "asked": "?f.microObjectiveId={{params.id|url}}" }
-            },
+            { "id": "corrective-action", "component": "def:corp-strategy-micro-objective-details-corrective-action", "asked": "?f.microObjectiveId={{params.id|url}}" },
             {
               "id": "corrective-action-new",
               "blocks": [
-                {
-                  "href": "/f/corp-strategy-corrective-action?micro-objective={{params.id|url}}",
-                  "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
-                }
+                { "href": "/f/corp-strategy-corrective-action?micro-objective={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }
               ]
             }
           ]

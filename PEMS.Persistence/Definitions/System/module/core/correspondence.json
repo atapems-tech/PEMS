@@ -183,7 +183,9 @@
                   {
                     "id": "btn-register",
                     "component": "button",
-                    "inputs": { "label": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" }, "icon": "bi-envelope-plus", "href": "/f/dcc-register-incoming" }
+                    "label": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
+                    "icon": "bi-envelope-plus",
+                    "href": "/f/dcc-register-incoming"
                   }
                 ],
                 "kpis": [
@@ -191,29 +193,28 @@
                     "id": "kpi-pending-issue",
                     "component": "kpi-tile",
                     "settings": { "variant": "minimal", "tone": "primary" },
-                    "inputs": {
-                      "label": { "en": "Documents ready to issue (Approved)", "fa": "مدارک آماده‌ی صدور (تأییدشده)" },
-                      "icon": "bi-send-check",
-                      "href": "/p/eng-docs?status=Approved"
-                    },
+                    "label": { "en": "Documents ready to issue (Approved)", "fa": "مدارک آماده‌ی صدور (تأییدشده)" },
+                    "icon": "bi-send-check",
+                    "href": "/p/eng-docs?status=Approved",
                     "bindings": { "record": { "source": "/d/dcc-counts", "idField": "rowKey", "id": "1", "map": { "value": "pendingIssue" } } }
                   },
                   {
                     "id": "kpi-unlinked",
                     "component": "kpi-tile",
                     "settings": { "variant": "minimal", "tone": "warning" },
-                    "inputs": {
-                      "label": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" },
-                      "icon": "bi-envelope-exclamation",
-                      "href": "/p/letters?folder=Inbox"
-                    },
+                    "label": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" },
+                    "icon": "bi-envelope-exclamation",
+                    "href": "/p/letters?folder=Inbox",
                     "bindings": { "record": { "source": "/d/dcc-counts", "idField": "rowKey", "id": "1", "map": { "value": "unlinkedIncoming" } } }
                   },
                   {
                     "id": "kpi-relationships",
                     "component": "kpi-tile",
                     "settings": { "variant": "minimal", "tone": "info" },
-                    "inputs": { "label": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" }, "value": "↗", "icon": "bi-diagram-3", "href": "/p/relationship-explorer" }
+                    "label": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" },
+                    "value": "↗",
+                    "icon": "bi-diagram-3",
+                    "href": "/p/relationship-explorer"
                   }
                 ],
                 "footer": [

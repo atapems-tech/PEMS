@@ -209,14 +209,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/productivity/assessment/{{params.id}}/edit", "permission": "productivity.assessment.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/productivity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/productivity/assessment/{{params.id}}/edit", "permission": "productivity.assessment.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/productivity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "workflow",

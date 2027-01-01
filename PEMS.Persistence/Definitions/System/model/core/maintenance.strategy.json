@@ -1515,7 +1515,8 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/strategy-list" }
+              "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+              "href": "/p/strategy-list"
             }
           ],
           "content": [
@@ -1547,11 +1548,11 @@
                 { "key": "legacyTag", "label": { "en": "Legacy tag", "fa": "تگ قدیمی" } }
               ]
             },
-            { "id": "actions", "component": "def:strategy-head", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "versions", "component": "def:strategy-versions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "assignments", "component": "def:strategy-assignments", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "plans", "component": "def:strategy-plans", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "history", "component": "def:strategy-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "actions", "component": "def:strategy-head", "asked": "?f.id=eq:{{params.id|url}}" },
+            { "id": "versions", "component": "def:strategy-versions", "asked": "?f.id={{params.id|url}}" },
+            { "id": "assignments", "component": "def:strategy-assignments", "asked": "?f.id={{params.id|url}}" },
+            { "id": "plans", "component": "def:strategy-plans", "asked": "?f.id={{params.id|url}}" },
+            { "id": "history", "component": "def:strategy-history", "asked": "?f.id={{params.id|url}}" }
           ]
         }
       }

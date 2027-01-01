@@ -65,14 +65,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/productivity/benchmark/{{params.id}}/edit", "permission": "productivity.benchmark.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/productivity/benchmark", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/productivity/benchmark/{{params.id}}/edit", "permission": "productivity.benchmark.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/productivity/benchmark", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "workflow",

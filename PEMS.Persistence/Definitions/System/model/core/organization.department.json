@@ -62,17 +62,14 @@
         "args": { "idField": "departmentId" },
         "parts": {
           "toolbar": [
-            {
-              "id": "import",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Import", "fa": "ایمپورت" }, "href": "/f/departments-import" }
-            },
+            { "id": "import", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Import", "fa": "ایمپورت" }, "href": "/f/departments-import" },
             {
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": { "action": "departments-export", "label": { "en": "Export", "fa": "خروجی" }, "icon": "bi-download" }
+              "action": "departments-export",
+              "label": { "en": "Export", "fa": "خروجی" },
+              "icon": "bi-download"
             }
           ]
         },

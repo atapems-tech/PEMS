@@ -1267,50 +1267,53 @@
                 "description"
               ]
             },
-            { "id": "tools", "component": "def:task-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "tools", "component": "def:task-head", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-subtasks",
               "tab": { "key": "subtasks", "label": { "en": "Subtasks", "fa": "زیروظیفه‌ها" }, "variant": "minimal" },
               "blocks": [{ "level": 6, "text": { "en": "Subtasks", "fa": "زیروظیفه‌ها" } }]
             },
-            { "id": "task-subtasks", "tab": { "key": "subtasks" }, "component": "def:task-subtasks", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "task-subtasks", "tab": { "key": "subtasks" }, "component": "def:task-subtasks", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-links",
               "tab": { "key": "links", "label": { "en": "Links", "fa": "پیوندها" } },
               "blocks": [{ "level": 6, "text": { "en": "Links", "fa": "پیوندها" } }]
             },
-            { "id": "task-links", "tab": { "key": "links" }, "component": "def:task-links", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "task-links", "tab": { "key": "links" }, "component": "def:task-links", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-comments",
               "tab": { "key": "comments", "label": { "en": "Comments", "fa": "نظرها" } },
               "blocks": [{ "level": 6, "text": { "en": "Comments", "fa": "نظرها" } }]
             },
-            { "id": "task-comments", "tab": { "key": "comments" }, "component": "def:task-comments", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "task-comments", "tab": { "key": "comments" }, "component": "def:task-comments", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-history",
               "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" } },
               "blocks": [{ "level": 6, "text": { "en": "History", "fa": "تاریخچه" } }]
             },
-            { "id": "task-history", "tab": { "key": "history" }, "component": "def:task-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "task-history", "tab": { "key": "history" }, "component": "def:task-history", "asked": "?f.id={{params.id|url}}" }
           ],
           "header": [
             {
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to tasks", "fa": "بازگشت به فهرست" }, "href": "/p/task-all-work" }
+              "label": { "en": "Back to tasks", "fa": "بازگشت به فهرست" },
+              "href": "/p/task-all-work"
             },
             {
               "id": "change-status",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "Change status", "fa": "تغییر وضعیت" }, "href": "/f/task-update-status?taskItemId={{params.id|url}}" }
+              "label": { "en": "Change status", "fa": "تغییر وضعیت" },
+              "href": "/f/task-update-status?taskItemId={{params.id|url}}"
             },
             {
               "id": "add-subtask",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Add subtask", "fa": "افزودن زیروظیفه" }, "href": "/f/tm-create-subtask?parentId={{params.id|url}}" }
+              "label": { "en": "Add subtask", "fa": "افزودن زیروظیفه" },
+              "href": "/f/tm-create-subtask?parentId={{params.id|url}}"
             }
           ]
         }

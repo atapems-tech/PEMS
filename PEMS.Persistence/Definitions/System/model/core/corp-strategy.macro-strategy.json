@@ -125,11 +125,7 @@
                 { "href": "/p/corp-strategy-macro-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "macro-strategy-goal",
-              "component": "def:corp-strategy-macro-strategy-details-macro-strategy-goal",
-              "inputs": { "asked": "?f.macroStrategyId={{params.id|url}}" }
-            },
+            { "id": "macro-strategy-goal", "component": "def:corp-strategy-macro-strategy-details-macro-strategy-goal", "asked": "?f.macroStrategyId={{params.id|url}}" },
             {
               "id": "macro-strategy-goal-new",
               "blocks": [
@@ -139,12 +135,12 @@
                 }
               ]
             },
-            { "id": "objective", "component": "def:corp-strategy-objective-grid", "inputs": { "asked": "?f.macroStrategyId={{params.id|url}}" } },
+            { "id": "objective", "component": "def:corp-strategy-objective-grid", "asked": "?f.macroStrategyId={{params.id|url}}" },
             {
               "id": "objective-new",
               "blocks": [{ "href": "/f/corp-strategy-objective?macro-strategy={{params.id|url}}", "text": { "fa": "جدید: هدف راهبردی", "en": "New: Strategic objective" } }]
             },
-            { "id": "objective-strategy", "component": "def:corp-strategy-objective-strategy-grid", "inputs": { "asked": "?f.macroStrategyId={{params.id|url}}" } },
+            { "id": "objective-strategy", "component": "def:corp-strategy-objective-strategy-grid", "asked": "?f.macroStrategyId={{params.id|url}}" },
             {
               "id": "objective-strategy-new",
               "blocks": [
@@ -154,11 +150,7 @@
                 }
               ]
             },
-            {
-              "id": "unit-strategy",
-              "component": "def:corp-strategy-macro-strategy-details-unit-strategy",
-              "inputs": { "asked": "?f.macroStrategyId={{params.id|url}}" }
-            },
+            { "id": "unit-strategy", "component": "def:corp-strategy-macro-strategy-details-unit-strategy", "asked": "?f.macroStrategyId={{params.id|url}}" },
             {
               "id": "unit-strategy-new",
               "blocks": [{ "href": "/f/corp-strategy-unit-strategy?macro-strategy={{params.id|url}}", "text": { "fa": "جدید: استراتژی واحد", "en": "New: Unit strategy" } }]

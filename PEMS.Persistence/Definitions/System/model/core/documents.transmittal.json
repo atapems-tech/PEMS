@@ -530,9 +530,10 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/transmittals" }
+              "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+              "href": "/p/transmittals"
             },
-            { "id": "actions", "component": "def:transmittal-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "actions", "component": "def:transmittal-head", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "head",
               "record": "/d/transmittal-head",
@@ -555,9 +556,9 @@
               ]
             },
             { "id": "h-recipients", "blocks": [{ "level": 6, "text": { "en": "Recipients", "fa": "گیرندگان" } }] },
-            { "id": "recipients", "component": "def:transmittal-recipients", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "recipients", "component": "def:transmittal-recipients", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-items", "blocks": [{ "level": 6, "text": { "en": "Included documents", "fa": "مدارک شامل" } }] },
-            { "id": "items", "component": "def:transmittal-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "items", "component": "def:transmittal-items", "asked": "?f.id={{params.id|url}}" }
           ]
         }
       }

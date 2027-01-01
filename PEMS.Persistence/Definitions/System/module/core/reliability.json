@@ -549,7 +549,7 @@
                     "id": "overview",
                     "component": "kpi-tile",
                     "settings": { "compact": true },
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -575,7 +575,7 @@
                   {
                     "id": "tiles-cost",
                     "component": "kpi-tile",
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -599,7 +599,7 @@
                   {
                     "id": "tiles-maintenance",
                     "component": "kpi-tile",
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -623,7 +623,7 @@
                   {
                     "id": "tiles-reliability",
                     "component": "kpi-tile",
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -647,7 +647,7 @@
                   {
                     "id": "tiles-equipment",
                     "component": "kpi-tile",
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -671,7 +671,7 @@
                   {
                     "id": "tiles-inventory",
                     "component": "kpi-tile",
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -695,7 +695,7 @@
                   {
                     "id": "tiles-production",
                     "component": "kpi-tile",
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -719,7 +719,7 @@
                   {
                     "id": "tiles-documents",
                     "component": "kpi-tile",
-                    "inputs": { "label": "-" },
+                    "label": "-",
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
                     "bindings": {
@@ -732,26 +732,20 @@
                   { "id": "h-equipment-by-status", "blocks": [{ "level": 6, "text": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" } }] },
                   {
                     "id": "chart-equipment-by-status",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-chart-equipment-by-status",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Value", "fa": "مقدار" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" }
-                    }
+                    "chart": "/d/kpi-chart-equipment-by-status",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Value", "fa": "مقدار" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" }
                   },
                   { "id": "h-top-cost", "blocks": [{ "level": 6, "text": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزها" } }] },
                   {
                     "id": "chart-top-equipment-by-cost",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-chart-top-equipment-by-cost",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Value", "fa": "مقدار" } }],
-                      "kind": "hbar",
-                      "ariaLabel": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزات" }
-                    },
+                    "chart": "/d/kpi-chart-top-equipment-by-cost",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Value", "fa": "مقدار" } }],
+                    "kind": "hbar",
+                    "ariaLabel": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزات" },
                     "filtered": true
                   },
                   {
@@ -2081,8 +2075,8 @@
                     },
                     "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye" }
                   },
-                  { "id": "fr", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-requirements", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-                  { "id": "ff", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-failures", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+                  { "id": "fr", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-requirements", "asked": "?f.id={{params.id|url}}" },
+                  { "id": "ff", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-failures", "asked": "?f.id={{params.id|url}}" },
                   {
                     "id": "fmea-actions",
                     "component": "content-blocks",
@@ -2099,7 +2093,6 @@
                     "id": "fmea",
                     "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
                     "tab": { "key": "fmea" },
-                    "idField": "id",
                     "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
                     "columns": [
                       { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },

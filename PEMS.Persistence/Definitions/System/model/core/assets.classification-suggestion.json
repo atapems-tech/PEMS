@@ -194,7 +194,7 @@
                 { "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
               ]
             },
-            { "id": "queue", "component": "def:classification-review-queue-queue", "inputs": { "asked": "?f.status={{params.status|url}}" } }
+            { "id": "queue", "component": "def:classification-review-queue-queue", "asked": "?f.status={{params.status|url}}" }
           ]
         },
         "reads": {

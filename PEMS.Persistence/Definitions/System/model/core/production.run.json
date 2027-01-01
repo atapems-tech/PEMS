@@ -380,13 +380,13 @@
                 }
               ]
             },
-            { "id": "inputs", "component": "def:production-run-inputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-            { "id": "outputs", "component": "def:production-run-outputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-            { "id": "losses", "component": "def:production-run-losses", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-            { "id": "stops", "component": "def:production-run-downtime", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
-            { "id": "events", "component": "def:production-run-events", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "inputs", "component": "def:production-run-inputs", "asked": "?f.productionRunId=eq:{{params.id|url}}" },
+            { "id": "outputs", "component": "def:production-run-outputs", "asked": "?f.productionRunId=eq:{{params.id|url}}" },
+            { "id": "losses", "component": "def:production-run-losses", "asked": "?f.productionRunId=eq:{{params.id|url}}" },
+            { "id": "stops", "component": "def:production-run-downtime", "asked": "?f.productionRunId=eq:{{params.id|url}}" },
+            { "id": "events", "component": "def:production-run-events", "asked": "?f.productionRunId=eq:{{params.id|url}}" },
             { "id": "h-variance", "blocks": [{ "text": { "en": "Planned vs. actual variance", "fa": "واریانس مصرف برنامه در برابر واقعی" }, "level": 3 }] },
-            { "id": "variance", "component": "def:production-run-variance", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "variance", "component": "def:production-run-variance", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
@@ -488,7 +488,7 @@
                 }
               ]
             },
-            { "id": "oee", "component": "def:production-oee-oee", "inputs": { "asked": "?" }, "filtered": ["from", "to", "workCenterId"] }
+            { "id": "oee", "component": "def:production-oee-oee", "asked": "?", "filtered": ["from", "to", "workCenterId"] }
           ]
         },
         "reads": {

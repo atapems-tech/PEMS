@@ -161,7 +161,7 @@
               ]
             },
             { "id": "foundation", "list": "data-grid", "settings": { "pageSize": 5, "height": 130 } },
-            { "id": "points", "component": "def:rel-condition-points", "inputs": { "asked": "?" }, "filtered": true }
+            { "id": "points", "component": "def:rel-condition-points", "asked": "?", "filtered": true }
           ]
         },
         "rows": {
@@ -989,24 +989,19 @@
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": {
-                "action": "reliability-trend-export",
-                "label": { "en": "Export the readings", "fa": "خروجی قرائت‌ها" },
-                "icon": "bi-download",
-                "values": { "f.pointId": "{{params.pointId}}", "f.range": "{{params.range}}", "f.from": "{{params.from}}", "f.to": "{{params.to}}" }
-              }
+              "action": "reliability-trend-export",
+              "label": { "en": "Export the readings", "fa": "خروجی قرائت‌ها" },
+              "icon": "bi-download",
+              "values": { "f.pointId": "{{params.pointId}}", "f.range": "{{params.range}}", "f.from": "{{params.from}}", "f.to": "{{params.to}}" }
             },
             {
               "id": "trend-chart",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/rel-trend-points",
-                "labelField": "readingDate",
-                "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
-                "kind": "line",
-                "ariaLabel": { "en": "Trend of the readings", "fa": "روند قرائت‌ها" },
-                "emptyText": { "en": "No reading in this range.", "fa": "هیچ قرائتی در این بازه ثبت نشده." }
-              },
+              "chart": "/d/rel-trend-points",
+              "labelField": "readingDate",
+              "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
+              "kind": "line",
+              "ariaLabel": { "en": "Trend of the readings", "fa": "روند قرائت‌ها" },
+              "emptyText": { "en": "No reading in this range.", "fa": "هیچ قرائتی در این بازه ثبت نشده." },
               "filtered": true
             },
             {

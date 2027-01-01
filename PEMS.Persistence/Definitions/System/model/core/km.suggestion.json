@@ -367,7 +367,7 @@
                 { "href": "/p/km-suggestions", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "km-suggestion-score", "component": "def:km-suggestion-score-grid", "inputs": { "asked": "?f.suggestionId=eq:{{params.id|url}}" } }
+            { "id": "km-suggestion-score", "component": "def:km-suggestion-score-grid", "asked": "?f.suggestionId=eq:{{params.id|url}}" }
           ]
         },
         "reads": {

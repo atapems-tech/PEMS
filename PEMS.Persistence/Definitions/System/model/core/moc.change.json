@@ -536,7 +536,7 @@
                 "showCount": true
               },
               "component": "def:moc-attachments",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             }
           ]
         },
@@ -725,8 +725,20 @@
               "inbox": false,
               "effects": [{ "kind": "set-field", "field": "implemented-by", "value": "user.employee" }, { "kind": "set-field", "field": "implemented-date", "value": "now()" }]
             },
-            { "slug": "close", "use": "closing", "from": ["approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager", "QAManager"], "condition": "record['risk-level'] != 'high'" },
-            { "slug": "close-high", "use": "closing", "from": ["senior-approved", "approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager"], "condition": "record['risk-level'] == 'high'" }
+            {
+              "slug": "close",
+              "use": "closing",
+              "from": ["approved", "implementing", "pending-closure"],
+              "roles": ["SystemAdmin", "EngineeringManager", "QAManager"],
+              "condition": "record['risk-level'] != 'high'"
+            },
+            {
+              "slug": "close-high",
+              "use": "closing",
+              "from": ["senior-approved", "approved", "implementing", "pending-closure"],
+              "roles": ["SystemAdmin", "EngineeringManager"],
+              "condition": "record['risk-level'] == 'high'"
+            }
           ],
           "legacy": {
             "entity": "MOC",

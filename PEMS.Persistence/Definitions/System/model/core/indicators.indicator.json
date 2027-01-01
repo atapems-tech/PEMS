@@ -138,27 +138,20 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/indicators/indicator/{{params.id}}/edit", "permission": "indicators.indicator.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/indicators/indicator/{{params.id}}/edit", "permission": "indicators.indicator.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "trend",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/indicators.value.trend?f.indicator={{params.id|url}}",
-                "labelField": "period",
-                "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
-                "kind": "line",
-                "ariaLabel": { "en": "Values of this indicator by period", "fa": "مقادیر این شاخص در هر دوره" },
-                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
-                "sort": "period"
-              }
+              "chart": "/d/indicators.value.trend?f.indicator={{params.id|url}}",
+              "labelField": "period",
+              "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
+              "kind": "line",
+              "ariaLabel": { "en": "Values of this indicator by period", "fa": "مقادیر این شاخص در هر دوره" },
+              "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
+              "sort": "period"
             },
             {
               "id": "indicators-value",

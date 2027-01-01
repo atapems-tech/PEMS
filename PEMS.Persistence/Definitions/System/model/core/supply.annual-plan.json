@@ -67,17 +67,19 @@
               "id": "new-package",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "fa": "بسته‌ی جدید", "en": "New package" }, "href": "/f/supply-plan-package?plan={{params.id|url}}" }
+              "label": { "fa": "بسته‌ی جدید", "en": "New package" },
+              "href": "/f/supply-plan-package?plan={{params.id|url}}"
             },
-            { "id": "packages", "component": "def:supply-plan-package-grid", "inputs": { "asked": "?f.planId={{params.id|url}}" } },
+            { "id": "packages", "component": "def:supply-plan-package-grid", "asked": "?f.planId={{params.id|url}}" },
             { "id": "h-demand", "blocks": [{ "level": 6, "text": { "fa": "نیاز سالانه‌ی واحدها", "en": "Unit annual demand" } }] },
             {
               "id": "new-demand",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "fa": "ردیف نیاز جدید", "en": "New demand line" }, "href": "/f/supply-demand-line?plan={{params.id|url}}" }
+              "label": { "fa": "ردیف نیاز جدید", "en": "New demand line" },
+              "href": "/f/supply-demand-line?plan={{params.id|url}}"
             },
-            { "id": "demand", "component": "def:supply-demand-line-grid", "inputs": { "asked": "?f.planId={{params.id|url}}" } },
+            { "id": "demand", "component": "def:supply-demand-line-grid", "asked": "?f.planId={{params.id|url}}" },
             { "id": "back", "blocks": [{ "href": "/p/supply-annual-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
           ]
         }

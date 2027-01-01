@@ -457,8 +457,8 @@
                 { "href": "/p/shift-handovers", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "items", "component": "def:shift-handover-items", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } },
-            { "id": "history", "component": "def:shift-handover-history", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } }
+            { "id": "items", "component": "def:shift-handover-items", "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" },
+            { "id": "history", "component": "def:shift-handover-history", "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" }
           ]
         },
         "reads": { "shift-handover-head": { "use": "row", "more": { "fields": ["notes"] } } }

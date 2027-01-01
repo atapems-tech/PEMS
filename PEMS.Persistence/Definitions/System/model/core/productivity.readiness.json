@@ -94,14 +94,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/productivity/readiness/{{params.id}}/edit", "permission": "productivity.readiness.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/productivity/readiness", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/productivity/readiness/{{params.id}}/edit", "permission": "productivity.readiness.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/productivity/readiness", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "productivity-readiness-action",

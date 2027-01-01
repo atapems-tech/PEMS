@@ -228,12 +228,7 @@
         "permission": "TableExtraction.View",
         "parts": {
           "content": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back", "fa": "بازگشت" }, "href": "/p/table-extraction" }
-            },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Back", "fa": "بازگشت" }, "href": "/p/table-extraction" },
             {
               "id": "head",
               "record": "/d/table-extraction-batch",
@@ -251,7 +246,7 @@
                 { "key": "rejected", "label": { "en": "Rejected", "fa": "ردشده" }, "type": "number" }
               ]
             },
-            { "id": "list", "component": "def:table-extraction-batch-rows", "inputs": { "asked": "?f.batchId={{params.batchId|url}}" } }
+            { "id": "list", "component": "def:table-extraction-batch-rows", "asked": "?f.batchId={{params.batchId|url}}" }
           ]
         },
         "reads": {

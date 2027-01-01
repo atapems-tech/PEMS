@@ -284,7 +284,7 @@
                 { "href": "/p/km-lessons", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "km-lesson-score", "component": "def:km-lesson-score-grid", "inputs": { "asked": "?f.lessonId=eq:{{params.id|url}}" } }
+            { "id": "km-lesson-score", "component": "def:km-lesson-score-grid", "asked": "?f.lessonId=eq:{{params.id|url}}" }
           ]
         },
         "reads": { "km-lesson-workflow": { "title": { "fa": "گردش‌کار درس‌آموخته", "en": "Workflow of the lesson learned" }, "provider": "model-workflow", "model": "km.lesson" } },

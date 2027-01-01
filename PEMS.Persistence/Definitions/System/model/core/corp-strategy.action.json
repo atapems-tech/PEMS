@@ -150,17 +150,17 @@
                 { "href": "/p/corp-strategy-action", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "action-step", "component": "def:corp-strategy-action-step-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
+            { "id": "action-step", "component": "def:corp-strategy-action-step-grid", "asked": "?f.actionId={{params.id|url}}" },
             {
               "id": "action-step-new",
               "blocks": [{ "href": "/f/corp-strategy-action-step?action={{params.id|url}}", "text": { "fa": "جدید: گام اقدام", "en": "New: Action step" } }]
             },
-            { "id": "action-cost", "component": "def:corp-strategy-action-cost-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
+            { "id": "action-cost", "component": "def:corp-strategy-action-cost-grid", "asked": "?f.actionId={{params.id|url}}" },
             {
               "id": "action-cost-new",
               "blocks": [{ "href": "/f/corp-strategy-action-cost?action={{params.id|url}}", "text": { "fa": "جدید: هزینه‌ی اقدام", "en": "New: Action cost line" } }]
             },
-            { "id": "action-component", "component": "def:corp-strategy-action-component-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
+            { "id": "action-component", "component": "def:corp-strategy-action-component-grid", "asked": "?f.actionId={{params.id|url}}" },
             {
               "id": "action-component-new",
               "blocks": [{ "href": "/f/corp-strategy-action-component?action={{params.id|url}}", "text": { "fa": "جدید: جزء اقدام", "en": "New: Action component" } }]

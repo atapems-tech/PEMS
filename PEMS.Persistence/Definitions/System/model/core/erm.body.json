@@ -58,7 +58,7 @@
                 { "href": "/p/erm-body", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "body-meeting", "component": "def:erm-body-meeting-grid", "inputs": { "asked": "?f.bodyId={{params.id|url}}" } },
+            { "id": "body-meeting", "component": "def:erm-body-meeting-grid", "asked": "?f.bodyId={{params.id|url}}" },
             {
               "id": "body-meeting-new",
               "blocks": [{ "href": "/f/erm-body-meeting?body={{params.id|url}}", "text": { "fa": "جدید: جلسه‌ی ارکان", "en": "New: Body meeting" } }]

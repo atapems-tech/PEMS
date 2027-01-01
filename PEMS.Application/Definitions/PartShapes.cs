@@ -3,16 +3,16 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>The short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is
-/// read: the engine knows the long form alone.</summary>
+/// <summary>The short way to write the <c>parts</c> of a page, written out before the page is read: a part names its component, or what it shows
+/// (a table, a grid, a record, a chart, filters), and what it says beside its own words is what its component is given.</summary>
 public static class PartShapes
 {
     private const string Component = "component", Components = "components", Settings = "settings", Inputs = "inputs", Bindings = "bindings",
         Id = "id", Columns = "columns",
         Method = "method";
     private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth", InputId = "inputId";
-    private const string Blocks = "blocks", Tiles = "tiles", Value = "value";
-    private const string RelatedTable = "def:related-table", DataGrid = "data-grid", RecordView = "record-view";
+    private const string Blocks = "blocks", Tiles = "tiles", Value = "value", Chart = "chart";
+    private const string RelatedTable = "def:related-table", DataGrid = "data-grid", RecordView = "record-view", EntityChart = "def:entity-chart";
     private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";
     private const string Regions = "regions", Instances = "instances";
     private const int Wide = 260;   // the column of the buttons, as in a list
@@ -23,7 +23,7 @@ public static class PartShapes
 
     // what a part says itself; everything else is what its component is given
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", Blocks, Tiles, FilteredParts.Filtered, Source, Filters,
+    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", Chart, Blocks, Tiles, FilteredParts.Filtered, Source, Filters,
         Buttons, ButtonsWidth, InputId];
 
     /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
@@ -75,10 +75,10 @@ public static class PartShapes
         return part[Tiles] is not JsonArray tiles ? [Whole(written)] : tiles.OfType<JsonObject>().Select((tile, i) => (JsonNode?)Lines.Over(new()
         {
             [Component] = "kpi-tile",
-            [Inputs] = new JsonObject(tile.Where(p => !PartOwn.Contains(p.Key) && p.Key != Value).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
+            [Inputs] = new JsonObject(tile.Where(p => !PartOwn.Contains(p.Key) && p.Key is not (Value or Source)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
             [Bindings] = new JsonObject
             {
-                ["record"] = new JsonObject { [Source] = part[Source]?.DeepClone(), ["first"] = true, ["map"] = new JsonObject { [Value] = tile[Value]?.DeepClone() } },
+                ["record"] = new JsonObject { [Source] = (tile[Source] ?? part[Source])?.DeepClone(), ["first"] = true, ["map"] = new JsonObject { [Value] = tile[Value]?.DeepClone() } },
             },
         }, part.Where(p => p.Key is not (Tiles or Source)).Concat(i > 0 && Word(part[Id]) is { } id ? [KeyValuePair.Create(Id, (JsonNode?)$"{id}-{i + 1}")] : [])
             .Concat(tile.Where(p => PartOwn.Contains(p.Key)))));
@@ -110,8 +110,9 @@ public static class PartShapes
     /// <summary>A copy of the part with everything written out.</summary>
     public static JsonNode? Whole(JsonNode? written)
     {
-        if (written is not JsonObject part || part.ContainsKey(Component) || Held.Any(h => part[h] is not (null or JsonObject))
-            || DefaultOf(part) is not { } whole) return written?.DeepClone();
+        if (written is not JsonObject part || Held.Any(h => part[h] is not (null or JsonObject))) return written?.DeepClone();
+        if (part.ContainsKey(Component) || part.ContainsKey(Chart)) return WithInputs(part);
+        if (DefaultOf(part) is not { } whole) return part.DeepClone();
         var beside = part.Where(p => !Own.Contains(p.Key));
         foreach (var held in Held)
         {
@@ -124,6 +125,18 @@ public static class PartShapes
         }
         foreach (var (name, value) in part)
             if (PartOwn.Contains(name) && !Held.Contains(name)) whole[name] = value?.DeepClone();
+        return whole;
+    }
+
+    // a part that names its component, or the address of its chart
+    private static JsonObject WithInputs(JsonObject part)
+    {
+        var given = part.Where(p => !PartOwn.Contains(p.Key) && p.Key != FilteredParts.Filtered).ToList();
+        var whole = Lines.Over(new(), part.Where(p => !given.Contains(p)));
+        if (given.Count == 0) return whole;
+        if (part.ContainsKey(Chart)) whole[Component] = EntityChart;
+        whole[Inputs] = Lines.Over(new(), (part[Inputs] as JsonObject ?? []).Concat(given.Select(p => KeyValuePair.Create(p.Key == Chart ? "url" : p.Key,
+            p.Value))));
         return whole;
     }
 

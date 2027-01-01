@@ -181,18 +181,18 @@
                 { "href": "/p/erm-entry", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "assessment", "component": "def:erm-assessment-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
+            { "id": "assessment", "component": "def:erm-assessment-grid", "asked": "?f.entryId={{params.id|url}}" },
             { "id": "assessment-new", "blocks": [{ "href": "/f/erm-assessment?entry={{params.id|url}}", "text": { "fa": "جدید: ارزیابی", "en": "New: Assessment" } }] },
-            { "id": "control", "component": "def:erm-control-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
+            { "id": "control", "component": "def:erm-control-grid", "asked": "?f.entryId={{params.id|url}}" },
             {
               "id": "control-new",
               "blocks": [{ "href": "/f/erm-control?entry={{params.id|url}}", "text": { "fa": "جدید: کنترل موجود", "en": "New: Existing control" } }]
             },
-            { "id": "action", "component": "def:erm-action-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
+            { "id": "action", "component": "def:erm-action-grid", "asked": "?f.entryId={{params.id|url}}" },
             { "id": "action-new", "blocks": [{ "href": "/f/erm-action?entry={{params.id|url}}", "text": { "fa": "جدید: اقدام تیمار", "en": "New: Treatment action" } }] },
-            { "id": "kri", "component": "def:erm-kri-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
+            { "id": "kri", "component": "def:erm-kri-grid", "asked": "?f.entryId={{params.id|url}}" },
             { "id": "kri-new", "blocks": [{ "href": "/f/erm-kri?entry={{params.id|url}}", "text": { "fa": "جدید: شاخص کلیدی ریسک", "en": "New: Key risk indicator" } }] },
-            { "id": "event", "component": "def:erm-event-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
+            { "id": "event", "component": "def:erm-event-grid", "asked": "?f.entryId={{params.id|url}}" },
             {
               "id": "event-new",
               "blocks": [{ "href": "/f/erm-event?entry={{params.id|url}}", "text": { "fa": "جدید: رخداد یا زیان", "en": "New: Risk event or loss" } }]

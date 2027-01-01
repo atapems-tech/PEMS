@@ -548,7 +548,7 @@
               "inputId": "task-admin-space-head",
               "fields": ["key", "name", { "key": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } }, { "key": "description", "wide": true }, "isActive"]
             },
-            { "id": "tools", "component": "def:task-admin-space-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "tools", "component": "def:task-admin-space-head", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-members",
               "blocks": [
@@ -561,9 +561,9 @@
                 }
               ]
             },
-            { "id": "members", "component": "def:task-admin-members", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "members", "component": "def:task-admin-members", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-types", "blocks": [{ "level": 6, "text": { "en": "Types", "fa": "انواع" } }] },
-            { "id": "types", "component": "def:task-admin-types", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "types", "component": "def:task-admin-types", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-statuses",
               "blocks": [
@@ -576,7 +576,7 @@
                 }
               ]
             },
-            { "id": "statuses", "component": "def:task-admin-statuses", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "statuses", "component": "def:task-admin-statuses", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-transitions",
               "blocks": [
@@ -657,9 +657,9 @@
                 { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
               ]
             },
-            { "id": "tools", "component": "def:task-backlog-head", "inputs": { "asked": "?f.key={{params.key|url}}" } },
-            { "id": "sprints", "component": "def:task-backlog-sprints", "inputs": { "asked": "?f.key={{params.key|url}}" } },
-            { "id": "items", "component": "def:task-backlog-items", "inputs": { "asked": "?f.key={{params.key|url}}" } }
+            { "id": "tools", "component": "def:task-backlog-head", "asked": "?f.key={{params.key|url}}" },
+            { "id": "sprints", "component": "def:task-backlog-sprints", "asked": "?f.key={{params.key|url}}" },
+            { "id": "items", "component": "def:task-backlog-items", "asked": "?f.key={{params.key|url}}" }
           ]
         }
       },
@@ -682,7 +682,7 @@
                 { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
               ]
             },
-            { "id": "tools", "component": "def:task-board-head", "inputs": { "asked": "?f.key={{params.key|url}}" } },
+            { "id": "tools", "component": "def:task-board-head", "asked": "?f.key={{params.key|url}}" },
             {
               "id": "board-hint",
               "blocks": [

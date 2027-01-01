@@ -119,7 +119,7 @@
                 { "href": "/p/erm-report", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "report-line", "component": "def:erm-report-line-grid", "inputs": { "asked": "?f.reportId={{params.id|url}}" } },
+            { "id": "report-line", "component": "def:erm-report-line-grid", "asked": "?f.reportId={{params.id|url}}" },
             {
               "id": "report-line-new",
               "blocks": [{ "href": "/f/erm-report-line?report={{params.id|url}}", "text": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" } }]

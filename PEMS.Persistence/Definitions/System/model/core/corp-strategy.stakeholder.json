@@ -32,7 +32,9 @@
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": { "action": "corp-strategy-stakeholder-export", "label": { "fa": "خروجی اکسل", "en": "Excel export" }, "icon": "bi-download" }
+              "action": "corp-strategy-stakeholder-export",
+              "label": { "fa": "خروجی اکسل", "en": "Excel export" },
+              "icon": "bi-download"
             }
           ]
         },
@@ -81,17 +83,15 @@
                 { "href": "/p/corp-strategy-stakeholder", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "stakeholder-item", "component": "def:corp-strategy-stakeholder-item-grid", "inputs": { "asked": "?f.stakeholderId={{params.id|url}}" } },
+            { "id": "stakeholder-item", "component": "def:corp-strategy-stakeholder-item-grid", "asked": "?f.stakeholderId={{params.id|url}}" },
             {
               "id": "stakeholder-item-new",
               "blocks": [{ "href": "/f/corp-strategy-stakeholder-item?stakeholder={{params.id|url}}", "text": { "fa": "جدید: مورد ذی‌نفع", "en": "New: Stakeholder item" } }]
             },
-            { "id": "stakeholder-review", "component": "def:corp-strategy-stakeholder-review-grid", "inputs": { "asked": "?f.stakeholderId={{params.id|url}}" } },
+            { "id": "stakeholder-review", "component": "def:corp-strategy-stakeholder-review-grid", "asked": "?f.stakeholderId={{params.id|url}}" },
             {
               "id": "stakeholder-review-new",
-              "blocks": [
-                { "href": "/f/corp-strategy-stakeholder-review?stakeholder={{params.id|url}}", "text": { "fa": "جدید: پایش ذی‌نفع", "en": "New: Stakeholder review" } }
-              ]
+              "blocks": [{ "href": "/f/corp-strategy-stakeholder-review?stakeholder={{params.id|url}}", "text": { "fa": "جدید: پایش ذی‌نفع", "en": "New: Stakeholder review" } }]
             }
           ]
         }

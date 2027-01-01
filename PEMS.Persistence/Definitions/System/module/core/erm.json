@@ -1451,13 +1451,17 @@
                     "id": "export-entry",
                     "component": "action-button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "action": "erm-entry-export", "label": { "fa": "خروجی: ثبت ریسک‌ها", "en": "Export: Risk register" }, "icon": "bi-download" }
+                    "action": "erm-entry-export",
+                    "label": { "fa": "خروجی: ثبت ریسک‌ها", "en": "Export: Risk register" },
+                    "icon": "bi-download"
                   },
                   {
                     "id": "export-action",
                     "component": "action-button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "action": "erm-action-export", "label": { "fa": "خروجی: اقدام‌های تیمار", "en": "Export: Treatment actions" }, "icon": "bi-download" }
+                    "action": "erm-action-export",
+                    "label": { "fa": "خروجی: اقدام‌های تیمار", "en": "Export: Treatment actions" },
+                    "icon": "bi-download"
                   },
                   {
                     "id": "links",

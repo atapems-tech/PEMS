@@ -144,14 +144,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/productivity/project/{{params.id}}/edit", "permission": "productivity.project.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/productivity/project", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/productivity/project/{{params.id}}/edit", "permission": "productivity.project.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/productivity/project", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "workflow",

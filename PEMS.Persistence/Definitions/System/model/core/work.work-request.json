@@ -297,7 +297,9 @@
               "id": "new",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "New work request", "fa": "درخواست کار جدید" }, "icon": "bi-plus-lg", "href": "/f/work-request-create" }
+              "label": { "en": "New work request", "fa": "درخواست کار جدید" },
+              "icon": "bi-plus-lg",
+              "href": "/f/work-request-create"
             },
             {
               "id": "filters",
@@ -656,7 +658,7 @@
       "work-request-details": {
         "description": { "en": "One work request with its workflow, actions and history", "fa": "یک درخواست کار با گردش‌کار، اقدام‌ها و تاریخچه" },
         "parts": {
-          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/work-requests" } }],
+          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": "Back to the list", "href": "/p/work-requests" }],
           "content": [
             {
               "id": "head",
@@ -760,7 +762,7 @@
                 { "key": "comment", "header": { "fa": "دلیل", "en": "Reason" }, "width": 320, "sortable": false, "filterable": false }
               ]
             },
-            { "id": "status-history", "component": "def:work-request-status-history", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } }
+            { "id": "status-history", "component": "def:work-request-status-history", "asked": "?f.id=eq:{{params.id|url}}" }
           ]
         },
         "reads": {

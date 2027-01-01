@@ -139,7 +139,9 @@
               "id": "generate",
               "component": "action-button",
               "settings": {},
-              "inputs": { "action": "reliability-rcm-evidence-generate", "label": { "en": "Generate evidence", "fa": "تولید شواهد" }, "icon": "bi-search" }
+              "action": "reliability-rcm-evidence-generate",
+              "label": { "en": "Generate evidence", "fa": "تولید شواهد" },
+              "icon": "bi-search"
             },
             { "use": "reliability.pages" },
             { "id": "recommendations", "list": "data-grid", "settings": { "pageSize": 50, "height": 520 } }
@@ -278,7 +280,10 @@
                   "measures": {
                     "failures": { "calc": "count" },
                     "downtime": { "calc": "sum", "of": "downtimeHours" },
-                    "close": { "calc": "count", "when": "not isEmpty(row.mode) and not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
+                    "close": {
+                      "calc": "count",
+                      "when": "not isEmpty(row.mode) and not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']"
+                    }
                   }
                 }
               }

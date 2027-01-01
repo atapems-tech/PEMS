@@ -685,9 +685,9 @@
                 { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانیت" }, "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } } }
               ]
             },
-            { "id": "strategy-tag-assignments", "component": "def:strategy-tag-assignments", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
-            { "id": "strategy-tag-plans", "component": "def:strategy-tag-plans", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
-            { "id": "strategy-tag-work-orders", "component": "def:strategy-tag-work-orders", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } }
+            { "id": "strategy-tag-assignments", "component": "def:strategy-tag-assignments", "asked": "?f.equipmentId={{params.equipmentId|url}}" },
+            { "id": "strategy-tag-plans", "component": "def:strategy-tag-plans", "asked": "?f.equipmentId={{params.equipmentId|url}}" },
+            { "id": "strategy-tag-work-orders", "component": "def:strategy-tag-work-orders", "asked": "?f.equipmentId={{params.equipmentId|url}}" }
           ]
         },
         "reads": {

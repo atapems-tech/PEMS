@@ -520,15 +520,12 @@
                   },
                   {
                     "id": "chart-volume-by-month",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/report-procurement-chart-volume-by-month",
-                      "labelField": "created-at",
-                      "series": [{ "field": "number", "name": { "en": "Packages", "fa": "بسته‌ها" } }],
-                      "ariaLabel": { "en": "Procurement packages by month", "fa": "بسته‌های تدارکاتی به تفکیک ماه" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "monthly": true
-                    },
+                    "chart": "/d/report-procurement-chart-volume-by-month",
+                    "labelField": "created-at",
+                    "series": [{ "field": "number", "name": { "en": "Packages", "fa": "بسته‌ها" } }],
+                    "ariaLabel": { "en": "Procurement packages by month", "fa": "بسته‌های تدارکاتی به تفکیک ماه" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "monthly": true,
                     "col": { "lg": 8 },
                     "row": "new",
                     "card": { "title": { "en": "Packages (last 12 months)", "fa": "بسته‌ها (۱۲ ماه اخیر)" } },
@@ -536,34 +533,28 @@
                   },
                   {
                     "id": "chart-by-status",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/report-procurement-chart-by-status",
-                      "labelField": "package-status",
-                      "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "By status", "fa": "بر اساس وضعیت" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "centerLabel": { "en": "Total", "fa": "مجموع" }
-                    },
+                    "chart": "/d/report-procurement-chart-by-status",
+                    "labelField": "package-status",
+                    "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "By status", "fa": "بر اساس وضعیت" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "centerLabel": { "en": "Total", "fa": "مجموع" },
                     "col": { "lg": 4 },
                     "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } },
                     "filtered": true
                   },
                   {
                     "id": "chart-by-discipline",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/report-procurement-chart-by-discipline",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Packages", "fa": "بسته‌ها" } }],
-                      "kind": "hbar",
-                      "ariaLabel": { "en": "Packages by discipline", "fa": "بسته‌ها به تفکیک رشته" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "top": 10,
-                      "sort": "-number",
-                      "othersLabel": { "en": "Other", "fa": "سایر" }
-                    },
+                    "chart": "/d/report-procurement-chart-by-discipline",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Packages", "fa": "بسته‌ها" } }],
+                    "kind": "hbar",
+                    "ariaLabel": { "en": "Packages by discipline", "fa": "بسته‌ها به تفکیک رشته" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "top": 10,
+                    "sort": "-number",
+                    "othersLabel": { "en": "Other", "fa": "سایر" },
                     "col": { "lg": 6 },
                     "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } },
                     "filtered": true
@@ -573,11 +564,11 @@
                     "component": "def:report-procurement-chart-by-vendor",
                     "col": { "lg": 6 },
                     "card": { "title": { "en": "Top Vendors (by MRQ count)", "fa": "فروشندگان برتر (بر اساس تعداد MRQ)" } },
-                    "inputs": { "asked": "?" },
+                    "asked": "?",
                     "filtered": true
                   },
                   { "id": "pipeline-title", "blocks": [{ "level": 6, "text": { "en": "Procurement pipeline", "fa": "خط لوله تدارکات" } }] },
-                  { "id": "report-procurement-pipeline", "component": "def:report-procurement-pipeline-grid", "inputs": { "asked": "?" }, "filtered": true }
+                  { "id": "report-procurement-pipeline", "component": "def:report-procurement-pipeline-grid", "asked": "?", "filtered": true }
                 ]
               },
               "layout": "detail-page",

@@ -279,16 +279,12 @@
                 { "href": "/p/corp-strategy-factor", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "survey-response", "component": "def:corp-strategy-survey-response-grid", "inputs": { "asked": "?f.factorId={{params.id|url}}" } },
+            { "id": "survey-response", "component": "def:corp-strategy-survey-response-grid", "asked": "?f.factorId={{params.id|url}}" },
             {
               "id": "survey-response-new",
               "blocks": [{ "href": "/f/corp-strategy-survey-response?factor={{params.id|url}}", "text": { "fa": "جدید: پاسخ نظرسنجی SWOT", "en": "New: SWOT survey answer" } }]
             },
-            {
-              "id": "macro-strategy-internalFactorId",
-              "component": "def:corp-strategy-macro-strategy-grid",
-              "inputs": { "asked": "?f.internalFactorId={{params.id|url}}" }
-            },
+            { "id": "macro-strategy-internalFactorId", "component": "def:corp-strategy-macro-strategy-grid", "asked": "?f.internalFactorId={{params.id|url}}" },
             {
               "id": "macro-strategy-internalFactorId-new",
               "blocks": [
@@ -301,7 +297,7 @@
             {
               "id": "macro-strategy-externalFactorId",
               "component": "def:corp-strategy-factor-details-macro-strategy-externalFactorId",
-              "inputs": { "asked": "?f.externalFactorId={{params.id|url}}" }
+              "asked": "?f.externalFactorId={{params.id|url}}"
             },
             {
               "id": "macro-strategy-externalFactorId-new",
@@ -312,11 +308,7 @@
                 }
               ]
             },
-            {
-              "id": "unit-strategy-internalFactorId",
-              "component": "def:corp-strategy-unit-strategy-grid",
-              "inputs": { "asked": "?f.internalFactorId={{params.id|url}}" }
-            },
+            { "id": "unit-strategy-internalFactorId", "component": "def:corp-strategy-unit-strategy-grid", "asked": "?f.internalFactorId={{params.id|url}}" },
             {
               "id": "unit-strategy-internalFactorId-new",
               "blocks": [
@@ -329,7 +321,7 @@
             {
               "id": "unit-strategy-externalFactorId",
               "component": "def:corp-strategy-factor-details-unit-strategy-externalFactorId",
-              "inputs": { "asked": "?f.externalFactorId={{params.id|url}}" }
+              "asked": "?f.externalFactorId={{params.id|url}}"
             },
             {
               "id": "unit-strategy-externalFactorId-new",

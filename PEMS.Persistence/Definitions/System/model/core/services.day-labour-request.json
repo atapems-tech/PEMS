@@ -73,18 +73,14 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "href": "/services/day-labour-worker/new?request={{params.id}}",
-                    "permission": "services.day-labour-worker.create",
-                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
-                  },
-                  { "href": "/services/day-labour-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "href": "/services/day-labour-worker/new?request={{params.id}}",
+                  "permission": "services.day-labour-worker.create",
+                  "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                },
+                { "href": "/services/day-labour-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "totals",

@@ -503,14 +503,14 @@
             {
               "id": "stages",
               "component": "stepper",
-              "inputs": { "label": { "en": "Package stages", "fa": "مراحل پکیج" } },
+              "label": { "en": "Package stages", "fa": "مراحل پکیج" },
               "bindings": { "steps": { "source": "/d/procurement-package-stages?f.id={{params.id|url}}", "labelField": "label", "stateField": "state" } }
             },
-            { "id": "pkgTenders", "component": "def:procurement-package-tenders", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "pkgMrs", "component": "def:procurement-package-mrs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "pkgMrqs", "component": "def:procurement-package-quotations", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "pkgComms", "component": "def:procurement-package-communications", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "pkgApprovals", "component": "def:procurement-package-approvals", "inputs": { "asked": "?f.procurementPackageId=eq:{{params.id|url}}" } }
+            { "id": "pkgTenders", "component": "def:procurement-package-tenders", "asked": "?f.id={{params.id|url}}" },
+            { "id": "pkgMrs", "component": "def:procurement-package-mrs", "asked": "?f.id={{params.id|url}}" },
+            { "id": "pkgMrqs", "component": "def:procurement-package-quotations", "asked": "?f.id={{params.id|url}}" },
+            { "id": "pkgComms", "component": "def:procurement-package-communications", "asked": "?f.id={{params.id|url}}" },
+            { "id": "pkgApprovals", "component": "def:procurement-package-approvals", "asked": "?f.procurementPackageId=eq:{{params.id|url}}" }
           ]
         },
         "reads": {

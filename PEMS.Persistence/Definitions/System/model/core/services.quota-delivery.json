@@ -76,18 +76,14 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "href": "/services/quota-delivery-line/new?delivery={{params.id}}",
-                    "permission": "services.quota-delivery-line.create",
-                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
-                  },
-                  { "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "href": "/services/quota-delivery-line/new?delivery={{params.id}}",
+                  "permission": "services.quota-delivery-line.create",
+                  "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                },
+                { "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "totals",

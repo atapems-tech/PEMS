@@ -129,7 +129,7 @@
                 { "href": "/p/erm-kri", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "kri-value", "component": "def:erm-kri-value-grid", "inputs": { "asked": "?f.kriId={{params.id|url}}" } },
+            { "id": "kri-value", "component": "def:erm-kri-value-grid", "asked": "?f.kriId={{params.id|url}}" },
             { "id": "kri-value-new", "blocks": [{ "href": "/f/erm-kri-value?kri={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: KRI value" } }] }
           ]
         }

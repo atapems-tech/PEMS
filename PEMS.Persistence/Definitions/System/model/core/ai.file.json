@@ -766,12 +766,7 @@
         "permission": "TableExtraction.View",
         "parts": {
           "content": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back", "fa": "بازگشت" }, "href": "/p/table-extraction" }
-            },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Back", "fa": "بازگشت" }, "href": "/p/table-extraction" },
             {
               "id": "note",
               "blocks": [
@@ -1258,9 +1253,9 @@
               "blocks": [{ "href": "/p/eng-docs", "text": { "en": "Back to Document", "fa": "بازگشت به سند" } }]
             },
             { "id": "h-tags", "blocks": [{ "level": 6, "text": { "en": "Extracted equipment tags", "fa": "تگ‌های تجهیز استخراج‌شده" } }] },
-            { "id": "tags", "component": "def:ai-extraction-tags", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "tags", "component": "def:ai-extraction-tags", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-specs", "blocks": [{ "level": 6, "text": { "en": "Extracted specifications", "fa": "مشخصات استخراج‌شده" } }] },
-            { "id": "specs", "component": "def:ai-extraction-specs", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "specs", "component": "def:ai-extraction-specs", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

@@ -588,9 +588,9 @@
                 ]
               }
             },
-            { "id": "items", "component": "def:mr-items", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "quotations", "component": "def:mr-details-quotations", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "letters", "component": "def:mr-letters", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "items", "component": "def:mr-items", "asked": "?f.id={{params.id|url}}" },
+            { "id": "quotations", "component": "def:mr-details-quotations", "asked": "?f.id={{params.id|url}}" },
+            { "id": "letters", "component": "def:mr-letters", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

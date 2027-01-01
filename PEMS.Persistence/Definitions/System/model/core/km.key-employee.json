@@ -159,8 +159,8 @@
                 { "href": "/p/km-key-employees", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "km-key-knowledge", "component": "def:km-key-knowledge-grid", "inputs": { "asked": "?f.keyEmployeeId=eq:{{params.id|url}}" } },
-            { "id": "km-exit-item", "component": "def:km-exit-item-grid", "inputs": { "asked": "?f.keyEmployeeId=eq:{{params.id|url}}" } }
+            { "id": "km-key-knowledge", "component": "def:km-key-knowledge-grid", "asked": "?f.keyEmployeeId=eq:{{params.id|url}}" },
+            { "id": "km-exit-item", "component": "def:km-exit-item-grid", "asked": "?f.keyEmployeeId=eq:{{params.id|url}}" }
           ]
         }
       }

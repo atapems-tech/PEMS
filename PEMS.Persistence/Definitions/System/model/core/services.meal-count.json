@@ -40,18 +40,14 @@
             { "id": "record", "record": "/d/services.meal-count", "inputId": "services-meal-count-record", "fields": ["count-date", "supervisor", "note"] },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "href": "/services/meal-count-line/new?count={{params.id}}",
-                    "permission": "services.meal-count-line.write",
-                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
-                  },
-                  { "href": "/services/meal-count", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "href": "/services/meal-count-line/new?count={{params.id}}",
+                  "permission": "services.meal-count-line.write",
+                  "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                },
+                { "href": "/services/meal-count", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "totals",

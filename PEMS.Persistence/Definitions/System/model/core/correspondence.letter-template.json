@@ -213,7 +213,8 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to the templates", "fa": "بازگشت به قالب‌ها" }, "href": "/p/letter-templates" }
+              "label": { "en": "Back to the templates", "fa": "بازگشت به قالب‌ها" },
+              "href": "/p/letter-templates"
             },
             {
               "id": "note",

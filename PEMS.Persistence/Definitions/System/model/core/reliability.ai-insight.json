@@ -120,7 +120,9 @@
               "id": "generate",
               "component": "action-button",
               "settings": {},
-              "inputs": { "action": "reliability-ai-insights-generate", "label": { "en": "Generate insights", "fa": "تولید بینش" }, "icon": "bi-stars" }
+              "action": "reliability-ai-insights-generate",
+              "label": { "en": "Generate insights", "fa": "تولید بینش" },
+              "icon": "bi-stars"
             },
             { "use": "reliability.pages" },
             { "id": "insights", "list": "data-grid", "settings": { "pageSize": 50, "height": 520 } }

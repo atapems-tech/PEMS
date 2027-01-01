@@ -325,10 +325,10 @@
                 { "href": "/p/irn-receipts", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "irnLines", "component": "def:irn-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "irnPoLines", "component": "def:irn-po-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "irnDispositions", "component": "def:irn-dispositions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "irnHistory", "component": "def:irn-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "irnLines", "component": "def:irn-lines", "asked": "?f.id={{params.id|url}}" },
+            { "id": "irnPoLines", "component": "def:irn-po-lines", "asked": "?f.id={{params.id|url}}" },
+            { "id": "irnDispositions", "component": "def:irn-dispositions", "asked": "?f.id={{params.id|url}}" },
+            { "id": "irnHistory", "component": "def:irn-history", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
@@ -348,7 +348,7 @@
           "content": [
             { "id": "record", "record": "/d/irn-detail", "inputId": "irn-osd-record", "fields": { "use": "head-fields" } },
             { "id": "back", "blocks": [{ "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
-            { "id": "osd", "component": "def:irn-osd-osd", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "osd", "component": "def:irn-osd-osd", "asked": "?f.id={{params.id|url}}" }
           ]
         }
       }

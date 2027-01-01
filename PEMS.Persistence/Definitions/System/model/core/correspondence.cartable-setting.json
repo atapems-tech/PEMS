@@ -181,12 +181,10 @@
               "id": "settings",
               "component": "side-panel-nav",
               "settings": { "variant": "rail" },
-              "inputs": {
-                "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
-                "showHeading": true,
-                "current": "display",
-                "items": [{ "use": "correspondence.settings-pages" }]
-              }
+              "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
+              "showHeading": true,
+              "current": "display",
+              "items": [{ "use": "correspondence.settings-pages" }]
             }
           ],
           "content": [
@@ -194,7 +192,8 @@
               "id": "open-settings",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "Edit display & behavior preferences", "fa": "ویرایش تنظیمات نمایش و رفتار کارتابل" }, "href": "/f/cartable-settings" }
+              "label": { "en": "Edit display & behavior preferences", "fa": "ویرایش تنظیمات نمایش و رفتار کارتابل" },
+              "href": "/f/cartable-settings"
             },
             {
               "id": "shortcuts-info",

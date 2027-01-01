@@ -38,18 +38,14 @@
           "content": [
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "href": "/survey/question/new?questionnaire={{params.id}}",
-                    "permission": "survey.question.write",
-                    "text": { "fa": "افزودن پرسش", "en": "Add a question" }
-                  },
-                  { "href": "/survey/questionnaire", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "href": "/survey/question/new?questionnaire={{params.id}}",
+                  "permission": "survey.question.write",
+                  "text": { "fa": "افزودن پرسش", "en": "Add a question" }
+                },
+                { "href": "/survey/questionnaire", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "questions",
