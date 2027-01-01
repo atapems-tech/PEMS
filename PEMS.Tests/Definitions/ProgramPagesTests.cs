@@ -24,4 +24,14 @@ public sealed class ProgramPagesTests
         draft["layouts"]!["list-page"]!["title"]!["en"] = "Other";   // the layouts of every other page stay free
         Assert.Empty(ReadOnlyParts.Changed("module", admin, draft.ToJsonString()));
     }
+
+    [Fact]   // one finding closes the whole module for a publish
+    public void Every_shipped_module_screen_can_be_published()
+    {
+        var screens = ShippedDefinitions.All(SlugKinds.Screen)
+            .Where(d => Slug.TryParseKey(SlugKinds.Screen, d.Key, out _, out var model, out _) && model is null).ToList();
+        Assert.Contains(screens, s => s.Key == "admin.status");
+        Assert.Empty(screens.SelectMany(s => ScreenFields.ModuleScreen(JsonNode.Parse(s.PayloadJson)!.AsObject()).Select(e => $"{s.Key} {e.Pointer} {e.Code}")));
+        Assert.Single(ScreenFields.ModuleScreen(new JsonObject { ["pages"] = new JsonObject() }));   // pages alone are only the program's
+    }
 }
