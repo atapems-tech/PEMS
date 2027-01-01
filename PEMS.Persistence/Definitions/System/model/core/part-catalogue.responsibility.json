@@ -197,21 +197,21 @@
           "redirect": "/p/pc-admin",
           "steps": [
             {
+              "as": "chosen",
+              "handler": "values.compute",
+              "compute": {
+                "scope": "pick(values.scopeType, 'Department', values.departmentIds, 'Discipline', values.disciplineIds, 'MaintenanceGroup', values.maintenanceGroupIds, 'Team', values.teamIds, '')",
+                "module": "if(isEmpty(trim(values.requiredAction)), '', 'PartCatalogue')",
+                "level": "if(values.kind == 'RequesterManager', values.managerLevel, '')"
+              }
+            },
+            {
               "as": "responsibility",
               "handler": "record.update",
-              "writes": ["kind", "required-action", "role-name", "scope-type", "scope-value", "manager-level", "selection-strategy", "is-active"],
-              "map": { "positionIds": "positions" },
-              "values": { "positionIds": "field:positionIds" }
-            },
-            { "handler": "record.update", "when": "isEmpty(trim(values.requiredAction))", "map": { "module": "required-module" }, "values": { "module": "literal:" } },
-            {
-              "handler": "record.update",
-              "when": "!isEmpty(trim(values.requiredAction))",
-              "map": { "module": "required-module" },
-              "values": { "module": "literal:PartCatalogue" }
-            },
-            { "handler": "record.update", "when": "values.scopeType == 'None'", "map": { "scope": "scope-value" }, "values": { "scope": "literal:" } },
-            { "handler": "record.update", "when": "values.kind != 'RequesterManager'", "map": { "level": "manager-level" }, "values": { "level": "literal:" } }
+              "writes": ["kind", "required-action", "role-name", "scope-type", "selection-strategy", "is-active"],
+              "map": { "positionIds": "positions", "scope": "scope-value", "module": "required-module", "level": "manager-level" },
+              "values": { "positionIds": "field:positionIds", "scope": "step:chosen.scope", "module": "step:chosen.module", "level": "step:chosen.level" }
+            }
           ]
         },
         "columns": 1,
@@ -233,7 +233,53 @@
             "fields": ["id", "kind", "requiredAction", "roleName", "scopeType", "scopeValue", "managerLevel", "selectionStrategy", "isActive", "positions"],
             "where": { "id": "param:id" },
             "limit": 1,
-            "as": { "positionIds": "positions" }
+            "as": { "positionIds": "positions" },
+            "computed": [
+              { "name": "departmentIds", "expression": "if(row['scope-type'] == 'Department', row['scope-value'], '')" },
+              { "name": "disciplineIds", "expression": "if(row['scope-type'] == 'Discipline', row['scope-value'], '')" },
+              { "name": "maintenanceGroupIds", "expression": "if(row['scope-type'] == 'MaintenanceGroup', row['scope-value'], '')" },
+              { "name": "teamIds", "expression": "if(row['scope-type'] == 'Team', row['scope-value'], '')" }
+            ]
+          },
+          "pc-admin-scope-departments": {
+            "title": { "en": "Departments of a scope", "fa": "دپارتمان‌های محدوده" },
+            "permission": "PartCatalogue.Admin",
+            "opensRows": true,
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "organization.department",
+            "label": "name",
+            "order": "name"
+          },
+          "pc-admin-scope-disciplines": {
+            "title": { "en": "Disciplines of a scope", "fa": "دیسیپلین‌های محدوده" },
+            "permission": "PartCatalogue.Admin",
+            "opensRows": true,
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "organization.discipline",
+            "label": "name",
+            "order": "name"
+          },
+          "pc-admin-scope-groups": {
+            "title": { "en": "Maintenance groups of a scope", "fa": "گروه‌های نگهداری محدوده" },
+            "permission": "PartCatalogue.Admin",
+            "opensRows": true,
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "organization.maintenance-group",
+            "label": "name",
+            "order": "name"
+          },
+          "pc-admin-scope-teams": {
+            "title": { "en": "Teams of a scope", "fa": "تیم‌های محدوده" },
+            "permission": "PartCatalogue.Admin",
+            "opensRows": true,
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "organization.team",
+            "label": "name",
+            "order": "name"
           },
           "pc-admin-role-choices": { "title": { "en": "Roles", "fa": "نقش‌ها" }, "permission": "PartCatalogue.Admin", "kind": "provider", "provider": "role-options" }
         },
@@ -256,7 +302,38 @@
             "searched": true
           },
           { "field": "scope-type", "maxLength": 50 },
-          { "field": "scope-value", "maxLength": 100, "placeholder": { "en": "comma separated ids", "fa": "شناسه‌ها با کاما" } },
+          {
+            "name": "departmentIds",
+            "kind": "multiSelect",
+            "label": { "en": "Departments", "fa": "دپارتمان‌ها" },
+            "optionsFrom": "pc-admin-scope-departments",
+            "visible": "values.scopeType == 'Department'",
+            "requiredWhen": "values.scopeType == 'Department'"
+          },
+          {
+            "name": "disciplineIds",
+            "kind": "multiSelect",
+            "label": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+            "optionsFrom": "pc-admin-scope-disciplines",
+            "visible": "values.scopeType == 'Discipline'",
+            "requiredWhen": "values.scopeType == 'Discipline'"
+          },
+          {
+            "name": "maintenanceGroupIds",
+            "kind": "multiSelect",
+            "label": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
+            "optionsFrom": "pc-admin-scope-groups",
+            "visible": "values.scopeType == 'MaintenanceGroup'",
+            "requiredWhen": "values.scopeType == 'MaintenanceGroup'"
+          },
+          {
+            "name": "teamIds",
+            "kind": "multiSelect",
+            "label": { "en": "Teams", "fa": "تیم‌ها" },
+            "optionsFrom": "pc-admin-scope-teams",
+            "visible": "values.scopeType == 'Team'",
+            "requiredWhen": "values.scopeType == 'Team'"
+          },
           { "field": "manager-level" },
           { "field": "selection-strategy", "maxLength": 50 },
           { "name": "isActive", "kind": "checkbox" },
