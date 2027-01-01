@@ -40,7 +40,7 @@ We build a version **once**, at its release, and keep it unchanged in the **libr
 
 | Field | Meaning |
 |---|---|
-| `kind` | what it is for: `install`, `update`, `feed` or `definitions` |
+| `kind` | what it is: `version` (a release), or a package: `install`, `update`, `feed`, `definitions` |
 | `product`, `tag`, `commit`, `buildDate` | what it is and where it came from |
 | `parts` | name, kind, version, `fits` (core from, core to) |
 | `files` | path, size, SHA-256, part |
