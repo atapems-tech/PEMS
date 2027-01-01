@@ -1,3 +1,4 @@
+using Hangfire;
 using PEMS.Licensing;
 using PEMS.Licensing.Crypto;
 using PEMS.Licensing.Fingerprint;
@@ -54,15 +55,17 @@ public static class LicensingExtensions
         return setting.Equals("auto", StringComparison.OrdinalIgnoreCase) ? folders.Seal! : folders.PathOf(setting, folders.Root);
     }
 
-    /// <summary>Adds V2 and schedules V3 only when enforcement is on, so a developer machine with Enforce=false runs exactly as before.</summary>
-    public static WebApplication UsePemsLicensing(this WebApplication app)
+    /// <summary>Adds V2 only when enforcement is on; a developer machine has Enforce=false.</summary>
+    public static void UsePemsLicensing(this WebApplication app)
     {
-        var settings = app.Services.GetRequiredService<LicensingSettings>();
-        if (!settings.Enforce) return app;
+        if (app.Services.GetRequiredService<LicensingSettings>().Enforce) app.UseMiddleware<LicenseGateMiddleware>();
+    }
 
-        app.UseMiddleware<LicenseGateMiddleware>();
-        Hangfire.RecurringJob.AddOrUpdate<LicensePeriodicJob>("licensing-periodic-check", j => j.RunAsync(),
-            Hangfire.Cron.HourInterval(settings.PeriodicCheckHours));
-        return app;
+    /// <summary>Schedules V3 only when enforcement is on. The queue lives in the database, so this runs once the database is ready.</summary>
+    public static void ScheduleLicenceCheck(this IServiceProvider services)
+    {
+        if (services.GetRequiredService<LicensingSettings>() is { Enforce: true } settings)
+            services.GetRequiredService<IRecurringJobManager>()
+                .AddOrUpdate<LicensePeriodicJob>("licensing-periodic-check", j => j.RunAsync(), Cron.HourInterval(settings.PeriodicCheckHours));
     }
 }

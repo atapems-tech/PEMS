@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc.Testing;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Security;
 
@@ -19,7 +20,7 @@ public class FileSecurityHttpTests : IClassFixture<WebApplicationFactory<Program
         {
             builder.UseSetting("https_port", "5443");
             builder.UseSetting("ConnectionStrings:PEMSConnection", PEMS.Tests.TestSupport.PemsDbContextFactory.ConnectionString);
-        });
+        }).Opened();
     }
 
     // ==================== 1. Anonymous download → denied ====================

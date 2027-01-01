@@ -32,8 +32,5 @@ public static class StartLogging
                 set.SecretsFileFound ? "" : " (no secrets file: secrets must come from environment variables)");
         builder.Services.AddSingleton(folders);
         if (folders.Root is not null) Log.Information("Data folder: {Folder}", folders.Root);
-        if (folders.Refused() is { Count: > 0 } refused)
-            throw new InvalidOperationException("The data folder cannot be used. Give the account of this program the right to change these folders, then start "
-                + "it again: " + string.Join("; ", refused.Select(r => $"{r.Key} ({r.Value})")));
     }
 }

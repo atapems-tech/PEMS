@@ -35,7 +35,7 @@ public sealed class StatusPageTests
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 
-    private static async Task<(HttpResponse Response, string Html)> AnswerAsync(string culture, Action<HttpContext> given)
+    internal static async Task<(HttpResponse Response, string Html)> AnswerAsync(string culture, Action<HttpContext> given, Func<HttpContext, Task>? write = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton<IWebHostEnvironment>(new Env());
@@ -60,7 +60,7 @@ public sealed class StatusPageTests
         provider.GetRequiredService<IHttpContextAccessor>().HttpContext = http;
         var before = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = new CultureInfo(culture);
-        try { await StatusPage.WriteAsync(http); }
+        try { await (write ?? StatusPage.WriteAsync)(http); }
         finally { CultureInfo.CurrentUICulture = before; }
         return (http.Response, WebUtility.HtmlDecode(Encoding.UTF8.GetString(((MemoryStream)http.Response.Body).ToArray())));
     }

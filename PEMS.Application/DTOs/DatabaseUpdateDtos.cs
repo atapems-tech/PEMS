@@ -83,6 +83,9 @@ public class DatabaseUpdateResultDto
     public bool NothingToDo { get; set; }
     public string Message { get; set; } = string.Empty;
     public int MigrationsApplied { get; set; }
+
+    /// <summary>The server or the login of the database cannot take this version; nothing was changed.</summary>
+    public bool Refused { get; set; }
     public DatabaseSetupState StateBefore { get; set; }
     public DatabaseSetupState StateAfter { get; set; }
 

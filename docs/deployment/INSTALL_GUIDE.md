@@ -43,6 +43,18 @@ ALTER ROLE db_owner ADD MEMBER [NT SERVICE\PEMS];
 [2022](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2022) and
 [2025](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2025), read on 2027-01-01.
 
+## The first start
+
+Start the program and open its address: the page shows how far it is and opens by itself. A first start makes the tables and the definitions; this takes a few
+minutes. When the page says that PEMS could not start, the reason stands in the newest file of `logs`, and on the server itself in:
+
+```powershell
+curl.exe http://localhost:<port>/health/ready
+```
+
+Put the reason right and start the program again; every step can be repeated. Windows can run it as a service: `PEMS.Web.exe` tells Windows when it runs and when
+it has stopped.
+
 ## Moving an older installation into a data folder
 
 One step, with the program stopped. Put in your own three values; the old files stay where they are until you delete them yourself.

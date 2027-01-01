@@ -936,6 +936,62 @@
       "en": "If you want both, give the login the server right CREATE ANY DATABASE.",
       "fa": "اگر هر دو را می‌خواهید، دسترسی CREATE ANY DATABASE سرور را به حساب بدهید."
     },
+    "start.starting": {
+      "en": "PEMS is starting.",
+      "fa": "PEMS در حال راه‌اندازی است."
+    },
+    "start.waiting": {
+      "en": "The database does not answer yet. PEMS tries again by itself.",
+      "fa": "پایگاه داده هنوز پاسخ نمی‌دهد. PEMS خودش دوباره تلاش می‌کند."
+    },
+    "start.updating": {
+      "en": "The database is being brought to this version. This can take a few minutes.",
+      "fa": "پایگاه داده در حال آماده شدن برای این نسخه است. این کار ممکن است چند دقیقه طول بکشد."
+    },
+    "start.ready": {
+      "en": "PEMS is open.",
+      "fa": "PEMS باز است."
+    },
+    "start.next": {
+      "en": "This page opens by itself as soon as everything is ready.",
+      "fa": "همین که همه چیز آماده شود، این صفحه خودش باز می‌شود."
+    },
+    "start.next.stopped": {
+      "en": "Please tell the administrator of the server: the log of the program names the reason.",
+      "fa": "لطفاً به مدیر سرور خبر دهید: دلیل در گزارش (log) برنامه نوشته شده است."
+    },
+    "start.stopped.Failed": {
+      "en": "PEMS could not start.",
+      "fa": "PEMS راه‌اندازی نشد."
+    },
+    "start.stopped.Folders": {
+      "en": "PEMS could not start: it may not write in one of its folders.",
+      "fa": "PEMS راه‌اندازی نشد: اجازهٔ نوشتن در یکی از پوشه‌هایش را ندارد."
+    },
+    "start.stopped.Database": {
+      "en": "PEMS could not start: the database server does not meet what this version needs.",
+      "fa": "PEMS راه‌اندازی نشد: سرور پایگاه داده نیازهای این نسخه را ندارد."
+    },
+    "start.stopped.NewerDatabase": {
+      "en": "PEMS could not start: the database belongs to a newer version of the program. Nothing was changed.",
+      "fa": "PEMS راه‌اندازی نشد: پایگاه داده متعلق به نسخهٔ جدیدتری از برنامه است. هیچ چیزی تغییر نکرد."
+    },
+    "start.stopped.UnknownTables": {
+      "en": "PEMS could not start: the database holds tables of another program. Nothing was changed.",
+      "fa": "PEMS راه‌اندازی نشد: در پایگاه داده جدول‌های برنامهٔ دیگری هست. هیچ چیزی تغییر نکرد."
+    },
+    "start.step.database": {
+      "en": "Database",
+      "fa": "پایگاه داده"
+    },
+    "start.step.update": {
+      "en": "Tables and definitions",
+      "fa": "جدول‌ها و تعریف‌ها"
+    },
+    "start.step.open": {
+      "en": "Open",
+      "fa": "آمادهٔ کار"
+    },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
     "migrator.action.update": { "en": "Update.", "fa": "به‌روزرسانی." },

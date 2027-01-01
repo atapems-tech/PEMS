@@ -1590,6 +1590,41 @@
           }
         }
       },
+      "admin.start": {
+        "title": { "en": "Start", "fa": "راه‌اندازی" },
+        "description": {
+          "en": "What every address shows until the program is open: how far the start is, or why it stopped",
+          "fa": "آنچه هر نشانی تا باز شدن برنامه نشان می‌دهد: راه‌اندازی تا کجا رسیده یا چرا متوقف شده است"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "start", "program": true },
+          "pages": {
+            "start-page": {
+              "layout": "message-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  { "id": "told", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "PEMS is starting.", "fa": "PEMS در حال راه‌اندازی است." } } },
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "settings": { "hideWhenEmpty": true },
+                    "inputs": { "label": { "en": "Steps of the start", "fa": "مرحله‌های راه‌اندازی" }, "steps": [] }
+                  },
+                  {
+                    "id": "next",
+                    "component": "text",
+                    "settings": { "css": "small text-muted mt-3" },
+                    "inputs": {
+                      "text": { "en": "This page opens by itself as soon as everything is ready.", "fa": "همین که همه چیز آماده شود، این صفحه خودش باز می‌شود." }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
       "admin.status": {
         "title": { "en": "Status", "fa": "وضعیت" },
         "description": {

@@ -172,7 +172,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         var install = status.State == DatabaseSetupState.FirstRun;
         if (await RefusalAsync(install, ct) is { } refusal)   // before the first table and before the backup: nothing was changed
         {
-            result.Message = refusal;
+            (result.Refused, result.Message) = (true, refusal);
             return result;
         }
         var run = new DatabaseUpdateRun

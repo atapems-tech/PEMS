@@ -25,8 +25,8 @@ public static class StartMvc
     }
 
     /// <summary>The job of the REST API: every hour the idempotency keys past their time go.</summary>
-    public static void UsePemsRestApi(this WebApplication app)
-        => app.Services.GetRequiredService<IRecurringJobManager>()
+    public static void ScheduleApiCleanUp(this IServiceProvider services)
+        => services.GetRequiredService<IRecurringJobManager>()
             .AddOrUpdate<IdempotentRequests>("api-expired-idempotency-keys", requests => requests.RemoveExpiredAsync(), Cron.Hourly());
 
     /// <summary>Every page needs a signed-in user, except the actions marked [AllowAnonymous]. The filters run in the order of the lines.</summary>

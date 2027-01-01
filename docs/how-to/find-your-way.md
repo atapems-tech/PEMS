@@ -68,6 +68,7 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | Rows a module ships once and the customer keeps | a list and a form of their model, linked from the page of the module: the pieces `maintenance.catalogue-list` and `part-catalogue.reference-list` show how; `faults.py --class 14` finds one without |
 | A request of a script | `PemsFetch` in `pems-errors.js`; `getJson` and `postJson` of `pems-dom.js` go through it |
 | A day, a time or a number in a script; copying a text; the focus after a part is drawn again | `day`, `moment`, `number`, `digits`, `copy`, `focusIn` and `focusAgain` of `pems-dom.js` |
+| The start: what runs before the program opens, and the page shown until then | `StartWork.cs` (order), `DatabaseStart.cs` (the database), `StartGate.cs` (the page `admin.start`, `/health/ready`); a hosted service starts after the database |
 | The path of a file of the installation (upload, log, key, seal, backup) | `DataFolders.cs`; no other class joins such a path |
 | A test of a script that needs elements | `tools/js-tests/small-dom.js`: a small page with the real script templates |
 | A screen part in the browser | one script `PEMS.UI/wwwroot/pems-<part>.js` beside its component |

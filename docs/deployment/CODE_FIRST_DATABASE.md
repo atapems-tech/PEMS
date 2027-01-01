@@ -50,17 +50,23 @@ ALTER ROLE db_ddladmin ADD MEMBER [login-user];
 
 ## Where it runs
 
-1. **Startup** (`PEMS.Web/Program.cs`, `DatabaseInitializer`):
-   - `EnsureDatabaseExistsAsync` creates the database if it is missing, before anything connects (Hangfire installs
-     its own schema as soon as it is configured). If the login cannot create databases a warning is logged and
-     startup continues (the database may be pre-created in a hosting panel).
-   - `MigrateAsync` runs the service (`FirstRun` -> install, `UpdateAvailable` -> update) before the seeders.
-     A failed install/update stops startup with the error; `UnmanagedSchema` / `DatabaseNewerThanApplication`
-     only log a warning.
+1. **Startup** (`PEMS.Web/Configuration`: `StartWork`, `DatabaseStart`, `StartGate`). The web server answers at once. Until
+   the program is open every address gets one page with the progress (status 503, it loads itself again), and no
+   background service runs.
+   - The database does not answer: the start waits and tries again after 2, 4, 8, 16, 32 and then every 60 seconds.
+   - It is missing: it is created, when `CreateIfMissing` is on and the login may do so; else the page waits for it.
+   - It answers: `MigrateAsync` runs the service (`FirstRun` -> install, `UpdateAvailable` -> update), then the accounts,
+     then the background services start and the program opens.
+   - A step fails, or the database has tables of its own or belongs to a newer version: the page stays and says so, the
+     log names the reason, the process keeps running and changes nothing more. Put the reason right and start it again.
 2. **Admin > System Monitoring > Database Update** (`/Admin/DatabaseUpdate`, role `SystemAdmin`): shows the state,
    pending migrations and recent runs, and applies the install/update on demand (backup confirmation required).
-3. **`GET /health/database`** (anonymous, no details): `200` + `UpToDate`, otherwise `503` + the state name. Used by
+3. **`GET /health/database`** (anonymous, no details): `200` + `UpToDate` when the tables and the definitions of this
+   version are installed and the program is open, otherwise `503` + the state name (`DefinitionsNotComplete`: the last
+   install told a problem; see the Database Update page). During a start it waits up to a minute for the end. Used by
    the demo pipeline to wait for the install/update to finish.
+4. **`GET /health/ready`** (only from the server itself, not through a proxy): the state, the version and the reason as
+   JSON; `200` when the program is open, else `503`.
 
 ## Settings (`Database__*` in `env/<name>.env`)
 
