@@ -42,7 +42,7 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // the choices are the model's
             problems.AddRange(ScreenFields.ViewOnModel(screen, slug, Slug.Address(module, model), own));
         }
-        // the fields a preview names on its file and pin models, each against its own model
+        // the fields a preview or the attachments name on their file model
         foreach (var group in ScreenFields.PreviewReferences(screen).GroupBy(r => r.ModelKey, StringComparer.Ordinal))
         {
             var refs = group.ToList();

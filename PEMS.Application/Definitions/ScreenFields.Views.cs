@@ -10,27 +10,27 @@ public static partial class ScreenFields
     /// <summary>The fields a kind of view needs, and the properties it takes (besides <c>kind</c>).</summary>
     public sealed record ViewKind(IReadOnlyList<string> Required, IReadOnlyList<string> Allowed);
 
-    private static readonly string[] Shown = ["title", "subtitle", "badge", "image"];
+    private static readonly string[] Shown = ["title", "subtitle", "badge"];
 
     /// <summary>The kinds of a screen's <c>view</c> (<c>"view": { "kind": "calendar", "date": "planned-start",... }</c>), each expanded to an existing
     /// component (ScreenViews).</summary>
     public static readonly IReadOnlyDictionary<string, ViewKind> ViewKinds = new Dictionary<string, ViewKind>(StringComparer.Ordinal)
     {
         ["board"] = new(["group"], [.. Shown, "group", "flags", "filters", "move", "height"]),
-        ["calendar"] = new(["date"], [.. Shown, "date", "end", "lane", "flags", "calendar", "span", "filters", "move", "height"]),
+        ["calendar"] = new(["date"], [.. Shown, "date", "end", "flags", "calendar", "span", "filters", "move", "height"]),
         ["timeline"] = new(["date"], [.. Shown, "date", "end", "flags", "filters", "move", "height"]),
         ["gantt"] = new(["date"], [.. Shown, "date", "end", "flags", "filters", "move", "height"]),
         ["cards"] = new([], [.. Shown, "flags", "filters", "height", "pageSize"]),
         ["tree"] = new(["parent", "title"], [.. Shown, "parent", "filters", "height"]),
-        ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters", "filter", "summary"]),   // filter and summary (rows mode)
-        ["preview"] = new(["file"], ["file", "pins", "save"]),   // the file of a record, its comment pins and their save
+        ["org-chart"] = new(["parent", "title"], [.. Shown, "parent", "filters", "filter", "summary"]),   // filter and summary (rows mode)
+        ["preview"] = new(["file"], ["file"]),   // the file of a record
         // the files of a record (a file model whose owner field holds model/id), newest first
         ["attachments"] = new(["model", "owner"], ["model", "owner", "name", "file"]),
     };
 
     /// <summary>The view properties that name a field of the model itself (a move writes them, a board groups by them), never a path through a
     /// lookup.</summary>
-    public static readonly IReadOnlyList<string> ViewOwnFields = ["date", "end", "lane", "group", "parent"];
+    public static readonly IReadOnlyList<string> ViewOwnFields = ["date", "end", "group", "parent"];
 
     /// <summary>The flags a view shows: <c>overdue</c> (a field of the row that says so) and <c>conflict</c> (rows of one <c>overlap</c> value whose windows
     /// overlap).</summary>
@@ -71,7 +71,7 @@ public static partial class ScreenFields
         if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)
             errors.Add(new("/view/filter", "wrong-type", "Def_Err_Type", "filter is the slug of the field the chart is narrowed by (for example discipline)."));
         if (v["summary"] is { } summary && kind.Allowed.Contains("summary")) SummaryShape(summary, errors);
-        if (kindName == "preview") PreviewShape(v, errors);
+        if (kindName == "preview" && v["file"] is { } file) PreviewFileShape(file, errors);
         if (kindName == "attachments") AttachmentsShape(v, errors);
         if (v["flags"] is { } flags && kind.Allowed.Contains("flags")) FlagsShape(flags, errors);
     }
@@ -166,76 +166,36 @@ public static partial class ScreenFields
         }
     }
 
-    /// <summary>The properties of a preview's <c>file</c> and <c>pins</c> that name a field of their own model (checked against that model by
-    /// ScreenFieldsCheck).</summary>
-    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PreviewFields =
-        new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
-    {
-        ["file"] = ["owner", "src", "order"],
-        ["pins"] = ["owner", "file", "page", "x", "y", "note"],
-    };
+    // the properties of a preview's file that name a field of its model (checked against that model by ScreenFieldsCheck)
+    private static readonly string[] PreviewFileFields = ["owner", "src", "order"];
 
-    /// <summary>The permissions a preview's save takes: <c>owner-edit</c>, the write right of the record the file belongs to.</summary>
-    public static readonly IReadOnlyList<string> PreviewSavePermissions = ["owner-edit"];
-
-    private static void PreviewShape(JsonObject v, List<DefinitionFieldError> errors)
+    private static void PreviewFileShape(JsonNode file, List<DefinitionFieldError> errors)
     {
-        foreach (var (part, names) in PreviewFields)
-        {
-            var at = "/view/" + part;
-            if (v[part] is null) continue;   // file is required (Required), pins optional
-            if (v[part] is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", part + " is { model, owner, ... }.")); continue; }
-            PreviewPartShape(part, names, o, at, errors);
-        }
-        if (v["save"] is { } save) PreviewSaveShape(save, errors);
-    }
-
-    // the file or the pins of a preview: their model and its fields
-    private static void PreviewPartShape(string part, IReadOnlyList<string> names, JsonObject o, string at, List<DefinitionFieldError> errors)
-    {
+        if (file is not JsonObject o) { errors.Add(new("/view/file", "wrong-type", "Def_Err_Type", "file is { model, owner, ... }.")); return; }
         if (Str(o["model"]) is not { } model || !(model.Split('.') is [var module, var slug] && Slug.IsValid(module) && Slug.IsValid(slug)))
-            errors.Add(new(at + "/model", "required", "Def_Err_Required", part + ".model is the address of a model (module.model)."));
-        foreach (var required in part == "file" ? new[] { "owner" } : new[] { "owner", "page", "x", "y" })
-            if (o[required] is null) errors.Add(new($"{at}/{required}", "required", "Def_Err_Required", $"{part} needs {required}."));
+            errors.Add(new("/view/file/model", "required", "Def_Err_Required", "file.model is the address of a model (module.model)."));
+        if (o["owner"] is null) errors.Add(new("/view/file/owner", "required", "Def_Err_Required", "file needs owner."));
         foreach (var (name, node) in o)
         {
             if (name == "model") continue;
-            if (names.Contains(name))
+            if (PreviewFileFields.Contains(name))
             {
-                var fieldSlug = Str(node) is { } text && name == "order" ? text.TrimStart('-') : Str(node);
-                if (!Slug.IsValid(fieldSlug))
-                    errors.Add(new($"{at}/{name}", "wrong-type", "Def_Err_Type",
+                if (!Slug.IsValid(name == "order" ? Str(node)?.TrimStart('-') : Str(node)))
+                    errors.Add(new("/view/file/" + name, "wrong-type", "Def_Err_Type",
                         name + " is a field slug" + (name == "order" ? " (a leading - sorts down)." : ".")));
             }
-            else if (part == "file" && name == "where")
+            else if (name == "where")
             {
                 if (node is not JsonObject where
                     || where.Any(w => !Slug.IsValid(w.Key) || w.Value is not JsonObject cond || cond.Count != 1
                     || cond.Single().Key is not ("eq" or "eq-ci" or "not")))
-                    errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", "where is { field: { \"eq\" | \"eq-ci\" | \"not\": value } }."));
+                    errors.Add(new("/view/file/where", "wrong-type", "Def_Err_Type", "where is { field: { \"eq\" | \"eq-ci\" | \"not\": value } }."));
             }
-            else if (part == "pins" && name == "label")
-                { if (Str(node) is null) errors.Add(new(at + "/label", "wrong-type", "Def_Err_Type", "label is a text with {field} places ({comment-no}: "
-                    + "{comment-text}).")); }
-            else errors.Add(DefinitionFieldError.Unknown($"{at}/{name}",
-                $"{part} has model, " + string.Join(", ", names) + (part == "file" ? " and where." : " and label.")));
+            else errors.Add(DefinitionFieldError.Unknown("/view/file/" + name, "file has model, " + string.Join(", ", PreviewFileFields) + " and where."));
         }
     }
 
-    private static void PreviewSaveShape(JsonNode save, List<DefinitionFieldError> errors)
-    {
-        if (save is not JsonObject so) { errors.Add(new("/view/save", "wrong-type", "Def_Err_Type", "save is { permission, action }.")); return; }
-        foreach (var (name, node) in so)
-            if (name == "permission")
-                { if (Str(node) is not { } p || !PreviewSavePermissions.Contains(p)) errors.Add(new("/view/save/permission", "wrong-type", "Def_Err_Type",
-                    "permission is owner-edit: the write right of the record the file belongs to.")); }
-            else if (name == "action")
-                { if (Str(node) is not { Length: > 0 }) errors.Add(new("/view/save/action", "wrong-type", "Def_Err_Type", "action is the key of the action "
-                    + "a pin is saved by.")); }
-            else errors.Add(DefinitionFieldError.Unknown("/view/save/" + name, "save has permission and action."));
-    }
-
-    /// <summary>The fields a preview names on its file and pin models: the model's address, the pointer and the field (a leading - of the order
+    /// <summary>The fields a preview or the attachments name on their file model: the model's address, the pointer and the field (a leading - of the order
     /// dropped).</summary>
     public static IEnumerable<(string ModelKey, string Pointer, string Path)> PreviewReferences(JsonObject screen)
     {
@@ -246,15 +206,11 @@ public static partial class ScreenFields
                 if (Str(view[name]) is { } path) yield return (filesModel, "/view/" + name, path);
             yield break;
         }
-        if (Str(view["kind"]) != "preview") yield break;
-        foreach (var (part, names) in PreviewFields)
-        {
-            if (view[part] is not JsonObject o || Str(o["model"]) is not { } model) continue;
-            foreach (var name in names)
-                if (Str(o[name]) is { } path) yield return (model, $"/view/{part}/{name}", name == "order" ? path.TrimStart('-') : path);
-            if (part == "file" && o["where"] is JsonObject where)
-                foreach (var (field, _) in where) yield return (model, "/view/file/where/" + field, field);
-        }
+        if (Str(view["kind"]) != "preview" || view["file"] is not JsonObject file || Str(file["model"]) is not { } model) yield break;
+        foreach (var name in PreviewFileFields)
+            if (Str(file[name]) is { } path) yield return (model, "/view/file/" + name, name == "order" ? path.TrimStart('-') : path);
+        if (file["where"] is JsonObject where)
+            foreach (var (field, _) in where) yield return (model, "/view/file/where/" + field, field);
     }
 
     private static void ViewReferences(JsonObject view, List<(string, string)> found)

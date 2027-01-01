@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
@@ -142,77 +141,4 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     private static object? LaneOf(RecordField field, ActionInvocation invocation)
         => string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault("to")) ? null
             : RecordValues.Convert(field, invocation.Values.GetValueOrDefault("to"), invocation.UserName);
-}
-
-/// <summary><c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "model": "m.x", "file": {...},
-/// "pins": {...} }</c>, posts <c>{ id, fileId, page, x, y, note }</c>), in the order of the old pin saves.</summary>
-public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
-{
-    public const string HandlerKey = "preview.pin";
-
-    private static async Task<RecordModel?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct) is { } type ? type
-            : null;
-
-    /// <summary>Owner-edit, the write right of the record the file belongs to, the run's first check.</summary>
-    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-    {
-        using var scope = ActionScope.Open(scopes);
-        return await OwnerAsync(scope.ServiceProvider, invocation, ct) is { } type
-            && await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, type.EditPermission, invocation.Roles, ct);
-    }
-
-    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
-    {
-        if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
-            errors.Required("/model", "parameters.model is the address of the model whose records own the files.");
-        var view = new JsonObject { ["kind"] = "preview", ["file"] = parameters?["file"]?.DeepClone(), ["pins"] = parameters?["pins"]?.DeepClone() };
-        if (parameters?["pins"] is null) errors.Required("/pins", "pins is the pin model of the preview.");
-        errors.AddRange(ScreenFields.Validate(new JsonObject { ["view"] = view }).Where(e => e.Pointer.StartsWith("/view/", StringComparison.Ordinal))
-            .Select(e => e with { Pointer = e.Pointer["/view".Length..] }));
-    }
-
-    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
-    {
-        using var scope = ActionScope.Open(scopes);
-        var services = scope.ServiceProvider;
-        var p = invocation.Parameters;
-        if (await OwnerAsync(services, invocation, ct) is not { } type || p?["file"] is not JsonObject file || p["pins"] is not JsonObject pins)
-            return ActionOutcome.NotSetUp;
-        var view = new JsonObject { ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() };
-        var values = invocation.Values;
-        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct))
-            return ActionOutcome.Refused(ScreenViews.PinNotAllowed);
-
-        var db = services.GetRequiredService<PEMSDbContext>();
-        var registry = services.GetRequiredService<RecordModelRegistry>();
-        IReadOnlyDictionary<string, object?>? postedFile = null, previewed = null;
-        int? ownerId = null;
-        if (await registry.GetAsync(Str(file["model"]), ct) is { } fileType && RecordLookups.Id(values.GetValueOrDefault("fileId")) is { } fileId
-            && await RecordFields.RowAsync(db, fileType, fileId, ct) is { } fileRow
-                && await RecordRowAccess.CanSeeAsync(db, fileType, fileId, invocation.Roles, invocation.UserName, ct)
-            && RecordLookups.Id(fileRow.GetValueOrDefault(Str(file["owner"]) ?? "")) is { } owner
-                && await RecordRowAccess.CanSeeAsync(db, type, owner, invocation.Roles, invocation.UserName, ct))
-        {
-            postedFile = fileRow;
-            ownerId = owner;
-            var (_, files) = await ModelViews.OwnedRowsAsync(scopes, services, fileType.Key, Str(file["owner"])!, owner.ToString(CultureInfo.InvariantCulture),
-                invocation.Culture, invocation.Roles, invocation.UserName, ct);
-            previewed = ScreenViews.PreviewedFile(file, files);
-        }
-        var (row, refusal) = ScreenViews.PinSave(view, postedFile, previewed, true, values);
-        if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (await registry.GetAsync(Str(pins["model"]), ct) is not { } pinType) return ActionOutcome.NotSetUp;
-        foreach (var (name, value) in row!.ToList())   // the posted text as the field's value (page, x, y as numbers)
-            if (value is string text && RecordFields.Of(pinType, name) is { } field) row[name] = RecordValues.Convert(field, text, invocation.UserName);
-        if (row.Values.Any(v => v is EntityJson.NotConvertible)) return ActionOutcome.Refused(RefusalTexts.NotValid);
-        if (RecordLookups.Id(values.GetValueOrDefault("id")) is { } pinId)   // a pin moved or its note changed: only a pin of the same record
-        {
-            if (await RecordFields.RowAsync(db, pinType, pinId, ct) is not { } current
-                || RecordLookups.Id(current.GetValueOrDefault(Str(pins["owner"]) ?? "")) != ownerId)
-                return pinType.NotFound();
-            return await RecordWrites.UpdateAsync(services, db, pinType, pinId, current, row, invocation.UserName, ct) ?? ActionOutcome.Done();
-        }
-        return await RecordWrites.CreateAsync(services, db, pinType, row, invocation.UserName, invocation.Roles, null, ct) ?? ActionOutcome.Done();
-    }
 }

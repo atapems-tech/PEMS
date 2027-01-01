@@ -12,7 +12,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
     /// <summary>The read of the model, as the record grid it reads through checks it.</summary>
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
-    private static readonly string[] FieldNames = ["date", "end", "lane", "group", "parent", "title", "subtitle", "badge", "image"];
+    private static readonly string[] FieldNames = ["date", "end", "group", "parent", "title", "subtitle", "badge"];
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -105,14 +105,6 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
         var (fileType, fileRows) = await ModelViews.OwnedRowsAsync(scopes, services, Str(file["model"]), Str(file["owner"])
             ?? "", ownerValue, request.Culture, request.Roles, request.UserName, ct);
         var previewed = ScreenViews.PreviewedFile(file, fileRows);
-        if (request.Grid.Filters.FirstOrDefault(f => f.Field == "part")?.Value == "pins")
-        {
-            if (JsonNode.Parse(request.Parameters.GetValueOrDefault("pins") ?? "null") is not JsonObject pins) return ([], 0);
-            var (_, pinRows) = await ModelViews.OwnedRowsAsync(scopes, services, Str(pins["model"]), Str(pins["owner"])
-                ?? "", ownerValue, request.Culture, request.Roles, request.UserName, ct);
-            var shown = ScreenViews.Pins(pins, pinRows, previewed?.GetValueOrDefault("id"));
-            return (shown.Cast<object>().ToList(), shown.Count);
-        }
         if (previewed is null) return ([], 0);
         var db = services.GetRequiredService<PEMSDbContext>();
         var (srcType, srcRow) = (fileType, (IReadOnlyDictionary<string, object?>?)previewed);
