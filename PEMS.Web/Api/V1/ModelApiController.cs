@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using PEMS.Application.Definitions;
@@ -18,7 +19,7 @@ public sealed class ModelApiController(ModelApi api, IRowVersions versions) : Ap
 
     [HttpGet]
     [ModelPermission(ModelApi.Rows)]
-    [ProducesResponseType<ApiPage<object>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiPage<JsonObject>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("List the rows")]
     [EndpointDescription("Pages through the rows the user may see. Supports q, sort, filter[field] (a value, or operator:value), fields, page and pageSize. "

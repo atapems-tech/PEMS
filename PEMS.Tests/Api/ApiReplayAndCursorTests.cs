@@ -24,7 +24,7 @@ public sealed class ApiReplayAndCursorTests : IAsyncLifetime
     }
 
     private static string Definition(string key)
-        => $$"""{"kind":"screen","key":"{{key}}","appKey":"core","title":{"en":"Shop","fa":"فروشگاه"},"payload":{}}""";
+        => $$$"""{"kind":"screen","key":"{{{key}}}","appKey":"core","title":{"en":"Shop","fa":"فروشگاه"},"payload":{}}""";
 
     [Theory]
     [InlineData(Items, Pen)]

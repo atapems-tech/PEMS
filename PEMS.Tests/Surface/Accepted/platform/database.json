@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "pointer": "/addresses/~1p~1database-update/parts/status/fields/productVersion",
+    "old": null,
+    "new": {
+      "key": "productVersion",
+      "label": {
+        "en": "Version of the program",
+        "fa": "نسخهٔ برنامه"
+      }
+    },
+    "reason": "The page says which version of the program runs and from which date it is.",
+    "jira": "SCRUM-1579",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/addresses/~1p~1database-update/parts/status/fields/buildDate",
+    "old": null,
+    "new": {
+      "key": "buildDate",
+      "label": {
+        "en": "Date of the version",
+        "fa": "تاریخ نسخه"
+      },
+      "type": "date"
+    },
+    "reason": "The page says which version of the program runs and from which date it is.",
+    "jira": "SCRUM-1579",
+    "kind": "improvement"
+  }
+]

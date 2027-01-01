@@ -12,8 +12,18 @@
           "Definitions"
         ],
         "summary": "List definitions",
-        "description": "Pages through definitions. Supports q, sort, filter[kind], filter[appKey], filter[published], fields, page and pageSize.",
+        "description": "Pages through definitions. Supports q, sort, filter[kind], filter[appKey], filter[published], fields, page and pageSize. With limit in place of page and pageSize the list goes by id (sort=id or -id) without a total: the answer has next, which the next request gives as cursor, until it is null.",
         "operationId": "Definitions_List",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -56,6 +66,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       },
@@ -66,6 +79,16 @@
         "summary": "Create a definition as a draft",
         "description": "Creates the envelope and a draft version 1. The kind is model, module, flow or screen; the payload may be incomplete until validation.",
         "operationId": "Definitions_Create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional; a request with the same key and body returns the first answer, for as long as the key is kept (setting Api:IdempotencyHours). With another body it gives 422, and while the first request runs 409.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -128,6 +151,12 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "409": {
+            "description": "The first request with this Idempotency-Key has no answer yet.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
           }
         }
       }
@@ -149,6 +178,14 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -194,6 +231,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       },
@@ -331,6 +371,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -375,6 +423,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       }
@@ -397,6 +448,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -441,6 +500,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       },
@@ -648,6 +710,14 @@
               ],
               "format": "int32"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -692,6 +762,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       }
@@ -714,6 +787,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -758,6 +839,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       }
@@ -780,6 +864,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -824,6 +916,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       }
@@ -846,6 +941,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -890,6 +993,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       }
@@ -1491,6 +1597,16 @@
         "summary": "Import definitions from a package",
         "description": "Checks every item (kind, payload, content hash) and creates drafts; nothing is published.",
         "operationId": "Definitions_Import",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional; a request with the same key and body returns the first answer, for as long as the key is kept (setting Api:IdempotencyHours). With another body it gives 422, and while the first request runs 409.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1553,6 +1669,12 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "409": {
+            "description": "The first request with this Idempotency-Key has no answer yet.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
           }
         }
       }
@@ -1565,6 +1687,16 @@
         "summary": "List disciplines",
         "description": "Pages through the discipline master data. Supports q, sort, filter[isActive], filter[transmittalCode], fields, page and pageSize (offset paging, at most 10,000 rows).",
         "operationId": "Disciplines_List",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -1607,6 +1739,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       },
@@ -1621,7 +1756,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "Optional; a replay with the same key and body within 24 hours returns the first response. A restart of the server forgets the keys.",
+            "description": "Optional; a request with the same key and body returns the first answer, for as long as the key is kept (setting Api:IdempotencyHours). With another body it gives 422, and while the first request runs 409.",
             "schema": {
               "type": "string"
             }
@@ -1689,6 +1824,12 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "409": {
+            "description": "The first request with this Idempotency-Key has no answer yet.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
           }
         }
       }
@@ -1710,6 +1851,14 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1755,6 +1904,9 @@
             "content": {
               "application/problem\u002Bjson": {}
             }
+          },
+          "304": {
+            "description": "The same as the last read."
           }
         }
       },
@@ -2032,6 +2184,809 @@
           }
         }
       }
+    },
+    "/api/v1/{module}/{model}": {
+      "get": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "List the rows",
+        "description": "Pages through the rows the user may see. Supports q, sort, filter[field] (a value, or operator:value), fields, page and pageSize. With limit in place of page and pageSize the list goes by id (sort=id or -id) without a total: the answer has next, which the next request gives as cursor, until it is null.",
+        "operationId": "Model_List",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiPageOfJsonObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiPageOfJsonObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiPageOfJsonObject"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "304": {
+            "description": "The same as the last read."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "Create a row",
+        "description": "Creates a row and answers 201 with Location and ETag. A repeated Idempotency-Key with the same body returns the first answer.",
+        "operationId": "Model_Create",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional; a request with the same key and body returns the first answer, for as long as the key is kept (setting Api:IdempotencyHours). With another body it gives 422, and while the first request runs 409.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {}
+              },
+              "application/json": {
+                "schema": {}
+              },
+              "text/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "409": {
+            "description": "The first request with this Idempotency-Key has no answer yet.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/{module}/{model}/{id}": {
+      "get": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "Get one row",
+        "description": "Returns one row with its ETag and the actions the signed-in user may take on it.",
+        "operationId": "Model_Get",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {}
+              },
+              "application/json": {
+                "schema": {}
+              },
+              "text/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "304": {
+            "description": "The same as the last read."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "Replace a row",
+        "description": "Replaces the fields the user may write: one the body does not name is emptied. Needs If-Match with the ETag of the last read.",
+        "operationId": "Model_Replace",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag from the last read; a missing header gives 428, a stale one 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {}
+              },
+              "application/json": {
+                "schema": {}
+              },
+              "text/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "412": {
+            "description": "The resource changed since it was read.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "Change some fields of a row",
+        "description": "JSON Merge Patch (application/merge-patch\u002Bjson): absent fields stay, null empties a field. Needs If-Match.",
+        "operationId": "Model_Patch",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag from the last read; a missing header gives 428, a stale one 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {}
+              },
+              "application/json": {
+                "schema": {}
+              },
+              "text/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "412": {
+            "description": "The resource changed since it was read.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "Delete a row",
+        "description": "Deletes the row; one that other records use, or whose rules refuse it, gives 409. Needs If-Match.",
+        "operationId": "Model_Delete",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag from the last read; a missing header gives 428, a stale one 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "412": {
+            "description": "The resource changed since it was read.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/{module}/{model}/export": {
+      "get": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "Export the rows",
+        "description": "Returns the rows as a file. Supports q, sort and filter[field], as the list; with the cursor of a list, only the rows after it.",
+        "operationId": "Model_Export",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/{module}/{model}/{id}/actions/{step}": {
+      "post": {
+        "tags": [
+          "Model"
+        ],
+        "summary": "Take a step of the workflow",
+        "description": "Takes the step and answers with the row. The body may carry a comment and the fields the step asks. A step that does not leave the present status gives 409. Needs If-Match.",
+        "operationId": "Model_Act",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "step",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag from the last read; a missing header gives 428, a stale one 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JsonElement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {}
+              },
+              "application/json": {
+                "schema": {}
+              },
+              "text/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "412": {
+            "description": "The resource changed since it was read.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/problem\u002Bjson": {}
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2123,6 +3078,47 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DisciplineResource"
+            }
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ApiPageOfJsonObject": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
             }
           },
           "page": {
@@ -2899,6 +3895,9 @@
         }
       },
       "JsonElement": {},
+      "JsonObject": {
+        "type": "object"
+      },
       "RollbackInput": {
         "required": [
           "toVersion"
@@ -2937,6 +3936,9 @@
     },
     {
       "name": "DisciplinesApi"
+    },
+    {
+      "name": "ModelApi"
     }
   ]
 }

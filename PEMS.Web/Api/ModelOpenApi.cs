@@ -25,7 +25,8 @@ public static class ModelOpenApi
         foreach (var type in (await services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct)).OrderBy(m => m.Key, StringComparer.Ordinal))
         {
             var (module, model) = (type.Module, type.Key[(type.Module.Length + 1)..]);
-            if (ModelApi.KeyOf(module, model) is null || await api.NamesAsync(type.Key, ct) is not { } names) continue;
+            if (ModelApi.KeyOf(module, model) is null || await api.NamesAsync(type.Key, ct) is not { } names
+                || !await api.MayAsync(ModelApi.Rows, type.Key, null, ct)) continue;   // who may not read a row cannot change it either
             var described = new Described(document, type.Key, module, new OpenApiSchemaReference(type.Key, document));
             foreach (var (path, item) in general)
             {
