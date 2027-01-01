@@ -4,7 +4,7 @@ Status: **DRAFT for approval by Member A** - Jira SCRUM-26, plan row #339 - 2026
 Scope: the design of rows #98-#106, and it fixes the formats that #108, #115, #116, #161, #170 and #341-#349 also use. The first implementation of this design is in the repository **behind the flag `Licensing__Enforce=false`** (section 14): nothing is checked or blocked in any environment until the rollout tasks switch it on.
 Every example value in this file is obviously fake (`FAKE...`, `0000...`). No real key, signature, serial or licence appears here, and none may be added (rule 10).
 
-Terms: **decided** = recorded in the plan (#96, #97, Licensing Design sheet, Instructions). **Recommended** = this document's proposal, needs Member A's approval. **Open** = listed in section 12 with a suggested owner. Nothing marked recommended is a decision yet.
+Terms: **decided** = recorded in the plan (#96, #97, Licensing Design sheet, Instructions). **Recommended** = this document's proposal, needs Member A's approval. Section 12 holds the questions with the answer in use.
 
 ## 1. Decided constraints and design principles
 
@@ -561,28 +561,28 @@ The EULA (#120) is Persian and English text under legal review. This table gives
 | R11 | Tool or process misuse inside the vendor | procedure | **E11** Contractual and data-protection terms for the customer data the vendor receives in request files (hashes and references only) |
 | R12 | False positives (legitimate hardware change blocked) | tolerance cannot cover everything | **E12** Vendor commitment to re-issue within a stated time through the transfer procedure at no charge up to the cap; limitation of liability for downtime between a hardware failure and the re-issue (legal wording) |
 
-## 12. Open questions (final list, with suggested owner)
+## 12. Questions and the answers in use
 
-Nothing here is decided. "Suggested owner" is who should answer, not who has.
+Each answer is the recommended one. It is the default in use since the date shown, and the owner may change it. "Not in the code" says where the code does not follow the answer yet.
 
-| Id | Question | Suggested owner |
-|---|---|---|
-| Q1 | Behaviour for exactly two changed signals: Degraded with warning (recommended) or Invalid; and the grace length before Restricted | Member A |
-| Q2 | Calibrate signal weights and the 0.60 threshold on real hardware (physical, Hyper-V, VMware, KVM, Docker); extend `tools/PemsLinuxProbe` | Claude Code in #98, reviewed by Member A |
-| Q3 | Confirm algorithm pairing (install key ES256, vendor key Ed25519) and the crypto and TPM libraries; record licences in L_OSS; confirm the BCL situation for Ed25519 | Claude Code in #98/#99/#101, Member A approves |
-| Q4 | Adopt the t-of-n signal-wrapped seal as hardening of #99, or accept fingerprint-only protection without a TPM | Member A |
-| Q5 | Restore policy: grace length after `restore_suspected`, number of free restores, whether concurrent-use detection stays vendor-witness-only (recommended; no LAN peer check) | Owner (Hamid / Saber), with legal for E4 |
-| Q6 | Include the newest business-data timestamp in `effective_now` | Member A |
-| Q7 | How many releases the product keeps reading the previous format major | Member A |
-| Q8 | Customer data export in `Restricted` mode, and the corresponding EULA statement | Owner, legal |
-| Q9 | Add `/health/database` to the always-free allowlist | Member A |
-| Q10 | Confirm "a build without a licence does not start" means "starts in ActivationRequired, serves only the allowlist" | Owner |
-| Q11 | Dev and CI licences: separate dev key (recommended) or owner-signed short demo licences per developer | Owner (rule 10 is theirs) |
-| Q12 | How the second-owner confirmation for key operations is evidenced | Owner, in #107 |
-| Q13 | One authoritative ledger moved between the owners (recommended) versus another arrangement | Owner |
-| Q14 | Whether the install time must be re-validated on a restore (keeps `install_time_utc`, recommended) and whether a restore may keep the Install ID | Member A |
-| Q15 | Trial and demo licences: bind to an install like the others (recommended) | Member A |
-| Q16 | Where `LicenseSeal` and `LicenseEvent` tables sit relative to `BaseEntity` and multi-tenancy | Claude Code in #99 |
+| Id | Question | Answer in use | Since | In the code |
+|---|---|---|---|---|
+| Q1 | Two changed signals of the machine | `Degraded`: the program works and warns; the way on is a renewal | 2026-10-26 | Yes, without an end: no grace length is built |
+| Q2 | Weights of the signals and the 0.60 threshold | The values of section 3.2 | 2026-10-26 | Yes; not yet measured on real hardware |
+| Q3 | Pair of algorithms | Key of the installation ES256, key of the vendor Ed25519 | 2026-10-26 | Yes |
+| Q4 | Extra wrapping of the seal by the signals | Not used: the fingerprint check is enough | 2026-10-26 | Yes, nothing extra is built |
+| Q5 | Restore policy | 72 hours of work with a warning (`Licensing__RestoreGraceHours`), then read only until a new licence; the count is kept in the ledger of the vendor | 2026-10-26 | Yes |
+| Q6 | Newest business date as a part of the time check | Not used: the time last seen and the newest licence event are enough | 2026-10-26 | Yes |
+| Q7 | How long a previous file format is read | Two majors: the current one and the one before | 2027-01-02 | There is one major so far, so nothing to read beside it |
+| Q8 | Data in `Restricted` | Everything can be read and exported, nothing can be written | 2026-10-26 | Yes |
+| Q9 | Health addresses | Free, `/health/database` too | 2026-10-26 | Yes |
+| Q10 | "Without a licence it does not start" | It starts and opens only the free pages of 7.3 | 2026-10-26 | Yes |
+| Q11 | Licences for development and CI | A separate key for development, which a release does not accept | 2027-01-02 | With SCRUM-399; tests use keys that live in memory |
+| Q12 | Evidence of a second person for a key operation | None asked: the owner alone holds the key and follows `docs/process/KEY_MANAGEMENT.md` | 2027-01-02 | A procedure, not code. This differs from the first recommendation |
+| Q13 | One ledger or several | One ledger, copied with the key after each licence and each version | 2027-01-02 | The ledger is one file; the copy is a procedure |
+| Q14 | Install time and install id after a restore | Both are kept | 2026-10-26 | Yes |
+| Q15 | Trial and demo licences | Bound to one installation like the others | 2026-10-26 | Yes |
+| Q16 | Tables `LicenseSeal` and `LicenseEvent` | Outside `BaseEntity`: one installation, no tenant | 2026-10-26 | Yes |
 
 ## 13. Consequences for the plan (informational)
 
@@ -597,8 +597,8 @@ The design is implemented for local use behind one switch, so that developers wh
 
 ### 14.1 The enforcement flag
 
-- `Licensing__Enforce` (settings key `Licensing:Enforce`) exists in **all six** `env/*.env` files and is `false` in all of them. Eight further keys (`SealDirectory`, `PeriodicCheckHours`, `HeartbeatHours`, `ClockToleranceMinutes`, `WarningDays`, `RestoreGraceHours`, `HostMachineIdPath`) are read with `Required*` like every setting.
-- With `Enforce=false`: the startup check does nothing (no seal, key, file or event is created), the request middleware is not added to the pipeline, the Hangfire job is not scheduled, and `IsBuildEntitledAsync` / `IsModuleGrantedAsync` return true. The licence page still opens and can create a request and verify an uploaded licence, so the flow can be tried; creating a request is the only action that writes a seal.
+- `Licensing__Enforce` (settings key `Licensing:Enforce`) exists in every `env/*.env` file and is `false` in all of them. Eight further keys (`SealDirectory`, `PeriodicCheckHours`, `HeartbeatHours`, `ClockToleranceMinutes`, `WarningDays`, `RestoreGraceHours`, `HostMachineIdPath`) are read with `Required*` like every setting.
+- With `Enforce=false`: the startup check does nothing (no seal, key, file or event is created), the request middleware is not added to the pipeline, the Hangfire job is not scheduled, and `IsBuildEntitledAsync` returns true. The licence page still opens and can create a request and verify an uploaded licence, so the flow can be tried; creating a request is the only action that writes a seal.
 - The only change a developer sees after merging is an automatic migration that adds two tables (`LicenseSeal`, `LicenseEvent`) and a new menu entry *Administration > System Monitoring > Licence*.
 - With `Enforce=true` the full design applies. Switching it on per environment is the rollout tasks, not this change.
 
@@ -614,8 +614,8 @@ The design is implemented for local use behind one switch, so that developers wh
 | `LicenseManager` (check, request, apply, entitlement tests) | `PEMS.Licensing/LicenseManager.cs` |
 | Database seal and event mirror, migration `LicensingSeal` | `PEMS.Persistence/Licensing`, `PEMS.Domain/Entities/LicenseSealRecord.cs` |
 | V1 startup, V2 middleware, V3 Hangfire job, allowlist, wiring | `PEMS.Web/Licensing` |
-| V4 update guard (build date vs `updates_until`) | `DatabaseUpdateController.Apply` |
-| Customer licence page (request download, zip / licence upload, status) | `Areas/Admin/Controllers/LicenseController.cs`, `Areas/Admin/Views/License` |
+| V4 update guard (build date vs `updates_until`) | `PEMS.Web/Services/BuildEntitlementService.cs` |
+| Customer licence page (request download, zip / licence upload, status) | `core.license` in the module definition `core`, `PEMS.Web/Services/LicencePageService.cs` |
 | Vendor tool: key store, ledger, validator, issuer, revoke, import, CSV, audit chain, pages | `tools/PemsVendorTool` (settings in `vendor.env.example`) |
 | Tests | `PEMS.Tests/Licensing` |
 
@@ -626,10 +626,10 @@ Deviations from the sections above, all small: the install-seal pending-request 
 1. TPM-backed install key and TPM NV counter (design 4.3, 4.4); today the Windows key is a non-exportable CNG software key and the Linux key a mode-0600 file.
 2. Calibration of signal weights and the 0.60 threshold on real hardware, and the per-hypervisor clone matrix (Q2, 3.5).
 3. Docker deployment contract in `docker-compose.yml` and `env/docker.env` (host machine-id bind mount, seal volume), design 3.4.
-4. First-run licence page before login with a one-time token (#109, #169); today the licence page needs a signed-in system administrator.
+4. The licence step of the first run (#109) is a link to the licence page, which needs a signed-in system administrator.
 5. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
 6. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
 7. Signing-key ceremony and the real public key in `trusted-keys.json` (#107); development / CI licences (Q11).
 8. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.
 9. Revocation list (#117) and code protection (#118) stay on Hold; package allowlist scan as a release step (#119) needs the release workflow (#7). Today a unit test checks that the product does not reference the vendor tool, has no signing code, no bypass symbol and no committed private key.
-10. Licence ledger exchange between the two owner computers (Q13) and a graphical launcher for the vendor tool.
+10. A graphical launcher for the vendor tool.
