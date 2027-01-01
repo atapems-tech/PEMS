@@ -244,8 +244,8 @@
               "agree": {
                 "fields": ["warehouse", "storage-location"],
                 "message": {
-                  "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
-                  "fa": "مصرف‌های این متریال برای دستور کار {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
+                  "en": "The usage is linked to no issue, and the material came from several places (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}). Record the return in the right one by hand.",
+                  "fa": "این مصرف به یک خروج مشخص پیوند ندارد و متریال از چند جا خارج شده است (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}). برگشت را دستی در انبار درست ثبت کنید."
                 }
               },
               "missing": {

@@ -592,11 +592,23 @@
             {
               "handler": "values.compute",
               "parameters": {
-                "values": {
-                  "en": "values.receive + ' tag(s) assigned' + if(values.already == '0', '', ' · ' + values.already + ' already assigned') + if(values.conflict == '0', '', ' · ' + values.conflict + ' skipped for conflicting strategy') + if(values.critical == '0', '', ' · ' + values.critical + ' skipped by criticality rule') + if(values.missing == '0', '', ' · ' + values.missing + ' inactive or not found') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)",
-                  "fa": "values.receive + ' تگ تخصیص یافت' + if(values.already == '0', '', ' · ' + values.already + ' مورد قبلاً تخصیص یافته بود') + if(values.conflict == '0', '', ' · ' + values.conflict + ' مورد به‌دلیل استراتژی متعارض رد شد') + if(values.critical == '0', '', ' · ' + values.critical + ' مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد') + if(values.missing == '0', '', ' · ' + values.missing + ' مورد غیرفعال یا یافت‌نشدنی بود') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
+                "texts": {
+                  "beforeWords": { "en": " already assigned", "fa": " مورد قبلاً تخصیص یافته بود" },
+                  "otherStrategyWords": { "en": " skipped for conflicting strategy", "fa": " مورد به‌دلیل استراتژی متعارض رد شد" },
+                  "notCriticalWords": { "en": " skipped by criticality rule", "fa": " مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد" },
+                  "notFoundWords": { "en": " inactive or not found", "fa": " مورد غیرفعال یا یافت‌نشدنی بود" }
                 },
-                "message": { "en": "{en}", "fa": "{fa}" }
+                "values": {
+                  "before": "if(values.already == '0', '', ' · ' + values.already + values.beforeWords)",
+                  "otherStrategy": "if(values.conflict == '0', '', ' · ' + values.conflict + values.otherStrategyWords)",
+                  "notCritical": "if(values.critical == '0', '', ' · ' + values.critical + values.notCriticalWords)",
+                  "notFound": "if(values.missing == '0', '', ' · ' + values.missing + values.notFoundWords)",
+                  "tags": "if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
+                },
+                "message": {
+                  "en": "{receive} tag(s) assigned{before}{otherStrategy}{notCritical}{notFound}{tags}",
+                  "fa": "{receive} تگ تخصیص یافت{before}{otherStrategy}{notCritical}{notFound}{tags}"
+                }
               },
               "values": { "step:r": ["receive", "already", "conflict", "critical", "missing", "skipped"] }
             }

@@ -50,15 +50,15 @@
         { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد الزامی است.", "en": "The standard identifier is required." } },
         { "when": "isEmpty(values.issuingOrganization)", "message": { "fa": "سازمان صادرکننده الزامی است.", "en": "The issuing organization is required." } },
         {
-          "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
+          "when": "not (values.applicabilityStatus in ['Applicable', 'PotentiallyApplicable', 'ContextDependent', 'ReferenceOnly', 'NotVerified', 'NotApplicable'])",
           "message": { "fa": "کاربردپذیری نامعتبر است.", "en": "The applicability is not valid." }
         },
         {
-          "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'",
+          "when": "not (values.verificationStatus in ['OfficialSourceVerified', 'PublisherMetadataVerified', 'RepositoryMappingVerified', 'ExpertReviewRequired', 'NotVerified'])",
           "message": { "fa": "راستی‌آزمایی نامعتبر است.", "en": "The verification is not valid." }
         },
         {
-          "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'",
+          "when": "not (values.pEMSImplementationStatus in ['NotImplemented', 'PartiallyRelated', 'ConceptuallyMapped', 'ImplementedButNotComplianceVerified', 'ComplianceEvidenceAvailable', 'NotApplicable', 'NotVerified'])",
           "message": { "fa": "پیاده‌سازی در PEMS نامعتبر است.", "en": "The PEMS implementation is not valid." }
         },
         {
