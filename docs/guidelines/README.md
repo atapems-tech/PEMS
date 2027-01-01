@@ -12,7 +12,7 @@ One place that says *how we build PEMS*. The plan files and Jira say *what* to b
 
 ## 2. Reading map - what to read for which task
 
-Every task: [AGENTS.md](../../AGENTS.md), chapters **00**, **01** (section 8, Definition of done) and, at the end, **06**. Then by task:
+Every task: [AGENTS.md](../../AGENTS.md), chapters **00**, **01** (section 8, Definition of done), **16** (section 4) and, at the end, **06**. Then by task:
 
 | Chapter | Read it when |
 |---|---|
@@ -32,6 +32,7 @@ Every task: [AGENTS.md](../../AGENTS.md), chapters **00**, **01** (section 8, De
 | [13 Known pitfalls](13-known-pitfalls.md) | **before every push** |
 | [14 Four kinds, sectioned](14-four-kinds-structure.md) | **before reading or writing any definition**: kinds, sections, home of each part |
 | [15 Engine inputs](15-engine-inputs-wave2.md) | **before asking for a new engine part**: look up what exists with `python tools/definitions/inputs.py` |
+| [16 Criteria and checks](16-criteria-and-checks.md) | **every task**: what good means, which check before and after, the score table |
 | [Find your way in the code](../how-to/find-your-way.md) | **at the start of every code task**: the way of a request, which file does what, `python tools/definitions/where.py` |
 | [Learnings log](learnings-log.md) | skim the last entries at the start |
 

@@ -34,32 +34,12 @@ dotnet run --project PEMS.Web                            # http://localhost:5089
 - **A test is deleted** only when it checks the past, repeats a definition's words, or another kept test proves the same; the pull request names which. A test of rights, stored data, money, stock or upgrade is never deleted without a replacement. A kept assertion is never loosened.
 - **Names** say the behaviour in a sentence. A summary has at most two lines, with the issue key when it helps.
 
-### Before and after a task: which check, when
+### When tests run
 
-The one place for this (owner 2027-01-01). Take the first row that fits; nothing more is asked.
+Which check a task needs before its start and after its end: [chapter 16](16-criteria-and-checks.md) section 4.
 
-| Task | Before the start | After the end |
-|---|---|---|
-| **Small:** a fault, a text, one setting | `where.py <words>` | `score.py --ready` |
-| **A model, module, workflow or screen,** new or changed | `where.py`, then `plan_check.py <module>`: does it fit what exists? | `score.py --ready`; try it once in the program: change it in the editor, publish, refresh the page of a user |
-| **An engine or component,** new or changed | `where.py <Class>`: who uses it, which tests | `score.py --ready`; name its test classes; open one page that uses it |
-| **Large:** a refactor over many files, a new engine, something renamed or deleted everywhere | `score.py`, so the start is known; the graph once (`tools/graphify/update.py`) | all of the above, and one reader |
-| **The end of the whole work, a release** | the owner's go | every test (`gates.py --all --run`), the fixed edits and pages in `docs/audits/score.json` |
-
-`where.py` and `score.py` stand in `tools/definitions`, `plan_check.py` in `tools/module-guard`.
-
-**The audit is one script.** `python tools/definitions/score.py` counts every criterion of the score table and names each open place, in half a minute and without tokens. Its table is the only one that is reported: no estimates, no percentages. `--ready` adds the guards, at the same time. A count may only go down; the check `tool-tests` of a pull request refuses one that went up. After a repair `--update` stores the lower count.
-
-**A reader** comes once, at the end of a large task, and did not do the work.
-- Reads only the lines `areas.py` shows as open, at most about 60 000 tokens, then closes the area. Nobody reads the whole code again.
-- Answers five questions, each with yes, or no with file and line: Can a user still do everything from before? Does it open for exactly the roles that should have it? Is there no second part that does the same? Can an administrator change it in the editor? Does a refusal say what is wrong?
-- Gives no marks. A finding is a line under `reader` in `docs/audits/score.json` until it is repaired. A kind of fault found twice becomes a class in `faults.py`, so no reader has to look for it again.
-
-**Where the tokens go.** The work gets at least four fifths. Reading, checks and Jira share the rest: one issue per job, written at its start and at its end.
-
-**When tests run**
 - **Light, once per batch, before the merge:** one build, the checks over all definitions, the guards of each kind of changed file, and the classes that name a changed file or definition. Nobody asks before the light run. A job itself builds nothing.
-- **Heavy, once,** as in the last row: on a quiet machine and a clean checkout, with the counts in one comment. It needs the owner's go once for the work, not per batch.
+- **Heavy, once, at the end of the whole work or before a release:** on a quiet machine and a clean checkout, with the counts in one comment. It needs the owner's go once for the work, not per batch.
 - **A red test** is read before anything else runs: a fault in the product, a fault in the test, or an intended change. The fault is repaired at its cause; the test is never loosened to become green. Then only the failed classes run again.
 - **A build break on `main`** is repaired at once, in its own commit, before other work.
 - **What did not run** stands as an open line with its command on the QA checklist ([chapter 07](07-qa-check-in-the-ui.md) section 1b). A merge never waits for a test this machine cannot run, and a stopped run is never reported as a result.

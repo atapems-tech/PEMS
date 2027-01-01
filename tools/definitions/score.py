@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The one audit: every criterion of the score table as a count with its places. No opinion, no percentage somebody guessed; the same tree gives the same table.
+"""The one audit: every criterion of the score table as a count with its places. No opinion; the same tree gives the same table.
 
-    python tools/definitions/score.py              # the table: what is open, per column
+    python tools/definitions/score.py              # the table: per category the percentage, the open places and the work that is left
     python tools/definitions/score.py --open       # and every open place, the work list
     python tools/definitions/score.py --check      # answers 1 when a count is above the stored one: going backward
     python tools/definitions/score.py --update     # stores lower counts; never a higher one
     python tools/definitions/score.py --ready      # before a push: this and the guards, at the same time, about a minute
 
-The limits, and what only a person can see (edits tried in the program, findings of a reader), stand in docs/audits/score.json: an open line goes out when it
-is repaired or works. A new criterion is a line in CRITERIA and starts with the count it finds. Standard library only."""
+What each criterion means, what makes it worse and better, and how the percentage is made: docs/guidelines/16-criteria-and-checks.md. The limits, the start
+values, the places kept with a reason and what only a person can see stand in docs/audits/score.json. Standard library only."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 
@@ -28,12 +28,20 @@ import editor_places  # noqa: E402
 import faults  # noqa: E402
 import file_audit  # noqa: E402
 import g3_literals  # noqa: E402
+import homes  # noqa: E402
+import lost_parts  # noqa: E402
 import module_code  # noqa: E402
+import readable  # noqa: E402
 import simple  # noqa: E402
+import spare  # noqa: E402
 
 STORE = ROOT / "docs/audits/score.json"
-COLUMNS = ("Works", "Reusable", "Simple", "Editable from the database", "Easy to edit")
-BLOCK, CONDITION = 25, 240   # values of a block that counts as repeated; characters of a condition nobody reads at once
+SHIPPED, GOLDENS = "PEMS.Persistence/Definitions/System/", ROOT / "PEMS.Tests/Surface/Goldens"
+CATEGORIES = ("Works", "Safe", "Editable", "Clear", "Reusable", "Simple")   # in the order of repair: what users notice first
+BLOCK, CONDITION, LINES = 25, 240, 2000   # values of a repeated block; characters of a condition; lines of a definition
+BULK = 50   # more places of one kind are repaired by a script, so they count as this many
+SECONDS = 5   # of a thousand tokens, the waiting for tools with it: an estimate until a batch measured it
+NOBODY_ON_PURPOSE = {"/a/execution-gate-emergency-override", "/d/permit-gate-override"}   # the same two as in SurfaceParityTests
 
 
 @cache
@@ -48,7 +56,7 @@ def product() -> dict[str, str]:
 
 @cache
 def definitions() -> list[tuple[str, dict]]:
-    return list(editor_places.shipped())
+    return [(path.rsplit("/", 1)[-1], json.loads(text)) for path, text in sorted(tree().items()) if path.startswith(SHIPPED) and path.endswith(".json")]
 
 
 def json_of(path: Path):
@@ -61,6 +69,65 @@ def definition_faults():
 
 def engine_faults():
     return [f"{at}: {what}" for c, found in code_faults.hits(code_faults.files()).items() for at, what in found if code_faults.reason(c, at) is None]
+
+
+def fields_lost():
+    given = readable.given(readable.load())
+    actions = {key: d["payload"] for (kind, key), d in given.items() if kind == "action"}
+    return [f"{key}: {name}" for (kind, key), d in given.items() if kind == "form" for name in lost_parts.lost(d["payload"], actions)]
+
+
+def closed_addresses():
+    there, opens = set(), set()
+    for file in GOLDENS.rglob("*.json"):
+        golden = json_of(file)
+        there.update(at for at, a in (golden.get("addresses") or {}).items() if "found" not in a and a.get("kind") in ("page", "form", "action", "data-source"))
+        opens.update(at for role in (golden.get("roles") or {}).values() for at in role.get("may") or {})
+    return sorted(there - opens - NOBODY_ON_PURPOSE)
+
+
+def exceptions():
+    return [f"{of}: {place}" for known in (faults.ACCEPTED, code_faults.ACCEPTED) for (of, _), places in known.items() for place in places]
+
+
+def idle_settings():
+    allowed, used = set(), set()
+
+    def names(node, into: set, of=lambda d: d):
+        for inner in of(node) if isinstance(node, dict) else ():
+            into.add(inner)
+        for inner in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
+            names(inner, into, of)
+    names(json_of(editor_places.CATALOG), allowed, lambda d: d["properties"] if isinstance(d.get("properties"), dict) else ())
+    for path, text in tree().items():
+        if path.endswith(".json") and (path.startswith(SHIPPED) or "/AcceptedPages/" in path):
+            names(json.loads(text), used)
+    return sorted(allowed - used)
+
+
+def not_translated():
+    found = []
+
+    def walk(node, at: str):
+        if isinstance(node, dict) and isinstance(en := node.get("en"), str) and en == node.get("fa") and re.search("[A-Za-z]{4}", re.sub(r"{[^}]*}", "", en)):
+            found.append(f"{at}: {en}")
+        for k, v in node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ():
+            walk(v, f"{at}/{k}")
+    for name, document in definitions():
+        walk(document["payload"], name)
+    return found
+
+
+def wrong_home():
+    return [f"{path} {section}/{key}: {why}" for (section, key), path, why, _ in homes.Homes(readable.load()).wrong()]
+
+
+def spare_values():
+    return [f"{path}: {sum(less.values())} values the engine has anyway" for path, doc in readable.files().items() if (less := spare.without_spare(doc)[1])]
+
+
+def large_definitions():
+    return [f"{path.rsplit('/', 1)[-1]}: {n} lines" for path, text in tree().items() if path.startswith(SHIPPED) and (n := text.count("\n") + 1) > LINES]
 
 
 def module_lines():
@@ -126,30 +193,68 @@ def one_language():
     return [f"{path}: a text in one language" for path, n in g3_literals.scan().items() for _ in range(n)]
 
 
-CRITERIA = {   # key: (column, what is counted, its places)
-    "definition-faults": ("Works", "faults of the known classes in the definitions", definition_faults),
-    "code-faults": ("Works", "faults of the known classes in the engines", engine_faults),
-    "module-lines": ("Reusable", "code lines and calls for one module", module_lines),
-    "module-names": ("Reusable", "names of a module in generic code", module_names),
-    "repeated-blocks": ("Reusable", f"definition parts of {BLOCK} values or more that stand twice", repeated_blocks),
-    "long-code": ("Simple", "methods and files that are too long, deep or packed", lambda: not_simple("long-method", "long-file", "deep", "packed")),
-    "repeated-lines": ("Simple", "code lines that stand twice", repeated_lines),
-    "reads-in-loops": ("Simple", "database calls inside a loop", lambda: not_simple("db-in-loop")),
-    "long-conditions": ("Simple", f"conditions of more than {CONDITION} characters in the definitions", long_conditions),
-    "no-place": ("Editable from the database", "settings without a place or a title in the editor", no_place),
-    "not-allowed": ("Editable from the database", "shipped settings the editor would refuse", not_allowed),
-    "one-language": ("Easy to edit", "texts in one language", one_language),
+CRITERIA = {   # key: (category, what is counted, tokens in thousands to repair one place, its places)
+    "definition-faults": ("Works", "known faults in definitions", 5, definition_faults),
+    "engine-faults": ("Works", "known faults in engines", 8, engine_faults),
+    "fields-lost": ("Works", "form fields that nothing saves", 5, fields_lost),
+    "closed-addresses": ("Safe", "pages, lists and actions nobody can open", 15, closed_addresses),
+    "exceptions": ("Safe", "accepted exceptions of the fault checks, not read again", 1, exceptions),
+    "no-place": ("Editable", "settings without a place or title in the editor", 2, no_place),
+    "not-allowed": ("Editable", "shipped settings the editor would refuse", 3, not_allowed),
+    "one-language": ("Clear", "texts in one language", 1, one_language),
+    "not-translated": ("Clear", "texts with the same words in both languages", 1, not_translated),
+    "module-lines": ("Reusable", "code lines and calls for one module", 1, module_lines),
+    "module-names": ("Reusable", "names of a module in generic code", 8, module_names),
+    "repeated-blocks": ("Reusable", f"parts of {BLOCK} values or more that stand twice", 5, repeated_blocks),
+    "wrong-home": ("Reusable", "parts outside their home", 3, wrong_home),
+    "idle-settings": ("Reusable", "settings no shipped definition uses", 2, idle_settings),
+    "long-code": ("Simple", "methods and files that are too long, deep or packed", 10, lambda: not_simple("long-method", "long-file", "deep", "packed")),
+    "repeated-lines": ("Simple", "code lines that stand twice", 1, repeated_lines),
+    "reads-in-loops": ("Simple", "database calls inside a loop", 8, lambda: not_simple("db-in-loop")),
+    "long-conditions": ("Simple", f"conditions of more than {CONDITION} characters", 5, long_conditions),
+    "spare-values": ("Simple", "definitions that repeat what the engine has anyway", 2, spare_values),
+    "large-definitions": ("Simple", f"definitions of more than {LINES} lines", 80, large_definitions),
 }
 GUARDS = ("guard.py --base {base}", "simple.py --check --base {base} --head HEAD", "file_audit.py --check", "g3_literals.py", "module_code.py --base {base} --head HEAD")
 
 
-def table(places: dict[str, list[str]], by_hand: dict[str, dict]) -> list[str]:
-    rows = [(column, what, len(places[key])) for key, (column, what, _) in CRITERIA.items()] + [(h["column"], h["what"], len(h["open"])) for h in by_hand.values()]
-    lines = ["| Column | Criteria at 0 | Open places | What is open |", "|---|---|---|---|"]
-    for column in COLUMNS:
-        of = [(what, n) for c, what, n in rows if c == column]
-        lines.append(f"| {column} | {sum(not n for _, n in of)} of {len(of)} | {sum(n for _, n in of)} | " + ("; ".join(f"{n} {what}" for what, n in of if n) or "nothing") + " |")
-    return [*lines, f"| **Total** | **{sum(not n for *_, n in rows)} of {len(rows)}** | **{sum(n for *_, n in rows)}** | |"]
+def places_of(key: str) -> list[str]:
+    return list(CRITERIA[key][3]())
+
+
+def found_now() -> dict[str, list[str]]:
+    """The open places of each criterion, three criteria at a time."""
+    with ProcessPoolExecutor(3) as pool:
+        return dict(zip(CRITERIA, pool.map(places_of, CRITERIA)))
+
+
+def rows_of(places: dict[str, list[str]], store: dict) -> list[dict]:
+    """One row for each criterion: its open places, and how many there were at the start; what came later raises the start."""
+    rows = [{"category": c, "what": what, "open": len(places[key]), "start": store["start"].get(key, 0), "tokens": tokens} for key, (c, what, tokens, _) in CRITERIA.items()]
+    rows += [{"category": h["category"], "what": h["what"], "open": len(h["open"]), "start": h["found"], "tokens": h["tokens"]} for h in store["byHand"].values()]
+    return [{**r, "left": min(BULK, r["open"]) * r["tokens"], "whole": min(BULK, max(r["open"], r["start"])) * r["tokens"]} for r in rows]
+
+
+def percent(rows: list[dict]) -> int:
+    """The part of the work that is done; 100 only when nothing is open."""
+    left, whole = sum(r["left"] for r in rows), sum(r["whole"] for r in rows)
+    return 100 * (whole - left) // whole if whole else 100
+
+
+def table(rows: list[dict]) -> list[str]:
+    def line(name: str, of: list[dict], what: str) -> str:
+        left = sum(r["left"] for r in of)
+        return (f"| {name} | {percent(of)}% | {sum(not r['open'] for r in of)} of {len(of)} | {sum(r['open'] for r in of)} | {left} thousand tokens, {left * SECONDS / 3600:.1f} h | {what} |")
+    by = {c: [r for r in rows if r["category"] == c] for c in CATEGORIES}
+    return ["| Category | Done | Criteria at 0 | Open places | Work left, estimated | What lowers it |", "|---|---|---|---|---|---|",
+            *(line(c, of, "; ".join(f"{r['open']} {r['what']}" for r in sorted(of, key=lambda r: -r["left"]) if r["open"]) or "nothing") for c, of in by.items()),
+            line("**All**", rows, "")]
+
+
+def kept_out(places: dict[str, list[str]], kept: dict[str, dict[str, list[str]]]) -> tuple[dict[str, list[str]], list[str]]:
+    """The places without those a reason keeps, and the kept ones that are not there any more."""
+    gone = [f"KEPT {key}: {at} is not there any more, take it out" for key, why in kept.items() for of in why.values() for at in of if not any(p.startswith(at) for p in places[key])]
+    return {key: [p for p in found if not any(p.startswith(at) for of in kept.get(key, {}).values() for at in of)] for key, found in places.items()}, gone
 
 
 def backward(counts: dict[str, int], allowed: dict[str, int]) -> list[str]:
@@ -179,16 +284,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.ready:
         return ready(args.base)
     store = json_of(STORE)
-    places = {key: list(find()) for key, (*_, find) in CRITERIA.items()}
+    places, gone = kept_out(found_now(), store["kept"])
     counts = {key: len(found) for key, found in places.items()}
-    print(*table(places, store["byHand"]), sep="\n")
+    print(*table(rows_of(places, store)), sep="\n")
     if args.open:
         for key, found in [*places.items(), *((k, h["open"]) for k, h in store["byHand"].items())]:
             print(*(["", key] + [f"  {p}" for p in found] if found else []), sep="\n", end="\n" if found else "")
     if args.update:
         store["allowed"] = {key: min(n, store["allowed"].get(key, n)) for key, n in counts.items()}
+        store["start"] = {key: store["start"].get(key, n) for key, n in counts.items()}
         STORE.write_text(json.dumps(store, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    worse = backward(counts, store["allowed"])
+    worse = backward(counts, store["allowed"]) + gone
     print(*worse, sep="\n", end="\n" if worse else "")
     return int(args.check and bool(worse))
 
