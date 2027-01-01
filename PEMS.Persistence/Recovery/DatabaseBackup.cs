@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 using PEMS.Persistence.Initialization;
 
 namespace PEMS.Persistence.Recovery;
@@ -111,7 +112,7 @@ public sealed class DatabaseBackup(string connectionString, int timeoutMinutes)
     }
 
     /// <summary>Ends when the server answers, whatever state the own database is in.</summary>
-    public async Task WaitAsync(CancellationToken ct)
+    public async Task WaitAsync(ILogger log, CancellationToken ct)
     {
         while (true)
             try
@@ -119,7 +120,11 @@ public sealed class DatabaseBackup(string connectionString, int timeoutMinutes)
                 await OnServerAsync("SELECT 1", ct);
                 return;
             }
-            catch (SqlException) { await Task.Delay(TimeSpan.FromSeconds(5), ct); }   // the answer: not yet
+            catch (SqlException ex)
+            {
+                log.LogWarning(ex, "The database server does not answer yet; it is asked again.");
+                await Task.Delay(TimeSpan.FromSeconds(5), ct);
+            }
     }
 
     private async Task<List<(string Name, bool IsLog)>> PartsAsync(string file, CancellationToken ct)

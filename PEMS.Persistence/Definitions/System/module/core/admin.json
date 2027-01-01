@@ -1686,7 +1686,7 @@
                   {
                     "id": "make",
                     "component": "action-button",
-                    "settings": { "tone": "primary" },
+                    "settings": {},
                     "action": "backup-make",
                     "label": { "en": "Make a backup now", "fa": "همین حالا پشتیبان بگیر" },
                     "icon": "bi-archive"
@@ -1732,13 +1732,12 @@
                           "BeforeRestore": { "en": "Before a restore", "fa": "پیش از بازگردانی" }
                         }
                       },
-                      { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 130 },
-                      { "key": "version", "header": { "en": "Version", "fa": "نسخه" }, "width": 110 },
+                      { "key": "by", "width": 130 },
+                      { "key": "version", "width": 110 },
                       { "key": "size", "header": { "en": "Size (MB)", "fa": "حجم (مگابایت)" }, "width": 110, "type": "number" },
                       { "key": "place", "header": { "en": "Database file", "fa": "فایل پایگاه داده" }, "width": 320 },
                       { "key": "fault", "header": { "en": "What went wrong", "fa": "خطا" }, "width": 260 },
                       {
-                        "width": 140,
                         "actions": [
                           {
                             "key": "restore",
