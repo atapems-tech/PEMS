@@ -7,6 +7,7 @@ using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
+using PEMS.Web.Checks;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Configuration;
@@ -50,7 +51,7 @@ public static class StartDatabase
             .UseSimpleAssemblyNameTypeSerializer()
             .UseRecommendedSerializerSettings()
             .UseSqlServerStorage(configuration.GetConnectionString(DatabaseStart.Connection)));
-        builder.Services.AddHangfireServer();
+        builder.Services.AddHangfireServer(options => options.ServerName = DatabaseServerChecks.Running(configuration).Own);   // other programs see it
         builder.Services.AddMemoryCache();
     }
 

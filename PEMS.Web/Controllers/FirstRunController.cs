@@ -34,7 +34,7 @@ public class FirstRunController(FirstRun run, LicenseStateHolder licence, OwnSet
     private async Task<ViewResult> LicenceAsync()
     {
         var licensed = licence.Current.State is LicenseState.Active or LicenseState.ActiveWarning;
-        object[] keys = licensed ? [] : [new { value = await licences.KeyAsync(HttpContext.RequestAborted) }];
+        object[] keys = !licensed && await licences.KeyAsync(HttpContext.RequestAborted) is { Length: > 0 } key ? [new { value = key }] : [];
         return await Page(FirstRunStep.Licence, "first-run-licence", new() { ["licensed"] = licensed ? "yes" : "no" }, new() { ["key"] = new { items = keys } });
     }
 

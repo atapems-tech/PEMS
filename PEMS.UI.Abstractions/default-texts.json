@@ -1053,6 +1053,14 @@
       "en": "See there that {1} MB are free.",
       "fa": "آنجا ببینید که {1} مگابایت خالی باشد."
     },
+    "environment.database.others.note": {
+      "en": "Another installation works with this database: {0}.",
+      "fa": "نصب دیگری با این پایگاه داده کار می‌کند: {0}."
+    },
+    "environment.database.others.note.do": {
+      "en": "Stop one of them; each installation needs its own database.",
+      "fa": "یکی از آن‌ها را متوقف کنید؛ هر نصب پایگاه داده‌ی خودش را لازم دارد."
+    },
     "environment.database.setting.stop": {
       "en": "No database is set.",
       "fa": "پایگاه داده‌ای تنظیم نشده است."

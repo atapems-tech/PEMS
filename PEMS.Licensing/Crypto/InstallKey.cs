@@ -16,6 +16,7 @@ public interface IInstallSigner : IDisposable
 public interface IInstallKeyStore
 {
     IInstallSigner? Load();
+    /// <summary>The key of this installation: a new one only when there is none, so no key is ever written over.</summary>
     IInstallSigner Create();
 }
 
@@ -56,6 +57,7 @@ public sealed class FileInstallKeyStore : IInstallKeyStore
 
     public IInstallSigner Create()
     {
+        if (Load() is { } known) return known;
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         File.WriteAllBytes(_path, ecdsa.ExportPkcs8PrivateKey());
@@ -66,10 +68,12 @@ public sealed class FileInstallKeyStore : IInstallKeyStore
 }
 
 /// <summary>Windows machine-scope CNG key with the non-exportable flag. It stops ordinary export tools; it does not bind to hardware without a TPM (design
-/// 4.3).</summary>
-public sealed class CngInstallKeyStore : IInstallKeyStore
+/// 4.3). Each installation of a machine has its own, by its name.</summary>
+public sealed class CngInstallKeyStore(string instance) : IInstallKeyStore
 {
-    private const string KeyName = "PEMS-Install-Key";
+    private const string First = "PEMS-Install-Key";
+
+    public string KeyName => instance == LicensingSettings.DefaultInstance ? First : $"{First}-{instance}";
 
     public IInstallSigner? Load()
     {
@@ -82,10 +86,11 @@ public sealed class CngInstallKeyStore : IInstallKeyStore
     public IInstallSigner Create()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        if (Load() is { } known) return known;
         var parameters = new CngKeyCreationParameters
         {
             Provider = CngProvider.MicrosoftSoftwareKeyStorageProvider,
-            KeyCreationOptions = CngKeyCreationOptions.MachineKey | CngKeyCreationOptions.OverwriteExistingKey,
+            KeyCreationOptions = CngKeyCreationOptions.MachineKey,
             ExportPolicy = CngExportPolicies.None,
         };
         return new EcdsaSigner(new ECDsaCng(CngKey.Create(CngAlgorithm.ECDsaP256, KeyName, parameters)), "cng-machine");

@@ -5,7 +5,9 @@ using PEMS.Licensing.Fingerprint;
 using PEMS.Licensing.Seal;
 using PEMS.Persistence.Licensing;
 using PEMS.Shared.Configuration;
+using PEMS.Web.Checks;
 using PEMS.Web.Configuration;
+using PEMS.Web.Installing;
 
 namespace PEMS.Web.Licensing;
 
@@ -24,14 +26,15 @@ public static class LicensingExtensions
             configuration.RequiredInt("Licensing:WarningDays"),
             configuration.RequiredInt("Licensing:RestoreGraceHours"),
             configuration.Required("Licensing:HostMachineIdPath"),
-            build.Version.ToString(), $"{build.BuildDate:O}");
+            build.Version.ToString(), $"{build.BuildDate:O}",
+            configuration[Installation.InstanceVariable] ?? InstallAnswers.DefaultInstance);
 
         services.AddSingleton(settings);
         services.AddSingleton(TrustedKeySet.OfThisBuild());
         services.AddSingleton<LicenseStateHolder>();
 
         var directory = settings.ResolveSealDirectory();
-        services.AddSingleton<IInstallKeyStore>(OperatingSystem.IsWindows() ? new CngInstallKeyStore() : new FileInstallKeyStore(directory));
+        services.AddSingleton<IInstallKeyStore>(OperatingSystem.IsWindows() ? new CngInstallKeyStore(settings.Instance) : new FileInstallKeyStore(directory));
         services.AddSingleton(sp => new SealService(
             new ISealStore[] { new DbSealStore(sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<TimeProvider>()),
                 new FileSealStore(directory) },
@@ -41,6 +44,7 @@ public static class LicensingExtensions
         services.AddSingleton(sp => new LicenseManager(settings, sp.GetRequiredService<SealService>(), sp.GetRequiredService<IInstallKeyStore>(),
             () => OperatingSystem.IsWindows() ? new WindowsSignalSource() : new LinuxSignalSource("/", settings.HostMachineIdPath),
             sp.GetRequiredService<TrustedKeySet>()));
+        services.AddSingleton(DatabaseServerChecks.Running(configuration));
         services.AddSingleton<LicenceChecker>();
         services.AddScoped<LicenceReminder>();
         services.AddScoped<LicensePeriodicJob>();

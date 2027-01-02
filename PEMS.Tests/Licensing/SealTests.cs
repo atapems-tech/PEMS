@@ -26,6 +26,18 @@ public class SealTests
     }
 
     [Fact]
+    public void Each_installation_has_its_own_key_which_is_never_written_over()
+    {
+        using var i = new CustomerInstall(new PEMS.Licensing.Crypto.TrustedKeySet([]));
+        var keys = new PEMS.Licensing.Crypto.FileInstallKeyStore(i.Dir);
+        using var first = keys.Create();
+        using var again = keys.Create();
+        Assert.Equal(first.PublicKey, again.PublicKey);
+
+        Assert.Equal(["PEMS-Install-Key", "PEMS-Install-Key-Test"], new[] { "PEMS", "Test" }.Select(name => new PEMS.Licensing.Crypto.CngInstallKeyStore(name).KeyName));
+    }
+
+    [Fact]
     public async Task Each_start_raises_the_counter_in_all_stores()
     {
         var (i, record) = await NewSeal();

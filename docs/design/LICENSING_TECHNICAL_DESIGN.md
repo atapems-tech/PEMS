@@ -154,6 +154,8 @@ The record is **signed** with the install key (proves it was produced by this in
 | Linux with physical TPM | TPM 2.0 key through the resource manager | As Windows with TPM |
 | Linux, Docker, no TPM | key file in the seal directory, mode 0600 | Casual-copy only |
 
+Each installation of a server has its own key and seal, by its name (`PEMS_INSTANCE`, without one `PEMS`): the CNG key `PEMS-Install-Key[-<name>]`, and the folder `seal` of its data folder. A key that exists is used again and never written over. An installation has one database: another one that works with it is told in the log of the start, on the page of the server checks and on the licence page, which then gives no key for a database of the other.
+
 Consequences, stated plainly so #99's requirement ("copying a disk to other hardware cannot open the seal") is evaluated against the real platform:
 
 - With a TPM the requirement holds cryptographically.
