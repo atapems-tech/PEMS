@@ -123,7 +123,7 @@ public class PersianMessagesAndTitlesTests
 
     [Fact]
     public void TheAuthLayout_TranslatesTheTitle()
-        => Assert.Contains("Localizer[ViewData[\"Title\"]!.ToString()!].Value) - PEMS</title>", Read("PEMS.Web", "Views", "Shared", "_AuthLayout.cshtml"));
+        => Assert.Contains("Localizer[ViewData[\"Title\"]!.ToString()!].Value) - @(", Read("PEMS.Web", "Views", "Shared", "_AuthLayout.cshtml"));
 
     [Fact]
     public void RecoveryPageTitles_HaveOneCompiledResourceKeyPerLanguage()

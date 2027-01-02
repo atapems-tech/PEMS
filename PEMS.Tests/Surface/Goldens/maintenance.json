@@ -13834,6 +13834,9 @@
       "maintenance.strategy-type",
       "maintenance.type"
     ],
+    "module": [
+      "maintenance"
+    ],
     "page": [
       "maintenance-backlog",
       "maintenance-calendar",
@@ -15535,7 +15538,7 @@
       }
     }
   },
-  "group": "platform/maintenance",
+  "group": "maintenance",
   "menus": {
     "cmms.backlog": {
       "kind": "Link",

@@ -1,0 +1,797 @@
+{
+  "addresses": {
+    "/a/update-start": {
+      "handler": "update.begin",
+      "handlerRoles": [
+        "SystemAdmin"
+      ],
+      "key": "update-start",
+      "kind": "action",
+      "permission": "Definitions.Edit",
+      "redirect": "/updates",
+      "stepUp": true
+    },
+    "/d/update-history": {
+      "key": "update-history",
+      "kind": "data-source",
+      "provider": "update-history",
+      "providerRoles": [
+        "SystemAdmin"
+      ],
+      "serves": "grid"
+    },
+    "/f/update-start": {
+      "fieldOrder": [
+        "at"
+      ],
+      "fields": {
+        "at": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The time of the server. Left empty, it begins in one minute. All users are told. PEMS closes, makes a backup and opens again by itself; if the new version does not open, the one before it comes back. You need a passkey for this.",
+            "fa": "به وقت سرور. اگر خالی بماند، یک دقیقهٔ دیگر آغاز می‌شود. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، پشتیبان می‌گیرد و خودش دوباره باز می‌شود؛ اگر نسخهٔ تازه باز نشود، نسخهٔ پیشین برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
+          },
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Begin at (optional)",
+            "fa": "زمان آغاز (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "at",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "update-start",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/update-start",
+      "title": {
+        "en": "Begin the update",
+        "fa": "آغاز به‌روزرسانی"
+      }
+    },
+    "/f/update-start/{id}": {
+      "fieldOrder": [
+        "at"
+      ],
+      "fields": {
+        "at": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The time of the server. Left empty, it begins in one minute. All users are told. PEMS closes, makes a backup and opens again by itself; if the new version does not open, the one before it comes back. You need a passkey for this.",
+            "fa": "به وقت سرور. اگر خالی بماند، یک دقیقهٔ دیگر آغاز می‌شود. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، پشتیبان می‌گیرد و خودش دوباره باز می‌شود؛ اگر نسخهٔ تازه باز نشود، نسخهٔ پیشین برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
+          },
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Begin at (optional)",
+            "fa": "زمان آغاز (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "at",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "update-start",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/update-start",
+      "title": {
+        "en": "Begin the update",
+        "fa": "آغاز به‌روزرسانی"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "update-start"
+    ],
+    "data-source": [
+      "update-history"
+    ],
+    "form": [
+      "update-start"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/update",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/update-start": true,
+        "/d/update-history": true,
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/update-start": true,
+        "/f/update-start/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

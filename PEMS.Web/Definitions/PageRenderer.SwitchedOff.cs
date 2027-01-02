@@ -39,9 +39,12 @@ public sealed partial class PageRenderer
         foreach (var address in sources)
             if (store.IsOff(address) || PageFilterChoices.KeyOf(address) is { } key && await store.IsOffSourceAsync(key, null, ct)) return true;
         if (store.IsOff(Str(((part["bindings"] as JsonObject)?["navItems"] as JsonObject)?["href"]))) return true;
-        return sources.Count == 0 && (store.IsOff(AddressOf(options))
+        return sources.Count == 0 && (store.IsOff(AddressOf(options) ?? ActionOf(options))
             || options["blocks"] is JsonArray { Count: > 0 } blocks && Objects(blocks).All(b => store.IsOff(AddressOf(b))));
     }
+
+    /// <summary>The address of the action a part runs, which it names by its key.</summary>
+    private static string? ActionOf(JsonObject options) => Str(options["action"]) is { Length: > 0 } key ? "/a/" + key : null;
 
     /// <summary>Leaves out every button that leads into a switched-off module and the link of what else does, at any depth; false when a part that is only a
     /// list of buttons has none left.</summary>

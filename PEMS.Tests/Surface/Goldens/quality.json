@@ -927,6 +927,9 @@
       "quality.itp-line",
       "quality.ncr",
       "quality.settings"
+    ],
+    "module": [
+      "quality"
     ]
   },
   "facts": {
@@ -1320,7 +1323,7 @@
       }
     }
   },
-  "group": "platform/quality",
+  "group": "quality",
   "menus": {
     "quality.settings": {
       "kind": "Link",

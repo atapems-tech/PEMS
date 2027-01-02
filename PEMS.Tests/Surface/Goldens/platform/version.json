@@ -1,0 +1,35 @@
+{
+  "addresses": {
+    "/a/version-report": {
+      "handler": "version.report",
+      "handlerRoles": [
+        "SystemAdmin"
+      ],
+      "key": "version-report",
+      "kind": "action",
+      "permission": "Definitions.Edit"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "version-report"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/version",
+  "menus": {},
+  "roles": {
+    "SystemAdmin": {
+      "may": {
+        "/a/version-report": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

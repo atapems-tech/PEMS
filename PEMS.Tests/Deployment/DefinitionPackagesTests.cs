@@ -45,11 +45,11 @@ public sealed class DefinitionPackagesTests : IDisposable
     public void A_signed_vendor_package_gives_its_definitions_and_needs_the_vendor_key()
     {
         var files = Service().Files(Items.Take(1).ToList());
-        var package = _key.Sign(MigrationPackage.Build(new ProductList { Kind = PackageKind.Update, Product = "1.1.0", From = new ListOrigin("1.0.0"), Definitions = ["model/hse.incident"] }, files));
+        var package = _key.Sign(MigrationPackage.Build(new ProductList { Kind = PackageKind.Definitions, Product = "1.1.0", Definitions = ["model/hse.incident"] }, files));
 
         var read = Service(_key.Trust).Read(package);
         Assert.True(read.Ok);
-        Assert.Equal(PackageKind.Update, read.Package!.List.Kind);
+        Assert.True(read.Package!.IsSigned);
         Assert.Equal(Items[0], Assert.Single(read.Definitions));
 
         var untrusted = Service().Read(package);

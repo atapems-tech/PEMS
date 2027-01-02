@@ -1332,7 +1332,7 @@
     "installation.test": { "en": "test", "fa": "آزمایشی" },
     "update.what.product": { "en": "Program", "fa": "برنامه" },
     "update.what.definitions": { "en": "Definitions", "fa": "تعریف‌ها" },
-    "update.what.feed": { "en": "Rows", "fa": "ردیف‌ها" },
+    "update.what.feed": "texts.inputName.rows",
     "update.result.Done": { "en": "Installed", "fa": "نصب شد" },
     "update.result.WentBack": { "en": "Went back", "fa": "به نسخهٔ پیشین برگشت" },
     "update.result.Refused": { "en": "Not installed", "fa": "نصب نشد" },

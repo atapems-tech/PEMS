@@ -2588,6 +2588,9 @@
     "model": [
       "moc.change"
     ],
+    "module": [
+      "moc"
+    ],
     "page": [
       "moc.change",
       "moc.change-details"
@@ -2879,7 +2882,7 @@
       }
     }
   },
-  "group": "platform/moc",
+  "group": "moc",
   "menus": {
     "quality.moc": {
       "kind": "Link",
