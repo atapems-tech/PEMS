@@ -16,7 +16,8 @@ public sealed record IssueOptions(
     List<string> AllowedDeployments,
     string? OperatorNote,
     string? CustomerRef = null,
-    List<ModuleUpdates>? ModuleUpdates = null);
+    List<ModuleUpdates>? ModuleUpdates = null,
+    bool Test = false);
 
 public sealed record IssueResult(bool Issued, string? FileText, string? LicenceId, ValidationReport Report, string? Error);
 
@@ -37,7 +38,7 @@ public sealed class LicenseIssuer
     public IssueResult Issue(string requestText, IssueOptions options, VendorSigner signer, string operatorName)
     {
         var now = _time.GetUtcNow();
-        var report = _validator.Validate(requestText, now, options.CustomerRef);   // never trust what the UI showed earlier: validate again at issue time
+        var report = _validator.Validate(requestText, now, options.CustomerRef, options.Test);   // never trust what the UI showed earlier: validate again at issue time
         if (report.HasFailures || report.Payload is null) return new IssueResult(false, null, null, report, "The request has failing checks.");
         if (report.HasWarnings && string.IsNullOrWhiteSpace(options.OperatorNote))
             return new IssueResult(false, null, null, report, "The request has warnings: an operator note is required.");
@@ -52,7 +53,8 @@ public sealed class LicenseIssuer
         var licenceId = $"LIC-{seq:000000}";
 
         var previous = req.PreviousLicenceId is null ? null : _ledger.GetLicence(req.PreviousLicenceId);
-        var transferCount = (previous?.TransferCount ?? 0) + (req.RequestType == RequestTypes.Transfer ? 1 : 0);
+        if (options.Test && previous is { Test: false }) previous = null;   // the licence of the client's own server goes on beside its test installation
+        var transferCount = (previous?.TransferCount ?? 0) + (req.RequestType == RequestTypes.Transfer && !options.Test ? 1 : 0);
 
         var payload = new LicensePayload(
             licenceId, seq, now, signer.KeyId, req.Nonce, LicenseVerifier.Hash(report.PayloadBytes!),
@@ -67,13 +69,24 @@ public sealed class LicenseIssuer
 
         _ledger.InsertLicence(c, t, new LedgerRow(seq, licenceId, customer.CustomerRef, req.Install.InstallId, req.Fingerprint.FpHash, signer.KeyId,
             options.Edition, string.Join(",", options.Modules), options.Type, options.NotBefore, options.NotAfter, options.UpdatesUntil, "active", now,
-            req.Nonce, req.RequestType, transferCount, req.Seal.Counter, req.Seal.AuditHead, options.OperatorNote, false), text);
+            req.Nonce, req.RequestType, transferCount, req.Seal.Counter, req.Seal.AuditHead, options.OperatorNote, false, options.Test), text);
         if (previous is not null && previous.Status == "active") _ledger.SetStatus(c, t, previous.LicenceId, "superseded");
         _ledger.RegisterNonce(c, t, req.Nonce, req.Install.InstallId, req.RequestType, now, req.Seal.Counter, req.Seal.AuditHead, customer.CustomerRef);
         _ledger.Audit(c, t, operatorName, "issue", licenceId,
-            $"customer={customer.CustomerRef};install={req.Install.InstallId};type={options.Type};request={req.RequestType};warnings={report.HasWarnings};note={options.OperatorNote}", now);
+            $"customer={customer.CustomerRef};install={req.Install.InstallId};type={options.Type};request={req.RequestType};test={options.Test};warnings={report.HasWarnings};note={options.OperatorNote}", now);
         t.Commit();
         return new IssueResult(true, text, licenceId, report, null);
+    }
+
+    /// <summary>The licence a request was answered with before; null when it has none or is not signed by its installation.</summary>
+    public LedgerRow? GivenFor(ValidationReport report)
+        => report.Payload is { } request && !report.Items.Any(i => i is { Name: "signature", Status: CheckStatus.Fail }) ? _ledger.AnswerTo(request.Nonce) : null;
+
+    /// <summary>The same signed file once more, for a client that lost it. No second licence is made.</summary>
+    public string GiveAgain(LedgerRow given, string operatorName)
+    {
+        _ledger.Record(operatorName, "give_again", given.LicenceId, "request=" + given.RequestNonce, _time.GetUtcNow());
+        return _ledger.GetLicenceText(given.LicenceId)!;
     }
 
     public void Revoke(string licenceId, string reason, string operatorName)
@@ -158,6 +171,6 @@ public sealed class LicenseIssuer
         if (LicenseTypes.IsTimeLimited(o.Type) && o.NotAfter is null) return "A term, trial or demo licence needs an end date.";
         if (o.Type == LicenseTypes.Lifetime && o.NotAfter is not null) return "A lifetime licence has no end date.";
         if (o.NotAfter is { } end && end <= o.NotBefore) return "The end date must be after the start date.";
-        return o.ModuleUpdates?.FirstOrDefault(u => !o.Modules.Contains(u.Module)) is { } stray ? $"The licence does not hold the module {stray.Module}." : null;
+        return o.Modules.Contains("*") ? null : o.ModuleUpdates?.FirstOrDefault(u => !o.Modules.Contains(u.Module)) is { } stray ? $"The licence does not hold the module {stray.Module}." : null;
     }
 }

@@ -15,7 +15,7 @@
             <td>@l.IssueSeq</td><td>@l.LicenceId</td><td>@l.CustomerRef</td><td><code>@l.InstallId</code></td><td>@l.Type</td>
             <td>@(l.NotAfter is null ? "no expiry" : PEMS.Licensing.Evaluation.LicenseDates.ToJalaliString(l.NotAfter.Value.AddSeconds(-1)) + " (Jalali)")</td>
             <td>@(l.UpdatesUntil is null ? "-" : PEMS.Licensing.Evaluation.LicenseDates.ToJalaliString(l.UpdatesUntil.Value.AddSeconds(-1)) + " (Jalali)")</td>
-            <td>@Model.EffectiveStatus(l)@(l.Imported ? " (imported)" : "")</td>
+            <td>@Model.EffectiveStatus(l)@(l.Imported ? " (imported)" : "")@(l.Test ? " (test installation)" : "")</td>
             <td>
                 <a asp-page-handler="Download" asp-route-id="@l.LicenceId">Download</a>
                 <details><summary>Change</summary>

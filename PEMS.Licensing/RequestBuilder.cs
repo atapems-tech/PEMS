@@ -16,7 +16,7 @@ public static class RequestBuilder
 {
     public static BuiltRequest Build(
         string requestType, SealRecord seal, FingerprintInfo fingerprint, IInstallSigner signer, DateTimeOffset now,
-        string customerRef, string orderRef, string? previousLicenceId, string? reason, string productVersion, string buildDate)
+        string? previousLicenceId, string productVersion, string buildDate)
     {
         if (!RequestTypes.All.Contains(requestType)) throw new ArgumentOutOfRangeException(nameof(requestType));
 
@@ -27,9 +27,9 @@ public static class RequestBuilder
             new InstallInfo(seal.InstallId, seal.InstallTimeUtc, seal.InstallPub, seal.InstallKeyAlg, seal.KeyProtection),
             fingerprint,
             new SealInfo(seal.Counter, seal.AuditHead, seal.State),
-            new CustomerInfo(Trim(customerRef, 64), Trim(orderRef, 64)),
+            new CustomerInfo("", ""),   // the vendor chooses the client
             previousLicenceId ?? seal.LicenceId,
-            reason is null ? null : Trim(reason, 500),
+            null,
             seal.Eula);
 
         var bytes = LicenseJson.ToBytes(payload);
@@ -42,6 +42,4 @@ public static class RequestBuilder
     public static BuiltRequest? Read(PendingRequest pending)
         => SignedFileCodec.Parse(pending.File, FileFormats.Request).Value is { } file && LicenseJson.FromBytes<RequestPayload>(file.PayloadBytes) is { } payload
             ? new BuiltRequest(pending.File!, pending, payload) : null;
-
-    private static string Trim(string value, int max) => value.Length <= max ? value : value[..max];
 }

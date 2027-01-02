@@ -105,16 +105,7 @@ public sealed class LicenseManager
         return evaluated;
     }
 
-    /// <summary>A new signed request file (design 5.2, 6) of the given kind.</summary>
-    public async Task<BuiltRequest> CreateRequestAsync(string requestType, string customerRef, string orderRef, string? reason, CancellationToken ct = default)
-    {
-        await _gate.WaitAsync(ct);
-        try { return await NewRequestAsync(await _seal.LoadAsync(ct), FingerprintCollector.Collect(_signals()), requestType, customerRef, orderRef, reason, ct); }
-        finally { _gate.Release(); }
-    }
-
-    /// <summary>The request of this installation as it stands: the one that waits for its licence, or a new one of the kind the state asks for. The customer
-    /// and the order are filled in by the vendor.</summary>
+    /// <summary>The request of this installation as it stands: the one that waits for its licence, or a new one of the kind the state asks for.</summary>
     public async Task<BuiltRequest> CurrentRequestAsync(CancellationToken ct = default)
     {
         await _gate.WaitAsync(ct);
@@ -123,7 +114,7 @@ public sealed class LicenseManager
             var fingerprint = FingerprintCollector.Collect(_signals());
             var check = await _seal.LoadAsync(ct);
             var kind = KindFor(check, fingerprint);
-            return Waiting(check, fingerprint, kind) ?? await NewRequestAsync(check, fingerprint, kind, "", "", null, ct);
+            return Waiting(check, fingerprint, kind) ?? await NewRequestAsync(check, fingerprint, kind, ct);
         }
         finally { _gate.Release(); }
     }
@@ -149,16 +140,14 @@ public sealed class LicenseManager
             : record.PendingRequests.AsEnumerable().Reverse().Select(RequestBuilder.Read)
                 .FirstOrDefault(r => r?.Payload.Fingerprint.FpHash == fingerprint.FpHash && (record.LicenceId is null || r.Payload.RequestType == kind));
 
-    private async Task<BuiltRequest> NewRequestAsync(SealCheck check, FingerprintInfo fingerprint, string requestType, string customerRef, string orderRef,
-        string? reason, CancellationToken ct)
+    private async Task<BuiltRequest> NewRequestAsync(SealCheck check, FingerprintInfo fingerprint, string requestType, CancellationToken ct)
     {
         var usable = check.Record is not null && check.Status != SealStatus.Invalid;
         var previousLicence = usable ? null : check.Record?.LicenceId;   // from a moved image: the vendor sees what it replaces
         var record = usable ? check.Record! : await _seal.CreateAsync(fingerprint, ct);
 
         using var signer = _keys.Load() ?? throw new InvalidOperationException("The install key is missing.");
-        var built = RequestBuilder.Build(requestType, record, fingerprint, signer, _seal.UtcNow, customerRef, orderRef,
-            previousLicence, reason, _settings.ProductVersion, _settings.BuildDate);
+        var built = RequestBuilder.Build(requestType, record, fingerprint, signer, _seal.UtcNow, previousLicence, _settings.ProductVersion, _settings.BuildDate);
 
         // The last 8 requests can be answered. The write makes the stores equal, so what was seen between them is kept in the record.
         var restored = check.Status == SealStatus.RestoreSuspected;

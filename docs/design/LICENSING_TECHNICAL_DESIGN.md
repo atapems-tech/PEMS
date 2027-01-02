@@ -401,23 +401,23 @@ Code order of severity: `NotEnforced < Active < ActiveWarning < Restricted < Act
 - Runs on an **owner computer** (Hamid's or Saber's), not on a server or CI. Signing keys exist in its offline mode only: the private key is stored encrypted with a passphrase (memory-hard KDF) on the owner computer, or on a hardware token if the owner later chooses one; it is loaded into memory on unlock and never exported by the tool. Key generation, rotation and public-key export are screens in the tool (rule 20); the procedure itself is #107.
 - All pages are UI; no step needs a terminal.
 
-### 9.2 Validate a request (screen "Import request")
+### 9.2 Check a key (page "Issue")
 
 The tool shows a summary and these checks, each pass / warn / fail:
 
 1. Envelope and size; known `format_version`; signature verifies with the request's own `install_pub` (**integrity only**, anyone can produce a self-consistent request).
-2. `nonce` never seen before (ledger table of nonces).
+2. The request has no licence yet. One that has gets **the same signed file again**, with an audit entry, and no second licence; only after that licence was withdrawn can the key get another one.
 3. `created_utc` plausible (not far in the future).
-4. `customer_ref` and `order_ref` exist in the customer register; the operator confirms the customer identity (SOP #123).
+4. The client: the one the ledger knows for the installation, one the operator chooses, or a new one that is only named and gets the next number; the operator confirms the identity (SOP #123).
 5. `request_type` consistent with `previous_licence_id` and the ledger state of that licence.
 6. **Clone and witness flags:** same `install_id` already licensed to another customer; same `fp_hash` under a different `install_id`; `seal.counter` or `audit_head` behind the ledger value; transfer count at the cap (#116); virtualisation detected (apply the C5 policy).
 7. Fingerprint summary (short hashes only), install time, product version and build date.
 
 A fail blocks issue; a warn needs an operator note that is written to the audit log.
 
-### 9.3 Issue a licence (screen "Issue")
+### 9.3 Issue a licence (the same page)
 
-The operator chooses edition, modules, limits, type, Jalali start / end, `updates_until`, deployment policy; the tool builds the payload (5.3), signs it, writes the ledger row and the audit entry, and offers the `.pemslic` or `.pemslic.zip` download. The ledger insert, the `issue_seq` allocation and the audit entry are one atomic unit; a signing failure leaves no ledger row. The licence is bound to the nonce and request hash of the imported request.
+The operator chooses the client, the name of the server, the kind with its last day (Jalali) and the modules by their titles; edition, first day, `updates_until`, limits and deployment have a value and stand under "More". A known installation begins with the terms of its last licence, and its server goes into the page Clients; the tool builds the payload (5.3), signs it, writes the ledger row and the audit entry, and offers the `.pemslic` or `.pemslic.zip` download. The ledger insert, the `issue_seq` allocation and the audit entry are one atomic unit; a signing failure leaves no ledger row. The licence is bound to the nonce and request hash of the imported request.
 
 ### 9.4 Ledger and audit (#341)
 
@@ -429,6 +429,7 @@ Audit log: append-only and hash-chained like `LicenseEvent` (`seq`, `utc`, `oper
 
 - **Revoke:** ledger status `revoked` + an entry for the revocation list, which is shipped inside update or renewal packages (#117 is on Hold; until it is built a revoked licence stays valid on an install that never receives a new file, which is why section 11.1 (R10) answers it with the EULA).
 - **Renewal / refresh:** a new `.pemsreq` of type `renewal` or `refresh`; the tool issues a new licence with the same binding (or the refreshed signal list), `supersedes` set, new `issue_seq`.
+- **Test installation:** a choice on the page. It is marked in the ledger, is not counted as a transfer and leaves the licence of the client's own server active.
 - **Transfer / re-host (#116):** request type `transfer` generated on the new install; the old licence is marked `superseded`; transfer counter incremented; above the cap manual approval is required.
 - **Portal and procedure:** the website portal (#161) and the SOP (#123) are the delivery channels; the tool is where approval and issuing happen.
 - **Ledger across two owner computers (Q13):** two owners imply two ledgers. Recommended: one authoritative ledger file (embedded database, hash-chained) moved between the owners by a signed export / import, never a shared server. This needs the owners' decision.

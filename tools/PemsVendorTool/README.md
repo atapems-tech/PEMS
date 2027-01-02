@@ -47,9 +47,9 @@ second copy is deleted there by hand and copied again.
 
 | Page | Does |
 |---|---|
-| Customers | register a customer reference after checking identity (SOP #123) |
+| Customers | the register of the clients; the page Issue adds a new one by its name |
 | Keys | generate a licence key (stored encrypted, passphrase typed per session, never exported); make the update key in a folder you name; show the public lines for `trusted-keys.json` and `trusted-update-keys.json` |
-| Issue | paste the key of the installation or upload its `.pemsreq`, choose the client, see the checks (signature, nonce, customer, witness counter, clone flags, transfer cap, virtualisation), choose edition / modules / type / Jalali dates / deployment, sign and download the `.pemslic` |
+| Issue | paste the key of an installation (or upload its `.pemsreq`), look at the checks, choose client, server and licence, and download one file. A key that has its licence gets the same file again. A test installation of a client is a choice on the page and counts as no transfer |
 | Ledger | list and filter issued licences, download, change customer or note, revoke, export CSV and Excel |
 | Import | add licences issued before the ledger existed, one file or a zip of them (each signature must verify) |
 | Versions | take in a release and sign it, add its installer, see date, parts and changes, check all files, copy, take a version out |
