@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -36,13 +37,13 @@ public sealed record ProgramFolder(string Root)
 {
     public string Versions => Path.Combine(Root, InstalledNames.Versions);
 
-    /// <summary>The name of the service and the data folder; null until the installer wrote the record.</summary>
-    public (string Instance, string Data)? Record()
+    /// <summary>The name of the service, its port and the data folder; null until the installer wrote the record.</summary>
+    public (string Instance, int Port, string Data)? Record()
     {
         var file = Path.Combine(Root, InstalledNames.Record);
         if (!File.Exists(file)) return null;
         var said = EnvFiles.Parse(File.ReadLines(file));
-        return (said["Install:Instance"], said["Data:Directory"]);
+        return (said["Install:Instance"], int.Parse(said["Install:Port"], CultureInfo.InvariantCulture), said["Data:Directory"]);
     }
 }
 
@@ -61,7 +62,7 @@ public sealed class UpdaterService(ProgramFolder folder, IServices services, ILo
                 if (folder.Record() is { } installation)
                 {
                     var states = new UpdateStateFile(Path.Combine(installation.Data, "updates"));
-                    if (await new UpdaterWork(folder, installation.Instance, states, services, program, keys, log).TurnAsync(stoppingToken))
+                    if (await new UpdaterWork(folder, installation.Instance, installation.Port, states, services, program, keys, log).TurnAsync(stoppingToken))
                     {
                         log.LogInformation("The updater goes on as the one of the new version.");
                         Environment.Exit(InstalledNames.EndsToStartAgain);

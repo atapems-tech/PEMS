@@ -1609,6 +1609,7 @@
                   {
                     "id": "actions",
                     "blocks": [
+                      { "href": "/updates", "text": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" } },
                       { "href": "/server-settings", "text": { "en": "Settings of the server", "fa": "تنظیمات سرور" } },
                       { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }
                     ]
@@ -2101,6 +2102,210 @@
                         "fields": []
                       }
                     }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.updates": {
+        "title": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" },
+        "description": {
+          "en": "Send the update file, see what it brings, begin now or at a time",
+          "fa": "فرستادن فایل به‌روزرسانی، دیدن تغییرها و آغاز آن، همین حالا یا در زمان دلخواه"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "updates", "program": true },
+          "pages": {
+            "updates": {
+              "title": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" },
+              "layout": "one-panel",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2, "css": "h5 mb-3" },
+                    "inputs": { "text": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" }, "icon": "bi-cloud-arrow-up" }
+                  },
+                  { "id": "version", "component": "text", "inputs": { "text": { "en": "Installed version:", "fa": "نسخهٔ نصب‌شده:" }, "value": "{{params.version}}" } },
+                  {
+                    "id": "impossible",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "This installation is not updated from this page: it was not made by the installer. A container gets its new version as a new image.",
+                        "fa": "این سامانه از این صفحه به‌روز نمی‌شود: با نصب‌کننده نصب نشده است. در کانتینر، نسخهٔ تازه یک image تازه است."
+                      }
+                    },
+                    "visible": "params.phase == 'impossible'"
+                  },
+                  {
+                    "id": "done",
+                    "component": "alert",
+                    "settings": { "tone": "success", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The update is done. Please look at the pages you use most.",
+                        "fa": "به‌روزرسانی انجام شد. لطفاً صفحه‌هایی را که بیشتر به کار می‌برید ببینید."
+                      }
+                    },
+                    "visible": "params.ended == 'Done'"
+                  },
+                  {
+                    "id": "ended",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": { "message": { "en": "The update did not take place.", "fa": "به‌روزرسانی انجام نشد." } },
+                    "visible": "params.ended == 'Refused' or params.ended == 'WentBack'"
+                  },
+                  {
+                    "id": "lines",
+                    "component": "text",
+                    "settings": { "css": "small" },
+                    "inputs": { "text": { "en": "What was found:", "fa": "آنچه دیده شد:" }, "value": "{{params.lines}}" },
+                    "visible": "params.lines != ''"
+                  },
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the update", "fa": "مرحله‌های به‌روزرسانی" }, "steps": [] }
+                  },
+                  {
+                    "id": "busy",
+                    "component": "text",
+                    "inputs": {
+                      "text": {
+                        "en": "The file is being checked and the new version tried. You can go on working; this page follows by itself.",
+                        "fa": "فایل بررسی و نسخهٔ تازه آزموده می‌شود. می‌توانید به کارتان ادامه دهید؛ این صفحه خودش تازه می‌شود."
+                      }
+                    },
+                    "visible": "params.phase == 'busy'"
+                  },
+                  {
+                    "id": "to",
+                    "component": "text",
+                    "inputs": { "text": { "en": "New version:", "fa": "نسخهٔ تازه:" }, "value": "{{params.to}}" },
+                    "visible": "params.phase == 'ready' or params.phase == 'planned'"
+                  },
+                  {
+                    "id": "changes",
+                    "component": "text",
+                    "settings": { "css": "small text-muted" },
+                    "inputs": { "text": { "en": "No changes are named.", "fa": "تغییری نام برده نشده است." } },
+                    "visible": "params.phase == 'ready'"
+                  },
+                  {
+                    "id": "trial",
+                    "component": "alert",
+                    "settings": { "tone": "success", "css": "small" },
+                    "inputs": { "message": { "en": "Tried.", "fa": "آزموده شد." } },
+                    "visible": "params.trial == 'Passed'"
+                  },
+                  {
+                    "id": "trial-not",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": { "message": { "en": "Not tried.", "fa": "آزموده نشد." } },
+                    "visible": "params.trial == 'NotTried'"
+                  },
+                  {
+                    "id": "start",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "start",
+                        "title": { "en": "Begin the update", "fa": "آغاز به‌روزرسانی" },
+                        "titleHidden": true,
+                        "action": "/updates/start",
+                        "submitLabel": { "en": "Update", "fa": "به‌روزرسانی" },
+                        "submit": { "icon": "bi-cloud-arrow-up" },
+                        "fields": [
+                          {
+                            "name": "at",
+                            "kind": "dateTime",
+                            "label": { "en": "Begin at (optional)", "fa": "زمان آغاز (اختیاری)" },
+                            "helpText": {
+                              "en": "The time of the server. Left empty, it begins in one minute. All users are told. PEMS closes, makes a backup and opens again by itself; if the new version does not open, the one before it comes back.",
+                              "fa": "به وقت سرور. اگر خالی بماند، یک دقیقهٔ دیگر آغاز می‌شود. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، پشتیبان می‌گیرد و خودش دوباره باز می‌شود؛ اگر نسخهٔ تازه باز نشود، نسخهٔ پیشین برمی‌گردد."
+                            }
+                          },
+                          {
+                            "name": "password",
+                            "label": { "en": "Your password", "fa": "رمز شما" },
+                            "kind": "password",
+                            "required": true,
+                            "autoComplete": "current-password"
+                          }
+                        ]
+                      }
+                    },
+                    "visible": "params.phase == 'ready'"
+                  },
+                  {
+                    "id": "planned",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The update begins by itself. All users were told. It begins at:",
+                        "fa": "به‌روزرسانی خودش آغاز می‌شود. به همهٔ کاربران خبر داده شد. زمان آغاز:"
+                      }
+                    },
+                    "visible": "params.phase == 'planned'"
+                  },
+                  {
+                    "id": "at",
+                    "component": "text",
+                    "inputs": { "text": { "en": "Time of the server:", "fa": "به وقت سرور:" }, "value": "{{params.at}}" },
+                    "visible": "params.phase == 'planned'"
+                  },
+                  {
+                    "id": "send",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "send",
+                        "title": { "en": "Send an update file", "fa": "فرستادن فایل به‌روزرسانی" },
+                        "titleHidden": true,
+                        "action": "/updates/check",
+                        "submitLabel": { "en": "Send and check", "fa": "فرستادن و بررسی" },
+                        "submit": { "icon": "bi-upload" },
+                        "fields": [
+                          {
+                            "name": "file",
+                            "kind": "file",
+                            "required": true,
+                            "accept": ".pemsupdate",
+                            "upload": { "piecesTo": "/updates/file" },
+                            "label": { "en": "Update file", "fa": "فایل به‌روزرسانی" },
+                            "helpText": {
+                              "en": "The file you got from your supplier (.pemsupdate). Nothing is installed before you say so.",
+                              "fa": "فایلی که از فروشنده گرفته‌اید (.pemsupdate). پیش از تأیید شما چیزی نصب نمی‌شود."
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "visible": "params.phase == 'free'"
+                  },
+                  {
+                    "id": "give-up",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "give-up",
+                        "title": { "en": "Give the update up", "fa": "صرف‌نظر از به‌روزرسانی" },
+                        "titleHidden": true,
+                        "action": "/updates/give-up",
+                        "submitLabel": { "en": "Do not update", "fa": "به‌روزرسانی نکن" },
+                        "submit": { "css": "btn-outline-secondary" },
+                        "fields": []
+                      }
+                    },
+                    "visible": "params.phase == 'busy' or params.phase == 'ready' or params.phase == 'planned'"
                   }
                 ]
               }

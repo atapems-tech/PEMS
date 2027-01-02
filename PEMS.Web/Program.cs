@@ -6,6 +6,7 @@ using PEMS.Web.Configuration;
 using PEMS.Web.Hubs;
 using PEMS.Web.Installing;
 using PEMS.Web.Licensing;
+using PEMS.Web.Updates;
 
 if (args is [CheckCommand.Name, ..])   // the checks of this server; nothing is started
 {
@@ -38,6 +39,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<PEMS.Application.Interfaces.INotificationBroadcaster, SignalRNotificationBroadcaster>();
 builder.Services.AddPemsDatabaseUpdate(builder.Configuration);
 builder.Services.AddPemsLicensing(builder.Configuration);
+builder.Services.AddPemsUpdates(builder.Configuration);
 builder.Services.AddPemsUi();
 builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredWords, PEMS.Web.Localization.StoredWords>();
 builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredMarkup, PEMS.Web.Localization.StoredMarkup>();

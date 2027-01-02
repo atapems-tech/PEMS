@@ -2,6 +2,7 @@ using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
 using PEMS.Shared.Updates;
 using PEMS.Web.Licensing;
+using PEMS.Web.Updates;
 
 namespace PEMS.Web.Configuration;
 
@@ -39,7 +40,10 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
             await using (host.ApplicationStarted.Register(listening.SetResult)) await listening.Task.WaitAsync(stoppingToken);
             CheckFolders(services.GetRequiredService<DataFolders>());
             await TakeUpRestoreAsync(stoppingToken);
+            var update = services.GetRequiredService<UpdateStart>();
+            if (await update.TakeUpAsync(stoppingToken)) StartAgain();
             await services.GetRequiredService<DatabaseStart>().RunAsync(stoppingToken);
+            await update.ConfirmAsync(stoppingToken);
             await StartServicesAsync(stoppingToken);
             services.ScheduleLicenceCheck();
             services.ScheduleApiCleanUp();
@@ -47,7 +51,14 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
             start.Opens();
             log.LogInformation("The program is open.");
 
-            var (backup, by) = await start.RestoreAsked.WaitAsync(stoppingToken);
+            if (await Task.WhenAny(start.RestoreAsked, start.UpdateAsked).WaitAsync(stoppingToken) == start.UpdateAsked)
+            {
+                start.Installs();
+                await CloseAsync();
+                await update.SaveAsync(stoppingToken);
+                StartAgain();
+            }
+            var (backup, by) = await start.RestoreAsked;
             await RestoreAsync(backup, by);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
@@ -80,18 +91,25 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
     {
         log.LogWarning("{User} restores the backup {Backup}; the program is closed until it is done.", by, backup);
         start.Restores();
-        await Task.Delay(LastAnswers);
-        await StopServicesAsync(CancellationToken.None);
+        await CloseAsync();
         StartAgain(await services.GetRequiredService<BackupStore>().RestoreAsync(backup, by));
     }
 
+    private async Task CloseAsync()
+    {
+        await Task.Delay(LastAnswers);
+        await StopServicesAsync(CancellationToken.None);
+    }
+
     /// <summary>The service of Windows, IIS and Docker all start a program again that ends with an error.</summary>
+    private static void StartAgain() => Environment.Exit(InstalledNames.EndsToStartAgain);
+
     private void StartAgain(RestoreRecord ended)
     {
         if (ended.State == RestoreState.NeedsHelp) throw new StartStopException(StopReason.Restore, ended.Reason ?? "");
         if (ended.State == RestoreState.Done) services.GetRequiredService<OwnSettings>().KeepConnection(DatabaseStart.Connection);
         log.LogWarning("The restore of {Backup} ended: {State}. {Reason} The program starts again.", ended.Backup, ended.State, ended.Reason);
-        Environment.Exit(InstalledNames.EndsToStartAgain);
+        StartAgain();
     }
 
     private static void CheckFolders(DataFolders folders)

@@ -1,7 +1,5 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
@@ -69,10 +67,7 @@ public static class TrialCommand
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var (all, applied) = (db.Database.GetMigrations().ToList(), (await db.Database.GetAppliedMigrationsAsync(ct)).ToHashSet(StringComparer.Ordinal));
-        var first = all.FindIndex(m => !applied.Contains(m));
-        var script = first < 0 ? "" : db.GetService<IMigrator>().GenerateScript(first == 0 ? Migration.InitialDatabase : all[first - 1]);
-
+        var script = UpdateRows.ScriptAfter(db, [.. await db.Database.GetAppliedMigrationsAsync(ct)]);
         var done = await new DatabaseUpdateService(db, scope.ServiceProvider.GetRequiredService<ILogger<DatabaseUpdateService>>(), minutes).ApplyAsync("Trial", null, ct);
         return done.Succeeded ? TableFingerprints.Batches(script) : throw new InvalidOperationException(done.Message);
     }

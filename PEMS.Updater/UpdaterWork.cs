@@ -8,7 +8,7 @@ namespace PEMS.Updater;
 /// <summary>The part of an update that only the updater can do (plan/adr/0018): it makes the folder of the new version, points the service to it, waits for the
 /// answer and points back. It believes only what a trusted key signed: the state names a file and a stage, the versions come from the list in its own copy of
 /// that file, and the version that runs from the service. Every stage is taken up where a cut left it.</summary>
-public sealed class UpdaterWork(ProgramFolder folder, string instance, UpdateStateFile states, IServices services, ILocalProgram program, UpdateKeys keys, ILogger log)
+public sealed class UpdaterWork(ProgramFolder folder, string instance, int port, UpdateStateFile states, IServices services, ILocalProgram program, UpdateKeys keys, ILogger log)
 {
     private const int Ends = 10;   // looks at a service that stopped, longer than Windows needs to start it again
 
@@ -82,7 +82,7 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, UpdateSta
         try
         {
             await RunAsync(FolderOf(target), ct);
-            fault = await WaitAsync(state.Port, answer => answer.Version == target && answer.State is "Updated" or "Ready", ct);
+            fault = await WaitAsync(answer => answer.Version == target && answer.State is "Updated" or "Ready", ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -96,8 +96,8 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, UpdateSta
     private async Task GoBackAsync(UpdateState state, CancellationToken ct)
     {
         await RunAsync(FolderOf(Listed().From!.Product), ct);
-        if (await WaitAsync(state.Port, _ => states.Read()?.Stage != UpdateStage.GoingBack, ct) is { } fault && states.Read() is { Stage: UpdateStage.GoingBack } still)
-            states.Write(still.Goes(UpdateStage.NeedsHelp, DateTime.UtcNow, "NoWayBack", fault));
+        if (await WaitAsync(_ => states.Read()?.Stage != UpdateStage.GoingBack, ct) is { } fault && states.Read() is { Stage: UpdateStage.GoingBack } still)
+            states.Write(still.Goes(UpdateStage.NeedsHelp, DateTime.UtcNow, detail: fault));
     }
 
     private async Task RunAsync(string version, CancellationToken ct)
@@ -111,7 +111,7 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, UpdateSta
     }
 
     /// <summary>Null when <paramref name="isRight"/>; else why not.</summary>
-    private async Task<string?> WaitAsync(int port, Func<ProgramAnswer, bool> isRight, CancellationToken ct)
+    private async Task<string?> WaitAsync(Func<ProgramAnswer, bool> isRight, CancellationToken ct)
     {
         var (end, ended, startedAgain) = (DateTime.UtcNow + MostTime, 0, false);
         while (DateTime.UtcNow < end)

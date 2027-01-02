@@ -405,6 +405,12 @@
     },
     {
       "kind": "controller",
+      "type": "PEMS.Web.Controllers.UpdatesController",
+      "status": "host",
+      "reason": "infrastructure controller (SCRUM-189): the update of the program itself; its page is the definition admin.updates"
+    },
+    {
+      "kind": "controller",
       "type": "PEMS.Web.Controllers.WebAuthnController",
       "status": "host",
       "reason": "generic host, sign-in or infrastructure controller: code by decision"
@@ -435,9 +441,9 @@
     },
     {
       "kind": "hostedService",
-      "type": "PEMS.Updater.UpdaterService",
+      "type": "PEMS.Web.Updates.UpdateWatch",
       "status": "static",
-      "reason": "the second Windows service (SCRUM-1577): puts a new version beside the running one and changes over; it knows no database and no definitions"
+      "reason": "the background part of an update in the open program (SCRUM-189): checks the file, tries it on a copy, begins at the planned time; updating the program is code by decision"
     },
     {
       "kind": "hostedService",

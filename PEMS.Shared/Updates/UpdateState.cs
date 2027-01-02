@@ -27,9 +27,6 @@ public sealed record UpdateState
     /// <summary>The backup the way back restores.</summary>
     public string? Backup { get; init; }
 
-    /// <summary>The port this server asks the program at.</summary>
-    public int Port { get; init; }
-
     /// <summary>Why it was refused or went back: a name the page has a text for, and the file, version or words of the system it is about.</summary>
     public string? Fault { get; init; }
     public string? Detail { get; init; }

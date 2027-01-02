@@ -4,8 +4,8 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Configuration;
 
 /// <summary>Where a start stands: the web server answers, the database is waited for, it is brought to this version, and then the program is open or the start
-/// has stopped. Restoring: a backup comes back, then the program starts again.</summary>
-public enum StartState { Starting, Waiting, Updating, Ready, Stopped, Restoring }
+/// has stopped. Restoring: a backup comes back, then the program starts again. Updated: a new version is right and waits for the word of the updater.</summary>
+public enum StartState { Starting, Waiting, Updating, Ready, Stopped, Restoring, Updated }
 
 /// <summary>The state of this start, written by <see cref="StartWork"/> and read by <see cref="StartGate"/>.</summary>
 public sealed class ProgramStart
@@ -17,6 +17,8 @@ public sealed class ProgramStart
     private readonly TaskCompletionSource _settled = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<(string Backup, string? By)> _restore = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile Step _now = new(StartState.Starting, DefaultTexts.Text("start.starting"), null);
+
+    private readonly TaskCompletionSource _update = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public Step Now => _now;
     public bool IsReady => _now.State == StartState.Ready;
@@ -30,9 +32,15 @@ public sealed class ProgramStart
     /// <summary>False when one is asked for already.</summary>
     public bool AskRestore(string backup, string? by) => _restore.TrySetResult((backup, by));
 
+    /// <summary>Ends when the time of a prepared update has come.</summary>
+    public Task UpdateAsked => _update.Task;
+    public void AskUpdate() => _update.TrySetResult();
+
     public void Restores() => Set(new(StartState.Restoring, DefaultTexts.Text("start.restoring"), null));
     public void Waits(string why) => Set(new(StartState.Waiting, DefaultTexts.Text("start.waiting"), why));
     public void Updates() => Set(new(StartState.Updating, DefaultTexts.Text("start.updating"), null));
+    public void Installs() => Set(new(StartState.Updating, DefaultTexts.Text("start.installing"), null));
+    public void Installed() => Set(new(StartState.Updated, DefaultTexts.Text("start.installing"), null));
     public void Opens() => Set(new(StartState.Ready, DefaultTexts.Text("start.ready"), null));
     public void Stops(StopReason reason, string why) => Set(new(StartState.Stopped, DefaultTexts.Text("start.stopped." + reason), why));
 

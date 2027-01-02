@@ -216,6 +216,9 @@ public sealed record FieldTree
 public sealed record FieldUpload
 {
     public int? MaxMb { get; init; }
+    /// <summary>For a file larger than a request may be: a local address that takes it in pieces of 4 MB (<c>?at=&amp;whole=</c>) with the progress in sight;
+    /// then the form posts without it. Null: the file is posted with the form.</summary>
+    public string? PiecesTo { get; init; }
     public TranslatableText? Choose { get; init; }
     public TranslatableText? Remove { get; init; }
 }

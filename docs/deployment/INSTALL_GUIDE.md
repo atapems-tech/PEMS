@@ -20,6 +20,20 @@ beside the running one, changes over, and changes back when the new one does not
 Started again, the installer of the same version **repairs**: files, service and rights, not your settings and data. **Remove** is in the list of programs of
 Windows; it leaves the data folder and the database and says where they are. The log is `logs\install.log` in the data folder.
 
+## Updating an installed program
+
+The supplier sends one file, `pems-<from>-<to>.pemsupdate`. The system administrator opens **Checks of the server > Update of PEMS** (`/updates`) and
+
+1. sends the file. It is checked (signature, version, licence, space), the new version is put beside the running one and tries itself on a copy of the database. Everybody goes on working.
+2. reads what the version brings and what the trial found, types the own password and begins: now, or at a time. All users get a notice.
+3. waits. PEMS closes, makes a backup, changes over and opens again by itself. If the new version does not open, the version before it and its data come back, and the page says why.
+
+Only the file from the installed version is taken; another one is refused with the version that comes first. Two versions stay on the disk.
+
+**When the page stays closed** and says that the state before is not back either: nothing is lost, the backup `BeforeUpdate` is in the folder `backups`. The reason is the field
+`detail` in `updates\state.json` of the data folder, and the log of the program names it too. Put it right (space on the drive, the right `dbcreator` of the service account) and start the
+service `PEMS` again: it brings the backup back once more. By hand it goes as in [Backup and restore](BACKUP_AND_RESTORE.md). `PEMS-Updater` writes its log to the event log of Windows.
+
 ### Without pages
 
 Write the answers in a file, one per line, then start the installer as an administrator. What you leave out has the value of the pages.

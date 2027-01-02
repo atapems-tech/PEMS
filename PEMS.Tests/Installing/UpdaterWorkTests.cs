@@ -26,7 +26,7 @@ public sealed class UpdaterWorkTests : IDisposable
         Directory.Move(_made.Installed(Old), Of(Old));
         (_server.Programs["PEMS"], _server.Programs["PEMS-Updater"]) = (Path.Combine(Of(Old), "PEMS.Web.exe"), Path.Combine(Of(Old), "PEMS.Updater.exe"));
         File.Copy(_made.File("made"), Path.Combine(_states.Folder, "u.pemsupdate"));
-        _states.Write(new UpdateState { File = "u.pemsupdate", Stage = UpdateStage.Checked, Port = 443 });
+        _states.Write(new UpdateState { File = "u.pemsupdate", Stage = UpdateStage.Checked });
     }
 
     public void Dispose() => _made.Dispose();
@@ -50,7 +50,7 @@ public sealed class UpdaterWorkTests : IDisposable
 
     private async Task<UpdateState> TurnAsync()
     {
-        await new UpdaterWork(_program, "PEMS", _states, _server, _server, _made.Key.Trust, NullLogger.Instance) { Look = TimeSpan.FromMilliseconds(1) }.TurnAsync(default);
+        await new UpdaterWork(_program, "PEMS", 443, _states, _server, _server, _made.Key.Trust, NullLogger.Instance) { Look = TimeSpan.FromMilliseconds(1) }.TurnAsync(default);
         return _states.Read()!;
     }
 

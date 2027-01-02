@@ -65,7 +65,7 @@ public static class StartGate
     private static List<Step> Steps(ProgramStart.Step now)
     {
         if (now.State is StartState.Stopped or StartState.Restoring) return [];
-        var at = now.State == StartState.Updating ? 1 : 0;
+        var at = now.State switch { StartState.Updating => 1, StartState.Updated => 2, _ => 0 };
         return new[] { "database", "update", "open" }.Select((name, place) => new Step
         {
             Label = DefaultTexts.Text("start.step." + name),
