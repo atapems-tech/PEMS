@@ -8,6 +8,8 @@ loses or rewrites data says why:
     python tools/definitions/migrations.py                     # against origin/main and the tag of the last release
     python tools/definitions/migrations.py --base origin/main
 
+A migration changes the form of the data of users and brings no records: rows are added to the tables of the product only (shipped-content.json).
+
 Two kinds: the tables (PEMS.Migrations/Migrations/*.cs) and the definitions (PEMS.Persistence/Definitions/Migrations/*.json). Guideline 01 section 3 and 05,
 "Seeds and migrations". Exit 1 when something has to be repaired. score.py --ready runs it. Standard library only."""
 from __future__ import annotations
@@ -17,7 +19,10 @@ import json
 import re
 import sys
 
-from module_versions import ROOT, git, last_release
+from module_versions import ROOT, SHIPPED, git, last_release
+
+sys.path.insert(0, str(ROOT / "tools/release"))
+from shipped_content import CONTENT, brought, tables_of  # noqa: E402
 
 TABLES, DEFINITIONS = "PEMS.Migrations/Migrations/", "PEMS.Persistence/Definitions/Migrations/"
 MIGRATION = re.compile(rf"({re.escape(TABLES)}\d{{14}}_\w+(?<!\.Designer)\.cs|{re.escape(DEFINITIONS)}\d{{14}}_[\w-]+\.json)")
@@ -75,6 +80,34 @@ def definition_loss(root: dict) -> list[str]:
     return found
 
 
+OWN = {*CONTENT["tables"], *CONTENT["definitionTables"]}
+INSERT = re.compile(r"\bInsertData\(\s*(?:table:\s*)?\"(\w+)\"(?:,\s*schema:\s*\"([\w-]+)\")?|"
+                    r"\bINSERT\s+(?:INTO\s+)?((?:\[?[\w-]+\]?\.)?\[?[\w-]+\]?)\s*(\([^()]*\))?\s*(VALUES\b|SELECT\b.*?(?=;|\"\)|\bINSERT\b|\Z))", re.S | re.I)
+
+
+def entities() -> dict[str, str]:
+    """The entity of each table of the platform, from the model of the last migration."""
+    text = (ROOT / TABLES / "PEMSDbContextModelSnapshot.cs").read_text(encoding="utf-8-sig")
+    return {table: name.rsplit(".", 1)[-1] for name, body in re.findall(r'\.Entity\("([^"]+)", b =>(.*?)\n {16}\}\);', text, re.S)
+            for table in re.findall(r'\.ToTable\("(\w+)"', body)}
+
+
+def rows_of_users(path: str, text: str, platform: dict[str, str]) -> list[str]:
+    """The tables of users a migration writes records into. Rows that come from rows (INSERT with SELECT FROM) only move."""
+    if path.startswith(DEFINITIONS):
+        modules = {doc["key"]: doc["payload"] for doc in map(lambda p: json.loads(p.read_text(encoding="utf-8-sig")), (ROOT / SHIPPED / "module/core").glob("*.json"))}
+        found = {table or "a list without a table" for change in json.loads(text).get("changes", []) for rows in brought(change, modules)
+                 for table in tables_of(rows, modules) if rows.get("sample") or table not in CONTENT["tables"]}
+    else:
+        up = re.sub(r"^\s*//.*$", "", text.split("void Down(")[0], flags=re.M)
+        found = set()
+        for table, schema, full, _, source in INSERT.findall(up):
+            name = re.sub(r"[\[\]]|^dbo\.", "", full) if full else f"{schema}.{table}" if schema else table
+            if name not in OWN and platform.get(name) not in OWN and not name.startswith("#") and not re.search(r"\bFROM\b", source, re.I):
+                found.add(name)
+    return [f"{path} brings records for {table}, a table of the users: a migration changes the form of their data and adds none." for table in sorted(found)]
+
+
 def not_approved(path: str, text: str) -> list[str]:
     if path.startswith(DEFINITIONS):
         root = json.loads(text)
@@ -88,8 +121,10 @@ def not_approved(path: str, text: str) -> list[str]:
 def problems(base: str) -> list[str]:
     found = {}
     new = git("diff", "--name-only", "--diff-filter=A", "--no-renames", git("merge-base", base, "HEAD").decode().strip(), "--", TABLES, DEFINITIONS).decode("utf-8")
+    platform = entities()
     for path in filter(MIGRATION.fullmatch, new.splitlines()):
-        found.update({line: line for line in not_approved(path, (ROOT / path).read_text(encoding="utf-8-sig"))})
+        text = (ROOT / path).read_text(encoding="utf-8-sig")
+        found.update({line: line for line in not_approved(path, text) + rows_of_users(path, text, platform)})
     for since in filter(None, (base, last_release())):
         from_here = git("merge-base", since, "HEAD").decode().strip()
         status = git("diff", "--name-status", "--no-renames", from_here, "--", TABLES, DEFINITIONS).decode("utf-8")

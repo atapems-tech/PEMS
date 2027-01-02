@@ -41,6 +41,27 @@ class MigrationsTests(unittest.TestCase):
         self.assertEqual(1, len(m.not_approved(TABLE, 'b.DropTable("Shop"); // data-loss-approved: because')))
         self.assertEqual([], m.not_approved(TABLE, '// data-loss-approved: SCRUM-1 the rows are in the archive\nb.DropTable("Shop");'))
 
+    def test_records_come_for_the_tables_of_the_product_only(self):   # SCRUM-1594
+        tables = {"Departments": "Department", "AspNetUsers": "ApplicationUser", "Permissions": "Permission"}
+        for code in ('b.InsertData(table: "Departments", columns: ["Code"], values: ["A"]);', 'b.Sql("INSERT INTO [Permissions] ([Key]) VALUES (N\'a\');");',
+                     'b.Sql("INSERT INTO [erm].[level] ([code]) VALUES (N\'a\');");', 'b.Sql("INSERT INTO AspNetUsers (A) SELECT A FROM Old;");',
+                     '// INSERT INTO AspNetUsers VALUES (1)', 'b.DropTable("x"); } protected override void Down( b.Sql("INSERT INTO AspNetUsers VALUES (1)");'):
+            self.assertEqual([], m.rows_of_users(TABLE, code, tables), code)
+        for code in ('b.InsertData(table: "AspNetUsers", columns: ["A"], values: ["a"]);', 'b.Sql("INSERT INTO [erm].[entry] ([code]) VALUES (N\'a\');");',
+                     'b.Sql("INSERT [dbo].[AspNetUsers] (A) SELECT N\'a\';");', 'b.InsertData(table: "entry", schema: "erm", columns: ["A"], values: ["a"]);'):
+            self.assertEqual(1, len(m.rows_of_users(TABLE, code, tables)), code)
+        self.assertEqual("ApplicationUser", m.entities()["AspNetUsers"])
+
+    def test_the_lists_of_a_definition_migration_too(self):
+        def found(at, value, key="erm"):
+            return m.rows_of_users(FILE, json.dumps({"changes": [{"kind": "module", "key": key, "at": at, "add": value}]}), {})
+        rows = {"rows": [{"key": "A", "values": {"code": "A"}}]}
+        self.assertEqual([], found("/payload/seed/erm-reference-data/payload/lists/erm-level", {"model": "erm.level", **rows}))
+        self.assertEqual([], found("/payload/seed/erm-reference-data/payload/lists/erm-level/rows/NEW", ["NEW"]))
+        self.assertEqual([], found("/payload/menu/x", {"rows": []}))
+        self.assertEqual(1, len(found("/payload/seed/erm-reference-data/payload/lists/more", {"model": "erm.entry", **rows})))
+        self.assertEqual(1, len(found("/payload/seed/nothing/payload/rows/NEW", ["NEW"])))
+
 
 if __name__ == "__main__":
     unittest.main()

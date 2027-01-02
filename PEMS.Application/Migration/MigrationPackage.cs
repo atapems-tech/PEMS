@@ -76,8 +76,15 @@ public static class MigrationPackage
         }
         if (entries.Keys.FirstOrDefault() is { } extra) throw new PackageRefusedException(DefaultTexts.Format("packageProblem.fileNotListed", extra));
         CheckContent(list);
+        if (signed && ShippedContent.ForeignIn(DefinitionsOf(files), OfProgram).FirstOrDefault() is { } foreign)
+            throw new PackageRefusedException(DefaultTexts.Format("packageProblem.userData", foreign));
         return new(list, signed, read.Hash, files);
     }
+
+    private static IEnumerable<byte[]> DefinitionsOf(IReadOnlyDictionary<string, byte[]> files)
+        => files.Where(f => f.Key.StartsWith(DefinitionsFolder, StringComparison.Ordinal)).Select(f => f.Value);
+
+    private static byte[]? OfProgram(string file) => Path.Combine(AppContext.BaseDirectory, file) is var at && File.Exists(at) ? File.ReadAllBytes(at) : null;
 
     // every file of the zip by its name
     private static Dictionary<string, byte[]> Unzip(byte[] package)
@@ -119,6 +126,7 @@ public static class MigrationPackage
         {
             if (set.Mode is not ("append" or "overwrite" or "merge"))
                 throw new PackageRefusedException(DefaultTexts.Format("packageProblem.dataSetMode", set.Mode));
+            if (!ShippedContent.Own.IsBasic(set.Entity)) throw new PackageRefusedException(DefaultTexts.Format("packageProblem.userData", set.Entity));
             if (list.Files.All(f => f.Path != set.File))
                 throw new PackageRefusedException(DefaultTexts.Format("packageProblem.dataFileMissing", set.Entity, set.File));
         }

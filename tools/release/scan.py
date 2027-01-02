@@ -5,7 +5,7 @@
 
 It looks for private keys, the licence key of a developer, passwords and keys with a value, internal addresses, and the names of computers, accounts and our own servers, in every text
 file and in the texts inside our own libraries (PEMS.*.dll). Each find is named by file, line and rule, never by its value, and stops the release. What is
-right as it is stands in ACCEPTED, with its reason. What a release does not hold (LEFT_OUT and SYMBOLS in release_list.py) is not read. When the free tool
+right as it is stands in ACCEPTED, with its reason. What a release does not hold (LEFT_OUT in shipped_content.py, SYMBOLS in release_list.py) is not read. When the free tool
 gitleaks is installed, its finds are added. Standard library only."""
 from __future__ import annotations
 

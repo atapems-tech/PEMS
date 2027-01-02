@@ -5,7 +5,7 @@ using PEMS.Licensing.Crypto;
 
 namespace PEMS.Licensing.Formats;
 
-public enum UpdateProblem { NotAFile, List, NotAnUpdate, OtherOrigin, FileMissing, FileChanged, NotListed }
+public enum UpdateProblem { NotAFile, List, NotAnUpdate, OtherOrigin, FileMissing, FileChanged, NotListed, UserData }
 
 /// <summary>Why an update file is not taken. <paramref name="Detail"/> names the file, the version or the fault of the list.</summary>
 public sealed record UpdateRefusal(UpdateProblem Problem, string? Detail = null);
@@ -50,23 +50,39 @@ public static class UpdateFile
     /// <summary>The list of an update file, signed by a key that may sign updates. It is the quick look: <see cref="Check"/> reads the files.</summary>
     public static (ReadList? List, UpdateRefusal? Refusal) Read(string path, TrustedKeySet keys) => InZip(path, zip => Read(zip, keys));
 
-    /// <summary>Reads the whole file: it belongs to the version in <paramref name="installed"/>, and with the files there it gives every file of its list, no
-    /// other one. Null when it does.</summary>
-    public static UpdateRefusal? Check(string path, string installed, TrustedKeySet keys) => InZip(path, zip =>
+    /// <summary>Reads the whole file: it belongs to the version in <paramref name="installed"/>, with the files there it gives every file of its list, no other
+    /// one, and it brings nothing of the users (<see cref="ShippedContent"/>). Everything that is wrong, each file once; empty when it is right.</summary>
+    public static IReadOnlyList<UpdateRefusal> Check(string path, string installed, TrustedKeySet keys)
     {
-        var (update, refusal) = Read(zip, keys);
-        if (refusal is not null) return (update, refusal);
-        var list = update!.List;
-        if (ProductFolder.ListOf(installed, keys) is not { Ok: true, Value: { } from } || from.List.Product != list.From!.Product || from.Hash != list.From.ListSha256)
-            return (update, new(UpdateProblem.OtherOrigin, list.From!.Product));
-        if (TextOf(zip, ReleasedList) is not { } text || ProductListFile.ReadSigned(text, keys) is not { Ok: true, Value.List: { Kind: PackageKind.Version } released }
-            || released.Product != list.Product || !released.Files.SequenceEqual(list.Files)) return (update, new(UpdateProblem.List, ReleasedList));
+        IReadOnlyList<UpdateRefusal> found = [];
+        var refusal = InZip(path, zip =>
+        {
+            var (update, wrong) = Read(zip, keys);
+            if (wrong is null) found = Wrongs(zip, update!.List, installed, keys).ToList();
+            return (update, wrong);
+        }).Refusal;
+        return refusal is null ? found : [refusal];
+    }
 
-        var names = zip.Entries.Select(e => e.FullName).ToList();
+    private static IEnumerable<UpdateRefusal> Wrongs(ZipArchive zip, ProductList list, string installed, TrustedKeySet keys)
+    {
+        if (ProductFolder.ListOf(installed, keys) is not { Ok: true, Value: { } from } || from.List.Product != list.From!.Product || from.Hash != list.From.ListSha256)
+        {
+            yield return new(UpdateProblem.OtherOrigin, list.From!.Product);
+            yield break;   // the files of another version say nothing
+        }
+        if (TextOf(zip, ReleasedList) is not { } text || ProductListFile.ReadSigned(text, keys) is not { Ok: true, Value.List: { Kind: PackageKind.Version } released }
+            || released.Product != list.Product || !released.Files.SequenceEqual(list.Files)) yield return new(UpdateProblem.List, ReleasedList);
+
         var known = list.Files.Select(f => ProductListFile.FilesFolder + f.Path).Append(ProductListFile.Signed).Append(ReleasedList).ToHashSet(StringComparer.Ordinal);
-        if (names.FirstOrDefault(n => !known.Remove(n)) is { } extra) return (update, new(UpdateProblem.NotListed, extra));   // also a name that is there twice
-        return (update, list.Files.Select(f => Wrong(zip, f, installed)).FirstOrDefault(wrong => wrong is not null));
-    }).Refusal;
+        foreach (var extra in zip.Entries.Select(e => e.FullName).Where(n => !known.Remove(n))) yield return new(UpdateProblem.NotListed, extra);   // also a name that is there twice
+        foreach (var wrong in list.Files.Select(f => Wrong(zip, f, installed)).OfType<UpdateRefusal>()) yield return wrong;
+
+        byte[]? Installed(string file) => Path.Combine(installed, file) is var at && File.Exists(at) ? File.ReadAllBytes(at) : null;
+        var brought = list.Files.Where(f => zip.GetEntry(ProductListFile.FilesFolder + f.Path) is not null).ToDictionary(f => f.Path, f => f.Size);
+        foreach (var foreign in ShippedContent.Foreign(brought.Keys, p => brought.TryGetValue(p, out var size) ? BytesOf(zip, ProductListFile.FilesFolder + p, size) : Installed(p), Installed))
+            yield return new(UpdateProblem.UserData, foreign);
+    }
 
     /// <summary>Makes the program folder of the target beside the old one: what the file brings, the rest copied from <paramref name="installed"/>. A folder that
     /// is not exactly what the list says is refused.</summary>
@@ -126,12 +142,14 @@ public static class UpdateFile
         return File.Exists(old) && ProductFolder.HashOf(old) == file.Sha256 ? null : new(UpdateProblem.FileMissing, file.Path);
     }
 
-    private static string? TextOf(ZipArchive zip, string name)
+    private static string? TextOf(ZipArchive zip, string name) => BytesOf(zip, name, FileFormats.MaxListBytes) is { } bytes ? Encoding.UTF8.GetString(bytes) : null;
+
+    private static byte[]? BytesOf(ZipArchive zip, string name, long most)
     {
         if (zip.GetEntry(name) is not { } entry) return null;
         using var from = entry.Open();
         using var to = new MemoryStream();
-        return Copy(from, to, FileFormats.MaxListBytes) ? Encoding.UTF8.GetString(to.ToArray()) : null;
+        return Copy(from, to, most) ? to.ToArray() : null;
     }
 
     /// <summary>False when there is more than <paramref name="most"/>: the size a zip tells is not believed.</summary>

@@ -9,6 +9,7 @@ import changes
 import notices
 import release_list as rl
 import scan
+import shipped_content as sc
 
 SAMPLE = Path(__file__).with_name("sample-list.json")
 RELEASE = {"version": "1.1.0", "fits": {"from": "2027.1.0", "to": "2027.9.9"}, "changes": {"en": "New.", "fa": "تازه."}}
@@ -33,7 +34,7 @@ class ReleaseTests(unittest.TestCase):
     def test_a_release_holds_only_what_is_expected(self):
         kept = ["PEMS.Updater.exe", "PEMS.Updater.deps.json", "PEMS.Web.exe", "PEMS.Web.dll", "fa/PEMS.Web.resources.dll", "wwwroot/css/site.css", "wwwroot/js/site.js.br",
                 "definitions-system/model/core/shop.item.json"]
-        self.put(*kept, "PEMS.Web.pdb", "wwwroot/uploads/a.png", "env/site.env", "appsettings.Development.json", "x86/a.dll")
+        self.put(*kept, "PEMS.Web.pdb", "wwwroot/uploads/a.png", "env/site.env", "definitions-samples/erm.json", "appsettings.Development.json", "x86/a.dll")
         rl.tidy(self.folder, self.symbols)
         self.assertEqual(sorted(kept), rl.files_of(self.folder))
         self.assertEqual(["PEMS.Web.pdb"], rl.files_of(self.symbols))
@@ -47,6 +48,22 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn(path, str(stopped.exception))
             self.assertTrue((self.folder / "a.pdb").exists())
             (self.folder / path).unlink()
+
+    def test_a_version_with_one_row_of_a_table_of_the_users_stops(self):   # SCRUM-1594
+        def module(rows: dict) -> None:
+            file = self.folder / "definitions-system/module/core/shop.json"
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(json.dumps({"kind": "module", "key": "shop", "payload": {"seed": {"shop-rows": {"payload": {"lists": [{"rows": [["A"]], **rows}]}}}}}))
+        for right in ({"model": "erm.level"}, {"table": {"entity": "Department"}}):
+            module(right)
+            self.assertEqual([], sc.problems(self.folder))
+        for wrong in ({"model": "erm.entry"}, {"table": {"entity": "ApplicationUser"}}, {"model": "erm.level", "sample": True}, {}, {"use": "help.nothing"},
+                      {"model": "erm.level", "ensure": [{"model": "erm.entry"}]}):
+            module(wrong)
+            self.assertEqual(1, len(sc.problems(self.folder)), wrong)
+
+    def test_the_source_brings_rows_of_the_basics_only(self):
+        self.assertEqual([], sc.problems())
 
     def test_the_list_is_the_sample_the_program_reads_too(self):
         self.put("PEMS.Web.exe", "definitions-system/module/core/shop.json",

@@ -24,6 +24,9 @@ public sealed class PackageSigner(VersionLedger versions, ClientLedger clients, 
         if (VersionOrder.Misfit(list.Parts, site.Version) is { } part)
             throw new InvalidOperationException($"{part.Name} {part.Version} works with {part.Fits!.From} to {part.Fits.To ?? "any newer one"}; {site.Site} has {site.Version}.");
 
+        UpdateBuilder.Refuse(list.DataSets.Select(d => d.Entity).Where(e => !ShippedContent.Own.IsBasic(e)).Concat(ShippedContent.ForeignIn(
+            zip.Entries.Where(e => e.FullName.StartsWith(ProductListFile.FilesFolder + "definitions/", StringComparison.Ordinal)).Select(ListSigner.BytesOf), program: null)));
+
         var modules = list.Parts.Where(p => p.Kind == ListPart.Module).Select(p => $"{p.Name}-{p.Version}").ToList();
         var name = modules.Count is > 0 and < 4 ? string.Join("-", modules) : list.Kind.ToString().ToLowerInvariant();
         var now = time.GetLocalNow();

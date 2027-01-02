@@ -1,0 +1,360 @@
+{
+  "lists": [
+    {
+      "key": "erm-sample-1-appetite",
+      "list": "erm-sample-1-appetite",
+      "model": "erm.appetite",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "APP-01",
+          "values": { "level": "AVERSE", "area": "Health and safety", "area-fa": "سلامت و ایمنی", "indicator": "Zero serious injury", "indicator-fa": "صفر آسیب جدی" }
+        },
+        {
+          "key": "APP-02",
+          "values": {
+            "level": "MODERATE",
+            "area": "Financial",
+            "area-fa": "مالی",
+            "indicator": "Cash covers at least 3 months of cost",
+            "indicator-fa": "نقدینگی دست‌کم برای ۳ ماه هزینه"
+          }
+        }
+      ]
+    },
+    {
+      "key": "erm-sample-1-body",
+      "list": "erm-sample-1-body",
+      "model": "erm.body",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        { "key": "BD-01", "values": { "code": "BD-01", "meetings-per-year": 3, "title": "Risk committee", "title-fa": "کمیته‌ی ریسک" } },
+        { "key": "BD-02", "values": { "code": "BD-02", "meetings-per-year": 6, "title": "Strategic risk working group", "title-fa": "کارگروه ریسک‌های راهبردی" } }
+      ]
+    },
+    {
+      "key": "erm-sample-1-criteria",
+      "list": "erm-sample-1-criteria",
+      "model": "erm.criteria",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [{ "key": "CRIT-V1", "values": { "title": "Criteria version 1", "title-fa": "معیارهای نسخه‌ی ۱", "medium-from": 6, "high-from": 10 } }]
+    },
+    {
+      "key": "erm-sample-1-unit",
+      "list": "erm-sample-1-unit",
+      "model": "erm.unit",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "code", "title", "title-fa", "category", "category-fa"],
+      "rows": [
+        ["PRD", "PRD", "Production", "تولید", "Operations", "عملیات"],
+        ["MNT", "MNT", "Maintenance", "نگهداری و تعمیرات", "Technical and assets", "فنی و دارایی"],
+        ["FIN", "FIN", "Finance", "مالی", "Financial and reporting", "مالی و گزارشگری"],
+        ["ITS", "ITS", "Information technology", "فناوری اطلاعات", "Information and cyber", "اطلاعات و سایبری"]
+      ]
+    },
+    {
+      "key": "erm-sample-2-rbs",
+      "list": "erm-sample-2-rbs",
+      "model": "erm.rbs",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "code", "level", "title", "title-fa"],
+      "rows": [
+        ["RBS-1", "RBS-1", 1, "Compliance", "تطبیق"],
+        ["RBS-2", "RBS-2", 1, "Financial", "مالی"],
+        ["RBS-3", "RBS-3", 1, "Operational", "عملیاتی"],
+        ["RBS-4", "RBS-4", 1, "Strategic", "راهبردی"]
+      ]
+    },
+    {
+      "key": "erm-sample-3-rbs-child",
+      "list": "erm-sample-3-rbs-child",
+      "model": "erm.rbs",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "code", "level", "parent", "title", "title-fa"],
+      "rows": [
+        ["RBS-1-01", "RBS-1-01", 2, "RBS-1", "Ethics standards", "استانداردهای اخلاقی"],
+        ["RBS-2-01", "RBS-2-01", 2, "RBS-2", "Liquidity", "نقدینگی"],
+        ["RBS-3-01", "RBS-3-01", 2, "RBS-3", "Assets and equipment", "دارایی‌ها و تجهیزات"],
+        ["RBS-4-01", "RBS-4-01", 2, "RBS-4", "Market and demand", "بازار و تقاضا"]
+      ]
+    },
+    {
+      "key": "erm-sample-4-entry",
+      "list": "erm-sample-4-entry",
+      "model": "erm.entry",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": [
+        "key",
+        "code",
+        "unit",
+        "entry-type",
+        "origin",
+        "identified-on",
+        "strategy",
+        "rbs",
+        "severity",
+        "probability",
+        "description",
+        "description-fa",
+        "cause",
+        "cause-fa",
+        "consequence",
+        "consequence-fa"
+      ],
+      "rows": [
+        [
+          "PRD-001",
+          "PRD-001",
+          "PRD",
+          "RISK",
+          "TECHNICAL",
+          "2025-01-10",
+          "REDUCE",
+          "RBS-3-01",
+          4,
+          3,
+          "Unplanned stop of a key line",
+          "توقف برنامه‌ریزی‌نشده‌ی یک خط کلیدی",
+          "Ageing equipment",
+          "فرسودگی تجهیزات",
+          "Lost output",
+          "کاهش تولید"
+        ],
+        [
+          "FIN-001",
+          "FIN-001",
+          "FIN",
+          "RISK",
+          "EXTERNAL",
+          "2025-01-10",
+          "TRANSFER",
+          "RBS-2-01",
+          3,
+          3,
+          "Late customer payments",
+          "تأخیر در وصول مطالبات",
+          "Market slowdown",
+          "رکود بازار",
+          "Cash shortage",
+          "کمبود نقدینگی"
+        ],
+        [
+          "ITS-001",
+          "ITS-001",
+          "ITS",
+          "RISK",
+          "TECHNICAL",
+          "2025-01-10",
+          "REDUCE",
+          "RBS-3-01",
+          5,
+          2,
+          "Loss of a central server",
+          "از کار افتادن سرور مرکزی",
+          "No tested backup",
+          "نبود پشتیبان آزموده",
+          "Service outage",
+          "قطع خدمت"
+        ],
+        [
+          "MNT-001",
+          "MNT-001",
+          "MNT",
+          "OPPORTUNITY",
+          "MANAGERIAL",
+          "2025-01-10",
+          "EXPLOIT",
+          "RBS-3-01",
+          3,
+          4,
+          "Condition monitoring on pumps",
+          "پایش وضعیت پمپ‌ها",
+          "New sensors available",
+          "در دسترس بودن حسگرهای تازه",
+          "Fewer failures",
+          "خرابی کمتر"
+        ]
+      ]
+    },
+    {
+      "key": "erm-sample-5-action",
+      "list": "erm-sample-5-action",
+      "model": "erm.action",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "code", "entry", "start-on", "due-on", "progress", "action-state", "description", "description-fa"],
+      "rows": [
+        ["ACT-DEMO-001", "ACT-DEMO-001", "PRD-001", "2025-02-01", "2025-08-01", 100, "DONE", "Replace worn gearbox", "تعویض گیربکس فرسوده"],
+        ["ACT-DEMO-002", "ACT-DEMO-002", "ITS-001", "2025-04-01", "2025-07-01", 40, "IN_PROGRESS", "Test restore every quarter", "آزمون بازیابی هر فصل"],
+        [
+          "ACT-DEMO-003",
+          "ACT-DEMO-003",
+          "FIN-001",
+          "2025-03-01",
+          "2025-07-01",
+          0,
+          "PLANNED",
+          "Credit insurance for large customers",
+          "بیمه‌ی اعتباری مشتریان بزرگ"
+        ]
+      ]
+    },
+    {
+      "key": "erm-sample-5-assessment",
+      "list": "erm-sample-5-assessment",
+      "model": "erm.assessment",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "entry", "assessed-on", "kind", "severity", "probability"],
+      "rows": [
+        ["ASM-001", "PRD-001", "2025-01-15", "INHERENT", 4, 3],
+        ["ASM-002", "PRD-001", "2025-07-15", "RESIDUAL", 4, 2],
+        ["ASM-003", "FIN-001", "2025-02-01", "INHERENT", 3, 3],
+        ["ASM-004", "ITS-001", "2025-03-10", "INHERENT", 5, 2],
+        ["ASM-005", "MNT-001", "2025-04-05", "INHERENT", 3, 4]
+      ]
+    },
+    {
+      "key": "erm-sample-5-audit",
+      "list": "erm-sample-5-audit",
+      "model": "erm.audit",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [{ "key": "AUD-001", "values": { "code": "AUD-001", "audit-kind": "UNIT", "unit": "PRD", "criteria": "Risk process checklist (demo)", "score": 75 } }]
+    },
+    {
+      "key": "erm-sample-5-control",
+      "list": "erm-sample-5-control",
+      "model": "erm.control",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "CTL-001",
+          "values": {
+            "entry": "PRD-001",
+            "control-type": "PREVENTIVE",
+            "effectiveness": 3,
+            "description": "Preventive maintenance plan",
+            "description-fa": "برنامه‌ی نگهداری پیشگیرانه"
+          }
+        },
+        {
+          "key": "CTL-002",
+          "values": { "entry": "ITS-001", "control-type": "CORRECTIVE", "effectiveness": 2, "description": "Daily backup", "description-fa": "پشتیبان‌گیری روزانه" }
+        }
+      ]
+    },
+    {
+      "key": "erm-sample-5-event",
+      "list": "erm-sample-5-event",
+      "model": "erm.event",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "EVT-001",
+          "values": {
+            "code": "EVT-001",
+            "occurred-on": "2025-02-20",
+            "entry": "PRD-001",
+            "loss": 1000,
+            "description": "Line stopped for 6 hours",
+            "description-fa": "توقف خط به مدت ۶ ساعت",
+            "lesson": "Keep a spare gearbox",
+            "lesson-fa": "نگهداری گیربکس یدکی"
+          }
+        }
+      ]
+    },
+    {
+      "key": "erm-sample-5-kri",
+      "list": "erm-sample-5-kri",
+      "model": "erm.kri",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "KRI-01",
+          "values": {
+            "code": "KRI-01",
+            "unit": "PRD",
+            "period": "MONTHLY",
+            "direction": "UP_BAD",
+            "target": 10,
+            "warning": 11,
+            "tolerance": 12.5,
+            "breach": 15,
+            "entry": "PRD-001",
+            "title": "Unplanned downtime hours",
+            "title-fa": "ساعات توقف برنامه‌ریزی‌نشده"
+          }
+        },
+        {
+          "key": "KRI-02",
+          "values": {
+            "code": "KRI-02",
+            "unit": "FIN",
+            "period": "QUARTERLY",
+            "direction": "UP_BAD",
+            "target": 5,
+            "warning": 5.5,
+            "tolerance": 6.25,
+            "breach": 8,
+            "entry": "FIN-001",
+            "title": "Overdue receivables share",
+            "title-fa": "سهم مطالبات معوق"
+          }
+        }
+      ]
+    },
+    {
+      "key": "erm-sample-6-finding",
+      "list": "erm-sample-6-finding",
+      "model": "erm.finding",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "FND-001",
+          "values": { "audit": "AUD-001", "finding-class": "MAJOR", "text": "Two actions overdue without follow-up", "text-fa": "دو اقدام بدون پیگیری سررسیدگذشته" }
+        }
+      ]
+    },
+    {
+      "key": "erm-sample-6-kri-value",
+      "list": "erm-sample-6-kri-value",
+      "model": "erm.kri-value",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "kri", "period", "value", "verified"],
+      "rows": [
+        ["KRI-01-2025-01", "KRI-01", "2025-01", 9.0, true],
+        ["KRI-01-2025-02", "KRI-01", "2025-02", 13.0, true],
+        ["KRI-02-2025-Q1", "KRI-02", "2025-Q1", 4.8, true]
+      ]
+    }
+  ]
+}

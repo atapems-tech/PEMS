@@ -1,0 +1,41 @@
+{
+  "lists": [
+    {
+      "key": "maturity-sample-a-assessments",
+      "list": "maturity-sample-a-assessments",
+      "model": "maturity.assessment",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "DEMO-MA-1",
+          "values": {
+            "code": "DEMO-MA-01",
+            "process": "Productivity and transformation",
+            "period": "2030",
+            "assess-date": "2030-12-10",
+            "assessor": "demo.assessor6",
+            "approver": "demo.manager2",
+            "status": "completed"
+          }
+        }
+      ]
+    },
+    {
+      "key": "maturity-sample-b-rows",
+      "list": "maturity-sample-b-rows",
+      "model": "maturity.row",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "assessment", "sub-process", "current-level", "target-level"],
+      "rows": [
+        ["DEMO-MA-1-R1", "DEMO-MA-1", "Self-assessment and benchmarking", 2, 3],
+        ["DEMO-MA-1-R2", "DEMO-MA-1", "Continuous improvement", 2, 3],
+        ["DEMO-MA-1-R3", "DEMO-MA-1", "Transformation", 1, 2],
+        ["DEMO-MA-1-R4", "DEMO-MA-1", "Maturity and review", 2, 3]
+      ]
+    }
+  ]
+}

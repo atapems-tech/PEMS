@@ -1,0 +1,53 @@
+{
+  "lists": [
+    {
+      "key": "indicators-sample-a-indicators",
+      "list": "indicators-sample-a-indicators",
+      "model": "indicators.indicator",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "DEMO-IND-01",
+          "values": {
+            "process": "Productivity and transformation",
+            "name": "Self-assessment score (of 1000)",
+            "name-fa": "امتیاز خودارزیابی (از ۱۰۰۰)",
+            "direction-choice": "up",
+            "period-choice": "year",
+            "target": 300,
+            "source-choice": "proposed",
+            "approval-choice": "draft"
+          }
+        },
+        {
+          "key": "DEMO-IND-02",
+          "values": {
+            "process": "Productivity and transformation",
+            "name": "Opportunities with an action (%)",
+            "name-fa": "فرصت‌های دارای اقدام (٪)",
+            "direction-choice": "up",
+            "period-choice": "quarter",
+            "target": 80,
+            "source-choice": "proposed",
+            "approval-choice": "draft"
+          }
+        }
+      ]
+    },
+    {
+      "key": "indicators-sample-b-values",
+      "list": "indicators-sample-b-values",
+      "model": "indicators.value",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "indicator", "period", "value", "entered-by"],
+      "rows": [
+        ["DEMO-IND-1-2030", "DEMO-IND-01", "2030", 210, "demo.owner1"],
+        ["DEMO-IND-1-2031", "DEMO-IND-01", "2031", 260, "demo.owner1"],
+        ["DEMO-IND-2-2030Q4", "DEMO-IND-02", "2030-Q4", 70, "demo.owner1"]
+      ]
+    }
+  ]
+}

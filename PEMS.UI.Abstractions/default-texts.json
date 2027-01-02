@@ -670,6 +670,10 @@
       "en": "The package is not signed. Only a package of definitions may come without a signature.",
       "fa": "بسته امضا نشده است. فقط بسته‌ی تعریف‌ها می‌تواند بی‌امضا باشد."
     },
+    "packageProblem.userData": {
+      "en": "This package brings rows for {0}. That table holds data of the users; a package brings definitions and value lists of the product only.",
+      "fa": "این بسته برای {0} ردیف می‌آورد. این جدول داده‌های کاربران را نگه می‌دارد؛ بسته فقط تعریف‌ها و فهرست‌های پایهٔ محصول را می‌آورد."
+    },
     "packageProblem.dataSetMode": {
       "en": "The data set mode '{0}' is not known (append, overwrite or merge).",
       "fa": "شیوه‌ی «{0}» برای مجموعه‌داده شناخته نیست (append، overwrite یا merge)."
@@ -1384,6 +1388,7 @@
     "update.fault.FileMissing": { "en": "The file {0} of the installed program was changed or is missing. Repair it first with the installer of version {1}.", "fa": "فایل {0} از برنامهٔ نصب‌شده تغییر کرده یا موجود نیست. نخست با نصب‌کنندهٔ نسخهٔ {1} آن را تعمیر کنید." },
     "update.fault.FileChanged": { "en": "The file {0} in this update is damaged. Send the update file again.", "fa": "فایل {0} در این به‌روزرسانی آسیب دیده است. فایل به‌روزرسانی را دوباره بفرستید." },
     "update.fault.NotListed": { "en": "This update holds {0}, which its list does not name. Nothing was changed.", "fa": "در این به‌روزرسانی {0} هست که در فهرست آن نیامده است. چیزی تغییر نکرد." },
+    "update.fault.UserData": { "en": "This update would bring {0}. That is data of the users, or a file nobody expects in a version; an update brings neither.", "fa": "این به‌روزرسانی {0} را می‌آورد. این دادهٔ کاربران است یا فایلی که جای آن در نسخه نیست؛ به‌روزرسانی هیچ‌کدام را نمی‌آورد." },
     "update.fault.Misfit": { "en": "The module {0} does not work with this version. Ask your supplier for an update that brings a newer one.", "fa": "ماژول {0} با این نسخه کار نمی‌کند. از فروشنده به‌روزرسانی‌ای بخواهید که نسخهٔ تازه‌تر آن را بیاورد." },
     "update.fault.Licence": { "en": "The licence does not cover versions built on {0}. Ask your supplier for a new licence.", "fa": "مجوز شما نسخه‌های ساخته‌شده در {0} را در بر نمی‌گیرد. از فروشنده مجوز تازه بخواهید." },
     "update.fault.NoRoom": { "en": "The drive of the program has too little space; {0} MB are needed.", "fa": "درایو برنامه جای کافی ندارد؛ {0} مگابایت لازم است." },

@@ -32,7 +32,7 @@ public static partial class RecordReferenceDataApplier
         var samplesOn = string.Equals(services.GetService<IConfiguration>()?[SamplesSetting], "true", StringComparison.OrdinalIgnoreCase);
         var registry = new RecordModelRegistry(services.GetRequiredService<IDefinitionStore>());
         var published = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct);
-        var lists = ReferenceDataCatalog.Effective(published, problems)
+        var lists = ReferenceDataCatalog.Effective(published, problems).Concat(samplesOn ? Samples() : []).DistinctBy(d => d.Key)
             .Select(d => (Definition: d, Target: ReferenceDataPart.Target(d.PayloadJson)))
             .Where(l => l.Target.RecordModel is not null && (samplesOn || !l.Target.Sample))
             .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordModel!))
@@ -50,6 +50,15 @@ public static partial class RecordReferenceDataApplier
             lists.Count, run.Inserted, run.Updated, run.Retired, run.Added, run.Filled, linked, samplesOn ? "on" : "off");
         foreach (var p in problems) log?.LogWarning("Record reference data: {Problem}", p);
         return problems;
+    }
+
+    /// <summary>The records of a demo installation: files beside the program, which no release holds (tools/release/release_list.py).</summary>
+    private static IEnumerable<PublishedDefinition> Samples()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "definitions-samples");
+        return !Directory.Exists(folder) ? [] : Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal)
+            .SelectMany(file => ReferenceDataPart.Lists(Path.GetFileNameWithoutExtension(file), File.ReadAllText(file)))
+            .Select(l => new PublishedDefinition("reference-data", l.Key, "core", 1, l.PayloadJson, "", "{}"));
     }
 
     private static async Task<IReadOnlyList<(PublishedDefinition Definition, string RecordModel)>> TargetsFirstAsync(RecordModelRegistry registry,

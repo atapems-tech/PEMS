@@ -42,7 +42,7 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
         try
         {
             File.Copy(Path.Combine(states.Folder, Path.GetFileName(state.File)), Copy, overwrite: true);
-            if (UpdateFile.Check(Copy, Running, keys) is { } wrong)
+            if (UpdateFile.Check(Copy, Running, keys) is [var wrong, ..])
             {
                 Refuse(state, wrong.Problem.ToString(), wrong.Detail);
                 return;

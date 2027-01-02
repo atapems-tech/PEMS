@@ -52,7 +52,7 @@ public static class ListSigner
         return read.Ok ? read.Value!.List : throw new InvalidOperationException($"The list is not right: {read.Failure} {read.Detail}");
     }
 
-    private static byte[] BytesOf(ZipArchiveEntry entry)
+    internal static byte[] BytesOf(ZipArchiveEntry entry)
     {
         using var stream = entry.Open();
         using var bytes = new MemoryStream();

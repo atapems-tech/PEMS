@@ -16,6 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Formats\shipped-content.json" LogicalName="PEMS.Licensing.shipped-content.json" />
+    <Content Include="Formats\shipped-content.json" Link="shipped-content.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="Crypto\trusted-keys.json" LogicalName="PEMS.Licensing.trusted-keys.json" />
     <EmbeddedResource Include="Crypto\development-keys.json" LogicalName="PEMS.Licensing.development-keys.json"
                       Condition="'$(PemsRelease)' != 'true' and Exists('Crypto\development-keys.json')" />

@@ -29,6 +29,7 @@ public sealed class UpdateBuilder(VersionLibrary library, VersionLedger versions
     public string Build(string customerRef, string from, string to, VendorSigner signer, string folder, string operatorName, bool free = false)
     {
         var plan = Plan(from, to);
+        Refuse(ShippedContent.Foreign(plan.Difference.NewFiles.Concat(plan.Difference.ChangedFiles).Select(f => f.Path), BytesOf(plan.To), BytesOf(library.ListOf(from))));
         versions.Know(signer.KeyId, signer.PublicKey, operatorName, time.GetUtcNow());
         var content = ProductListFile.ToBytes(UpdateFile.ListOf(library.Read(from), plan.To, free));
         var file = Path.Combine(Directory.CreateDirectory(folder).FullName, UpdateFile.NameOf(from, to));
@@ -39,6 +40,18 @@ public sealed class UpdateBuilder(VersionLibrary library, VersionLedger versions
         clients.DeliverMade(customerRef, to, Path.GetFileName(file), ProductFolder.HashOf(file), DateOnly.FromDateTime(time.GetLocalNow().DateTime),
             "made here to download", operatorName);
         return file;
+    }
+
+    /// <summary>Nothing is made that would bring data of the users.</summary>
+    internal static void Refuse(IEnumerable<string> foreign)
+    {
+        if (string.Join(", ", foreign.Take(10)) is { Length: > 0 } found) throw new InvalidOperationException($"Not made, this is data of the users and no definition or value list of the product: {found}");
+    }
+
+    private Func<string, byte[]?> BytesOf(ProductList version)
+    {
+        var files = version.Files.ToDictionary(f => f.Path);
+        return path => files.TryGetValue(path, out var file) ? File.ReadAllBytes(library.PathOf(file)) : null;
     }
 
     private IEnumerable<ProductList> All() => versions.Versions().Select(v => library.ListOf(v.Version));

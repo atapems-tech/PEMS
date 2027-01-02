@@ -5,7 +5,8 @@
     python tools/release/release_list.py <program folder> --symbols <folder>    # first takes out what no release holds
 
 With --symbols the debug symbols go to that folder, what belongs to one computer or site is deleted, and a file nobody expects stops the release: a new
-kind of file is added to ALLOWED here, once it is known what it is. The list is not signed here; that is done by the vendor tool, where the key is. What
+kind of file is added to shipped-content.json, once it is known what it is, and so is the table of a new value list: a version that would bring data of the
+users stops too (shipped_content.py). The list is not signed here; that is done by the vendor tool, where the key is. What
 reads it: PEMS.Licensing/Formats/ProductListFile.cs; both are tested with sample-list.json. Standard library only."""
 from __future__ import annotations
 
@@ -20,21 +21,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "definitions"))
 import module_versions as modules  # noqa: E402
 from changes import issues, subjects  # noqa: E402
+from shipped_content import ALLOWED, LEFT_OUT, problems  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 UNSIGNED, SIGNED = "pems-list.unsigned.json", "pems-list.json"
 SYMBOLS = re.compile(r".+\.pdb")
-LEFT_OUT = re.compile("|".join((
-    r"wwwroot/uploads/.*", r"(filestore|logs|App_Data)/.*",   # files of users
-    r"env/(?!production\.env$).*", r"appsettings\..+\.json",                     # the settings of one site; production.env holds the defaults
-    r"x86/.*")))                                              # libraries for 32 bits; the program has 64
-ALLOWED = re.compile("|".join((
-    r"[\w.+-]+\.dll", r"(PEMS\.Web|PEMS\.Updater|createdump)\.exe", r"web\.config", r"appsettings\.json", r"THIRD-PARTY-NOTICES\.txt",
-    r"PEMS\.(Web|Updater)\.(deps|runtimeconfig|staticwebassets\.endpoints)\.json",
-    r"(en|fa)/[\w.-]+\.resources\.dll", r"x64/[\w.-]+\.dll",
-    r"LatoFont/[\w.-]+\.(ttf|txt)",                          # the font of the PDF engine
-    r"definitions-system/(model|module)/core/[\w.-]+\.json", r"definitions-migrations/[\w.-]+\.json", r"env/production\.env",
-    r"wwwroot/([\w.@-]+/)*([\w.@-]+\.(css|js|map|json|png|svg|ico|gif|jpg|webp|woff2?|ttf|txt|md)|LICENSE)(\.gz|\.br)?")))
 
 
 def files_of(folder: Path) -> list[str]:
@@ -45,7 +36,7 @@ def tidy(folder: Path, symbols: Path) -> None:
     """The folder with what a release holds and nothing else."""
     paths = files_of(folder)
     if unknown := [p for p in paths if not any(kind.fullmatch(p) for kind in (SYMBOLS, LEFT_OUT, ALLOWED))]:
-        raise SystemExit("The release stops: nobody said what these files are (ALLOWED in tools/release/release_list.py):\n  " + "\n  ".join(unknown))
+        raise SystemExit("The release stops: nobody said what these files are (files in PEMS.Licensing/Formats/shipped-content.json):\n  " + "\n  ".join(unknown))
     for path in paths:
         if SYMBOLS.fullmatch(path):
             (symbols / path).parent.mkdir(parents=True, exist_ok=True)
@@ -123,6 +114,8 @@ def main() -> int:
         raise SystemExit(f"There is no folder {args.folder}")
     if args.symbols:
         tidy(args.folder, args.symbols)
+    if found := problems(args.folder):
+        raise SystemExit("The release stops:\n  " + "\n  ".join(found))
     product, last = modules.product_version(), modules.last_release()
     content = listed(args.folder, product, modules.now(), modules.then(last) if last else None, **known_of(product))
     print(f"{write(args.folder, content)}: {product}, {len(content['files'])} files, {len(content['parts'])} parts, {len(content['migrations'])} migrations")

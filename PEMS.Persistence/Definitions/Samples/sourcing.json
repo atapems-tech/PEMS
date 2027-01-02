@@ -1,0 +1,84 @@
+{
+  "lists": [
+    {
+      "key": "supply-sample-plan",
+      "list": "supply-sample-plan",
+      "model": "supply.annual-plan",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "DEMO-AP-1",
+          "values": {
+            "code": "DEMO-AP-1",
+            "plan-year": 1405,
+            "title": "Sample annual procurement plan",
+            "title-fa": "برنامه‌ی سالانه‌ی تأمین نمونه",
+            "basis": "Synthetic demo data"
+          }
+        }
+      ]
+    },
+    {
+      "key": "supply-sample-plan-packages",
+      "list": "supply-sample-plan-packages",
+      "model": "supply.plan-package",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "rows": [
+        {
+          "key": "DEMO-PK-1",
+          "values": {
+            "plan": "DEMO-AP-1",
+            "title": "Sample pumps package",
+            "title-fa": "بسته‌ی نمونه‌ی پمپ‌ها",
+            "purchase-model": "PROJECT_MR",
+            "deal-level": "MAJOR",
+            "estimated-value": 600000,
+            "need-date": "2026-09-01",
+            "lead-time-days": 90,
+            "safety-margin-days": 14,
+            "planned-start": "2026-05-20",
+            "owner": "demo.user",
+            "unit-name": "Sample unit A",
+            "state": "overall-status.SOURCING"
+          }
+        },
+        {
+          "key": "DEMO-PK-2",
+          "values": {
+            "plan": "DEMO-AP-1",
+            "title": "Sample lubricants package",
+            "title-fa": "بسته‌ی نمونه‌ی روان‌کارها",
+            "purchase-model": "STOCK_INDENT",
+            "deal-level": "MINOR",
+            "estimated-value": 30000,
+            "need-date": "2026-05-01",
+            "lead-time-days": 20,
+            "safety-margin-days": 14,
+            "planned-start": "2026-03-28",
+            "owner": "demo.user",
+            "unit-name": "Sample unit B",
+            "state": "overall-status.SOURCING"
+          }
+        }
+      ]
+    },
+    {
+      "key": "supply-sample-routes",
+      "list": "supply-sample-routes",
+      "model": "supply.purchase-route",
+      "keyField": "record-key",
+      "owner": "application",
+      "sample": true,
+      "columns": ["key", "code", "request-reference", "subject", "purchase-model", "estimated-value", "deal-level", "sealed-opening", "split-suspected", "buyer"],
+      "rows": [
+        ["DEMO-RT-1", "DEMO-RT-1", "REQ-0001", "Sample consumables indent", "STOCK_INDENT", 12000, "MINOR", false, false, "demo.user"],
+        ["DEMO-RT-2", "DEMO-RT-2", "REQ-0002", "Sample process equipment package", "PROJECT_MR", 850000, "MAJOR", true, false, "demo.user"],
+        ["DEMO-RT-3", "DEMO-RT-3", "REQ-0003", "Sample maintenance service", "SERVICE", 140000, "MEDIUM", true, false, "demo.user"]
+      ]
+    }
+  ]
+}

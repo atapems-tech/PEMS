@@ -1,0 +1,43 @@
+{
+  "about": "What a version, an update file and a package may bring. A file that fits neither list, and a row of a table that is not named here, is refused: when the version is built (tools/release/shipped_content.py), when the vendor tool makes the file, and when a client uploads it (ShippedContent.cs). Every other table holds data of the users. A new value list of the product is added here.",
+  "files": [
+    "[\\w.+-]+\\.dll", "(PEMS\\.Web|PEMS\\.Updater|createdump)\\.exe", "web\\.config", "appsettings\\.json", "shipped-content\\.json", "THIRD-PARTY-NOTICES\\.txt",
+    "PEMS\\.(Web|Updater)\\.(deps|runtimeconfig|staticwebassets\\.endpoints)\\.json",
+    "(en|fa)/[\\w.-]+\\.resources\\.dll", "x64/[\\w.-]+\\.dll",
+    "LatoFont/[\\w.-]+\\.(ttf|txt)",
+    "definitions-system/(model|module)/core/[\\w.-]+\\.json", "definitions-migrations/[\\w.-]+\\.json", "env/production\\.env",
+    "wwwroot/([\\w.@-]+/)*([\\w.@-]+\\.(css|js|map|json|png|svg|ico|gif|jpg|webp|woff2?|ttf|txt|md)|LICENSE)(\\.gz|\\.br)?"
+  ],
+  "leftOut": [
+    "wwwroot/uploads/.*", "(filestore|logs|App_Data)/.*",
+    "env/(?!production\\.env$).*", "appsettings\\..+\\.json", "definitions-samples/.*",
+    "x86/.*"
+  ],
+  "tables": [
+    "ai.confidence-setting", "ai.routing-rule", "assets.classification-rule", "Certification", "ConditionPriorityMapping", "corp-strategy.ca-level",
+    "corp-strategy.change-status", "corp-strategy.component-type", "corp-strategy.cost-type", "corp-strategy.direction", "corp-strategy.factor-side",
+    "corp-strategy.governance-body", "corp-strategy.horizon", "corp-strategy.period", "corp-strategy.perspective", "corp-strategy.respondent-group",
+    "corp-strategy.settings", "corp-strategy.stakeholder-group", "corp-strategy.stakeholder-item-type", "corp-strategy.strategy-type",
+    "corp-strategy.swot-type", "corp-strategy.trend", "Department", "Discipline", "EquipmentClass", "erm.action-state", "erm.appetite-level",
+    "erm.assessment-kind", "erm.audit-kind", "erm.audit-result", "erm.checklist-item", "erm.control-type", "erm.criteria", "erm.declaration-result",
+    "erm.dimension", "erm.direction", "erm.entry-type", "erm.finding-class", "erm.kri-state", "erm.level", "erm.origin", "erm.period",
+    "erm.report-validity", "erm.strategy", "FailureCauseMechanism", "FailureMechanism", "FailureMode", "FailureModeCause", "help.article",
+    "help.category", "help.visual", "indicators.indicator", "km.category", "km.criterion", "km.exit-check", "km.question", "km.rejection-reason",
+    "km.settings", "LetterTemplate", "maintenance.failure-cause", "maintenance.failure-consequence", "maintenance.failure-effect",
+    "maintenance.strategy-type", "MaintenanceActivity", "MaintenanceActivityEquipmentClass", "MaintenanceActivityStandardReference",
+    "MaintenanceActivityStrategyType", "MaintenanceGroup", "MaintenanceRole", "MaintenanceType", "MaterialCategory", "MaterialUOM",
+    "maturity.criterion", "NumberingScheme", "part-catalogue.commodity-group", "part-catalogue.currency", "part-catalogue.manufacturer",
+    "part-catalogue.planning-method", "part-catalogue.product-family", "part-catalogue.responsibility", "part-catalogue.section",
+    "part-catalogue.section-group", "part-catalogue.step", "part-catalogue.stock-grade", "part-catalogue.technical-class",
+    "part-catalogue.type-designation", "permits.execution-requirement", "permits.gas-limit", "permits.gas-validity", "permits.simops-rule",
+    "PMTemplate", "productivity.settings", "productivity.stage", "QCDiscipline", "Qualification", "services.accommodation-item",
+    "services.cleaning-item", "services.kitchen-item", "services.pantry-item", "services.person-group", "services.staff-criterion",
+    "services.work-time", "Skill", "StandardReference", "supply.code", "supply.deal-level", "supply.progress-step", "supply.purchase-model",
+    "Warehouse"
+  ],
+  "definitionTables": [
+    "ApplicationRole", "Definition", "DefinitionGrant", "DefinitionReference", "DefinitionStamp", "DefinitionVersion", "NavigationMenuItem",
+    "Permission", "ReferenceDataRowState", "RolePermissionGrant", "SoDPolicy", "StorageProvider", "WorkflowActorResponsibility", "WorkflowBinding",
+    "WorkflowDefinition", "WorkflowStage", "WorkflowTransition", "WorkflowVersion"
+  ]
+}
