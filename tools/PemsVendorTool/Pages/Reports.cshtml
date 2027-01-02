@@ -1,0 +1,58 @@
+@page
+@model ReportsModel
+@{ ViewData["Title"] = "Reports"; }
+<h1>Reports of the installations</h1>
+@if (Model.Message is not null) { <p class="@(Model.IsTaken ? "pass" : "fail")">@Model.Message</p> }
+<form method="post" enctype="multipart/form-data" class="card">
+    <h2>Take in a report</h2>
+    <p>The client downloads it in PEMS: Checks of the server, Versions and updates, Report for the supplier. It enters the version and the modules that run there, and
+        what came of the files the client got.</p>
+    <label for="file">Report (.pemsreport)</label><input id="file" name="file" type="file" required accept=".pemsreport" />
+    <label for="customerRef">Customer reference (only for an installation without a licence)</label><input id="customerRef" name="customerRef" maxlength="64" />
+    <label for="site">Site (only for an installation that is not known yet)</label><input id="site" name="site" maxlength="200" />
+    <p><button type="submit">Take in</button></p>
+</form>
+@foreach (var r in Model.Newest)
+{
+    <section class="card">
+        <h2>@r.CustomerRef, @r.Site: @r.Report.Product</h2>
+        <p>Made @r.Report.CreatedUtc.ToString("yyyy-MM-dd HH:mm") UTC. Licence: @(r.Report.LicenceId ?? "none"), @r.Report.LicenceState.</p>
+        <p>Modules: @string.Join(", ", r.Report.Modules.Select(m => $"{m.Name} {m.Version}"))</p>
+        <table>
+            <thead><tr><th>Update</th><th>From</th><th>To</th><th>Result</th></tr></thead>
+            <tbody>
+            @foreach (var u in r.Report.Updates)
+            {
+                <tr><td>@u.AtUtc.ToString("yyyy-MM-dd HH:mm")</td><td>@u.From</td><td>@u.To</td><td>@u.Result @u.Fault</td></tr>
+            }
+            </tbody>
+        </table>
+        <details><summary>Changed there: @r.Report.Changed.Count definitions of the product</summary>
+            <ul>@foreach (var name in r.Report.Changed) { <li>@name</li> }</ul>
+        </details>
+    </section>
+}
+@functions {
+    public class ReportsModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        private readonly ReportLedger _reports;
+        private readonly VendorSettings _settings;
+        public string? Message { get; private set; }
+        public bool IsTaken { get; private set; }
+
+        public ReportsModel(ReportLedger reports, VendorSettings settings) => (_reports, _settings) = (reports, settings);
+
+        public IReadOnlyList<SiteReport> Newest => _reports.Newest();
+
+        public void OnPost(Microsoft.AspNetCore.Http.IFormFile file, string? customerRef, string? site)
+        {
+            try
+            {
+                using var content = new StreamReader(file.OpenReadStream());
+                Message = _reports.TakeIn(content.ReadToEnd(), customerRef, site, _settings.OperatorName);
+                IsTaken = true;
+            }
+            catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
+        }
+    }
+}

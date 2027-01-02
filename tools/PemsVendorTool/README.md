@@ -60,6 +60,7 @@ the signed list of the target and only the files that are new or changed. Nothin
 | Versions | take in a release and sign it, add its installer, see date, parts and changes, check all files, copy, take a version out |
 | Updates | choose an installation and the version it goes to, see what it brings, sign and download the one update file; it is entered as a delivery |
 | Clients | what runs at each site of a client (version, modules, install id) and which file a client got: date, way, checksum and result |
+| Reports | take in the `.pemsreport` a client downloads on its page *Versions and updates*: it enters version and modules on Clients and the result of each delivered file; a changed report is refused |
 | Audit | hash-chained audit log and its integrity check |
 
 Data lives in `VendorTool__DataDirectory`: `ledger.sqlite` and `keys/vendor-key-<id>.json` (encrypted). Back both up as the key procedure (plan row #107, `docs/process/KEY_MANAGEMENT.md`) says; never commit them (`vendor-data/` is ignored).

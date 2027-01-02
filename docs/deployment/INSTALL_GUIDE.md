@@ -29,6 +29,9 @@ The supplier sends one file, `pems-<from>-<to>.pemsupdate`. The system administr
    (without one: My Account, add a passkey first). All users get a notice.
 3. waits. PEMS closes, makes a backup, changes over and opens again by itself. If the new version does not open, the version before it and its data come back, and the page says why.
 
+Afterwards open **Versions and updates** and send the supplier the **Report for the supplier** (`.pemsreport`): it says what runs here and how the update ended, and
+names no person. The page lists the version of every module and everything that was installed.
+
 Only the file from the installed version is taken; another one is refused with the version that comes first. Two versions stay on the disk.
 
 **When the page stays closed** and says that the state before is not back either: nothing is lost, the backup `BeforeUpdate` is in the folder `backups`. The reason is the field

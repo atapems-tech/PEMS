@@ -1691,6 +1691,14 @@
                 ],
                 "content": [
                   {
+                    "id": "report",
+                    "component": "action-button",
+                    "settings": {},
+                    "action": "version-report",
+                    "label": { "en": "Report for the supplier", "fa": "گزارش برای فروشنده" },
+                    "icon": "bi-file-earmark-arrow-down"
+                  },
+                  {
                     "id": "versions",
                     "component": "table",
                     "view": {
@@ -1729,6 +1737,17 @@
           "sources": {
             "installed-versions": { "description": { "en": "The program and its modules with their versions", "fa": "برنامه و ماژول‌های آن با نسخه‌هایشان" }, "provider": "installed-versions" },
             "update-history": { "description": { "en": "What was installed here, the newest first", "fa": "آنچه اینجا نصب شده، تازه‌ترین در ابتدا" }, "provider": "update-history" }
+          },
+          "actions": {
+            "version-report": {
+              "title": { "en": "Report for the supplier", "fa": "گزارش برای فروشنده" },
+              "description": {
+                "en": "Downloads a signed file with the versions, what was changed here and the result of each update; it names no person",
+                "fa": "یک فایل امضاشده با نسخه‌ها، تغییرهای اینجا و نتیجهٔ هر به‌روزرسانی می‌دهد؛ نام هیچ شخصی در آن نیست"
+              },
+              "handler": "version.report",
+              "permission": "Definitions.Edit"
+            }
           }
         }
       },
@@ -2240,8 +2259,8 @@
                     "settings": { "tone": "success", "css": "small" },
                     "inputs": {
                       "message": {
-                        "en": "The update is done. Please look at the pages you use most.",
-                        "fa": "به‌روزرسانی انجام شد. لطفاً صفحه‌هایی را که بیشتر به کار می‌برید ببینید."
+                        "en": "The update is done. Please look at the pages you use most, and send the report on Versions and updates to your supplier.",
+                        "fa": "به‌روزرسانی انجام شد. لطفاً صفحه‌هایی را که بیشتر به کار می‌برید ببینید و گزارشِ صفحهٔ «نسخه‌ها و به‌روزرسانی‌ها» را برای فروشنده بفرستید."
                       }
                     },
                     "visible": "params.ended == 'Done'"
@@ -2372,6 +2391,11 @@
                       }
                     },
                     "visible": "params.phase == 'busy' or params.phase == 'ready' or params.phase == 'planned'"
+                  },
+                  {
+                    "id": "versions",
+                    "component": "link",
+                    "inputs": { "text": { "en": "Versions and updates", "fa": "نسخه‌ها و به‌روزرسانی‌ها" }, "href": "/p/installed-versions" }
                   }
                 ]
               }

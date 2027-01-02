@@ -15,6 +15,7 @@ public static class FileFormats
     public const string Licence = "pemslic";
     public const string Seal = "pemsseal";
     public const string List = "pemslist";
+    public const string Report = "pemsreport";
 
     public const int CurrentVersion = 1;
 
@@ -33,6 +34,7 @@ public static class FileFormats
         Licence => "PEMS-LIC-V1\n",
         Seal => "PEMS-SEAL-V1\n",
         List => "PEMS-LIST-V1\n",
+        Report => "PEMS-REPORT-V1\n",
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown format of a signed file."),
     };
 
@@ -40,7 +42,7 @@ public static class FileFormats
     {
         Request => MaxRequestBytes,
         Licence => MaxLicenceBytes,
-        List => MaxListBytes,
+        List or Report => MaxListBytes,
         _ => MaxSealBytes,
     };
 }
