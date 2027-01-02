@@ -1,3 +1,4 @@
+using PEMS.Domain.Common;
 using PEMS.Persistence.Initialization;
 using PEMS.UI.Abstractions;
 
@@ -12,7 +13,10 @@ public sealed class ProgramStart
 {
     /// <param name="Told">What everybody may read (<c>start.*</c>).</param>
     /// <param name="Detail">What only this server may read: the reason in the words of the system.</param>
-    public sealed record Step(StartState State, TranslatableText Told, string? Detail);
+    public sealed record Step(StartState State, TranslatableText Told, string? Detail)
+    {
+        public DateTime SinceUtc { get; init; } = Clock.UtcNow;
+    }
 
     private readonly TaskCompletionSource _settled = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<(string Backup, string? By, byte[]? Key)> _restore = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -47,7 +51,7 @@ public sealed class ProgramStart
 
     private void Set(Step step)
     {
-        _now = step;
+        _now = _now.State == step.State ? step with { SinceUtc = _now.SinceUtc } : step;
         if (step.State is StartState.Ready or StartState.Stopped) _settled.TrySetResult();
     }
 }

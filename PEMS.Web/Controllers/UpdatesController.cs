@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Domain.Common;
@@ -9,6 +10,7 @@ using PEMS.Shared.Updates;
 using PEMS.UI;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
+using PEMS.Web.Configuration;
 using PEMS.Web.Definitions;
 using PEMS.Web.Updates;
 
@@ -81,6 +83,7 @@ public class UpdatesController(ProgramUpdates updates, LicenseManager licence, C
         if (state is null) return parts;
         parts["steps"] = new { steps = StepsOf(state) };
         if (state.Fault is not null) parts["ended"] = new { message = Why(state) };
+        if (state.IsOver) parts["report"] = new { values = ReportOf(state) };
         if (updates.Trial is { } trial) parts["trial"] = new { message = trial.Told };
         if (phase is "ready" && UpdateFile.Read(updates.FileOf(state), UpdateKeys.Embedded).List?.List.Changes is { } changes)
             parts["changes"] = new { text = TranslatableText.Of(("en", changes.En), ("fa", changes.Fa)) };
@@ -90,13 +93,32 @@ public class UpdatesController(ProgramUpdates updates, LicenseManager licence, C
     private TranslatableText Why(UpdateState state) => state is { Fault: "Trial" } && updates.Trial?.Told is { } told ? told
         : DefaultTexts.Format("update.fault." + state.Fault, state.Detail, updates.Version);
 
+    /// <summary>What the page says when it is over: what came of it, the versions, how long it took, the backup and what the trial compared.</summary>
+    private Dictionary<string, string?> ReportOf(UpdateState state)
+    {
+        TranslatableText Text(string name, params object?[] with) => DefaultTexts.Format("update.report." + name, with);
+        string? Shown(TranslatableText? text) => text is null ? null : DefaultTexts.In(text, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        string? Took(DateTime? fromUtc, DateTime? toUtc) => toUtc - fromUtc is { } time ? Shown(Text("minutes", PemsDates.Length(time))) : null;
+        DateTime? At(UpdateStage stage) => state.Times.TryGetValue(stage, out var at) ? at : null;
+        return new()
+        {
+            ["result"] = Shown(Text(state.Stage.ToString(), state.Stage == UpdateStage.Done ? state.To : updates.Version)), ["from"] = state.From ?? updates.Version, ["to"] = state.To,
+            ["at"] = PemsDates.DateTime(Clock.Local(state.SinceUtc)), ["by"] = state.By,
+            ["tried"] = Took(At(UpdateStage.Uploaded), At(UpdateStage.Tried) ?? state.SinceUtc),
+            ["closed"] = At(UpdateStage.Saved) is null ? null : Took(state.StartAtUtc, state.SinceUtc),   // nobody could work from the start of the backup on
+            ["backup"] = state.Backup,
+            ["compared"] = updates.Trial is { Tables: > 0 } trial ? Shown(Text("compared", trial.Tables, trial.Rows.ToString("N0", CultureInfo.InvariantCulture))) : null,
+        };
+    }
+
     private static List<Step> StepsOf(UpdateState state)
     {
         var next = Steps.FirstOrDefault(s => !state.Times.ContainsKey(s), UpdateStage.Done);
         return Steps.Select(stage => new Step
         {
             Label = DefaultTexts.Text("update.step." + stage),
-            Detail = state.Times.TryGetValue(stage, out var at) ? TranslatableText.Literal(PemsDates.Time(Clock.Local(at)) ?? "") : null,
+            Detail = state.Times.TryGetValue(stage, out var at) ? TranslatableText.Literal(PemsDates.Time(Clock.Local(at)) ?? "")
+                : stage == next && !state.IsOver && state.Stage != UpdateStage.Tried ? StartGate.SoFar(state.SinceUtc) : null,
             State = state.Times.ContainsKey(stage) ? StepState.Done : stage != next ? StepState.Upcoming
                 : state.IsOver ? StepState.Rejected : state.Stage == UpdateStage.Tried ? StepState.Upcoming : StepState.Current,
         }).ToList();

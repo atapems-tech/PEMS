@@ -8,16 +8,11 @@ using PEMS.Web.Installing;
 using PEMS.Web.Licensing;
 using PEMS.Web.Updates;
 
-if (args is [CheckCommand.Name, ..])   // the checks of this server; nothing is started
+if (args is [CheckCommand.Name, ..] || InstallCommand.Knows(args))   // the checks and the installer's work on this server; nothing is started
 {
-    Console.OutputEncoding = System.Text.Encoding.UTF8;
-    return await CheckCommand.RunAsync(args, Console.Out);
-}
-
-if (InstallCommand.Knows(args))   // the installer's work on this server; nothing is started here
-{
-    Console.OutputEncoding = System.Text.Encoding.UTF8;
-    return await InstallCommand.RunAsync(args, Console.Out);
+    // the pages of the installer name their language, and read its letters only as UTF-16
+    Console.OutputEncoding = InstallCommand.LanguageOf(args) is null ? System.Text.Encoding.UTF8 : System.Text.Encoding.Unicode;
+    return args[0] == CheckCommand.Name ? await CheckCommand.RunAsync(args, Console.Out) : await InstallCommand.RunAsync(args, Console.Out);
 }
 
 // The start, step by step. Each step stands in PEMS.Web/Configuration/Start*.cs.

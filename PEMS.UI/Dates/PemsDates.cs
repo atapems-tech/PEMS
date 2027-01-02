@@ -22,6 +22,9 @@ public static class PemsDates
     /// <summary>A time to the minute: <c>09:30</c>.</summary>
     public static string? Time(object? value) => Moment(value) is { } at ? Shown(Clock(at)) : value?.ToString();
 
+    /// <summary>How long something took, in minutes and seconds: <c>4:05</c>.</summary>
+    public static string Length(TimeSpan time) => Shown(string.Create(CultureInfo.InvariantCulture, $"{(int)time.TotalMinutes}:{time.Seconds:D2}"));
+
     /// <summary>A month given as <c>2026-04</c>: the month of its first day, in Persian <c>۱۴۰۵/۰۱</c>; another text stays.</summary>
     public static string Month(string month)
         => !System.DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) ? month

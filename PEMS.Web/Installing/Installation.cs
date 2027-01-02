@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using PEMS.Domain.Common;
 using PEMS.Shared.Configuration;
 using PEMS.Shared.Updates;
+using PEMS.UI;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Configuration;
 
@@ -17,10 +18,9 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
     /// <summary>The name of the settings that are shipped with the program (env/production.env).</summary>
     public const string Settings = "production";
 
-    private static readonly TimeSpan ReadyTime = TimeSpan.FromMinutes(20), WaitingTime = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan ReadyTime = TimeSpan.FromMinutes(20), WaitingTime = TimeSpan.FromMinutes(2), Quiet = TimeSpan.FromSeconds(15);
     private const int Stops = 5;
 
-    private readonly Stack<(string What, Func<Task> Undo)> _undo = new();
     private readonly DataFolders _data = new(answers.DataFolder);
     private bool _placed;   // the folder of the version is no longer the one that was there
 
@@ -34,113 +34,118 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
     private string Kept => VersionFolder + ".old";
     private string Rule => answers.Instance + " web server";
 
-    public Task InstallAsync(CancellationToken ct) => AllOrNothingAsync(async () =>
+    /// <summary>A part of the work: what it is, and how it is taken back.</summary>
+    private sealed record Step(TranslatableText What, Func<Task> Work, Func<Task>? Undo = null);
+
+    public Task InstallAsync(CancellationToken ct)
     {
-        if (machine.HasService(answers.Instance))
-            throw new InvalidOperationException($"There is already a service {answers.Instance}: repair or remove it, or give this installation another name.");
-        if (machine.Installed().Select(InCommon).FirstOrDefault(what => what is not null) is { } common) throw new InvalidOperationException(common);
-        await StepAsync($"Copying the program to {VersionFolder}", CopyProgram, TakeProgramBack);
-        await StepAsync($"Making the service {answers.Instance}", () => MakeServiceAsync(ct), () => machine.DeleteServiceAsync(answers.Instance));
-        await StepAsync($"Making the data folder {_data.Root}", MakeData);
+        if (machine.HasService(answers.Instance)) throw new InstallStop("install.fault.service", answers.Instance);
+        if (machine.Installed().Select(InCommon).FirstOrDefault(what => what is not null) is { } common) throw new InstallStop(common);
         var before = Files().ToDictionary(f => f, f => File.Exists(f) ? File.ReadAllBytes(f) : null);
-        await StepAsync("Writing the settings", WriteSettings, () => Restore(before));
+        List<Step> steps =
+        [
+            new(Text("copy", VersionFolder), CopyProgram, TakeProgramBack),
+            new(Text("service", answers.Instance), () => MakeServiceAsync(ct), () => machine.DeleteServiceAsync(answers.Instance)),
+            new(Text("data", _data.Root), MakeData),
+            new(Text("settings"), WriteSettings, () => Restore(before)),
+        ];
         if (answers.ServiceSignsIn)
-            await StepAsync($"Giving the service the database {answers.DatabaseName} on {answers.DatabaseServer}, and a second one to try updates in",
-                () => machine.OpenDatabaseAsync(answers.ConnectionString, AccountOf(answers.Instance), ct));
+            steps.Add(new(Text("database", answers.DatabaseName, answers.DatabaseServer),
+                () => machine.OpenDatabaseAsync(answers.ConnectionString, AccountOf(answers.Instance), ct)));
         if (answers.Firewall)
-            await StepAsync($"Opening the port {answers.Port} in the firewall", () => machine.OpenPortAsync(Rule, answers.Port, ct),
-                () => machine.ClosePortAsync(Rule));
-        await StepAsync("Starting the program; the first start makes the tables and takes a few minutes", () => StartAsync(ct));
-        await StepAsync($"Making the service {Updater}", () => MakeUpdaterAsync(ct), () => machine.DeleteServiceAsync(Updater));
-        await StepAsync($"Putting {answers.MenuName} in the start menu", PutInMenu, () => { machine.TakeFromMenu(answers.MenuName); return Task.CompletedTask; });
-        File.WriteAllText(Record, answers.Record());
-    });
+            steps.Add(new(Text("port", answers.Port), () => machine.OpenPortAsync(Rule, answers.Port, ct), () => machine.ClosePortAsync(Rule)));
+        steps.Add(new(Text("start"), () => StartAsync(ct)));
+        steps.Add(new(Text("service", Updater), () => MakeUpdaterAsync(ct), () => machine.DeleteServiceAsync(Updater)));
+        steps.Add(new(Text("menu", answers.MenuName), () =>
+        {
+            PutInMenu();
+            File.WriteAllText(Record, answers.Record());
+            return Task.CompletedTask;
+        }, () => { machine.TakeFromMenu(answers.MenuName); return Task.CompletedTask; }));
+        return AllOrNothingAsync(steps);
+    }
+
+    private static TranslatableText Text(string name, params object?[] with) => DefaultTexts.Format("install." + name, with);
 
     /// <summary>What this installation would have in common with another one of the server, in words; null when nothing.</summary>
-    private string? InCommon(InstallAnswers other)
+    private TranslatableText? InCommon(InstallAnswers other)
     {
         static bool Same(string one, string two) => one.Equals(two, StringComparison.OrdinalIgnoreCase);
         if (Same(answers.Instance, other.Instance)) return null;   // what is left of this one
-        var what = Same(answers.ProgramFolder, other.ProgramFolder) ? "the program folder " + other.ProgramFolder
-            : Same(answers.DataFolder, other.DataFolder) ? "the data folder " + other.DataFolder
-            : answers.Port == other.Port ? $"the port {other.Port}"
-            : Same(answers.DatabaseServer, other.DatabaseServer) && Same(answers.DatabaseName, other.DatabaseName) ? "the database " + other.DatabaseName : null;
-        return what is null ? null : $"The installation {other.Instance} has {what} already; each installation needs its own.";
+        var what = Same(answers.ProgramFolder, other.ProgramFolder) ? Text("common.program", other.ProgramFolder)
+            : Same(answers.DataFolder, other.DataFolder) ? Text("common.data", other.DataFolder)
+            : answers.Port == other.Port ? Text("common.port", other.Port)
+            : Same(answers.DatabaseServer, other.DatabaseServer) && Same(answers.DatabaseName, other.DatabaseName) ? Text("common.database", other.DatabaseName) : null;
+        return what is null ? null : Text("fault.common", other.Instance, what);
     }
 
-    private Task PutInMenu()
-    {
-        machine.PutInMenu(answers.MenuName, answers.Address!);
-        return Task.CompletedTask;
-    }
+    private void PutInMenu() => machine.PutInMenu(answers.MenuName, answers.Address!);
 
     /// <summary>The name of the product in the title of a page: a test installation says what it is.</summary>
     public static string TitleOf(IConfiguration settings) => settings[TestVariable] != "yes" ? "PEMS"
         : $"PEMS ({DefaultTexts.In(DefaultTexts.Text("installation.test"), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)})";
 
     /// <summary>The files of the program, the service and the rights as an installation makes them; settings, data and database stay.</summary>
-    public Task RepairAsync(CancellationToken ct) => AllOrNothingAsync(async () =>
+    public Task RepairAsync(CancellationToken ct)
     {
-        if (!Directory.Exists(VersionFolder))
-            throw new InvalidOperationException($"Version {version} is not in {answers.ProgramFolder}; repair it with the installer of the version that is there.");
-        if (machine.HasService(answers.Instance))
-            await StepAsync($"Stopping the service {answers.Instance}", () => machine.StopServiceAsync(answers.Instance), () => StartAgain(answers.Instance));
-        if (machine.HasService(Updater))   // it lies in the same folder
-            await StepAsync($"Stopping the service {Updater}", () => machine.StopServiceAsync(Updater), () => StartAgain(Updater));
-        await StepAsync("Copying the files of the program again", CopyProgram, TakeProgramBack);
-        await StepAsync($"Making the service {answers.Instance}", async () =>
-        {
-            await machine.DeleteServiceAsync(answers.Instance);
-            await MakeServiceAsync(ct);
-        });
-        await StepAsync("Setting the rights of the data folder", MakeData);
-        await StepAsync("Starting the program", () => StartAsync(ct));
-        await StepAsync($"Making the service {Updater}", async () =>
-        {
-            await machine.DeleteServiceAsync(Updater);
-            await MakeUpdaterAsync(ct);
-        });
-        await StepAsync($"Putting {answers.MenuName} in the start menu", PutInMenu);
-    });
+        if (!Directory.Exists(VersionFolder)) throw new InstallStop("install.fault.version", version, answers.ProgramFolder);
+        // the updater lies in the same folder
+        var steps = new[] { answers.Instance, Updater }.Where(machine.HasService)
+            .Select(service => new Step(Text("stop", service), () => machine.StopServiceAsync(service), () => StartAgain(service))).ToList();
+        steps.AddRange(
+        [
+            new(Text("copy", VersionFolder), CopyProgram, TakeProgramBack),
+            new(Text("service", answers.Instance), async () =>
+            {
+                await machine.DeleteServiceAsync(answers.Instance);
+                await MakeServiceAsync(ct);
+            }),
+            new(Text("data", _data.Root), MakeData),
+            new(Text("start"), () => StartAsync(ct)),
+            new(Text("service", Updater), async () =>
+            {
+                await machine.DeleteServiceAsync(Updater);
+                await MakeUpdaterAsync(ct);
+            }),
+            new(Text("menu", answers.MenuName), () => { PutInMenu(); return Task.CompletedTask; }),
+        ]);
+        return AllOrNothingAsync(steps);
+    }
 
     public async Task RemoveAsync()
     {
-        log.Say($"Removing the service {answers.Instance}");
+        log.Begins(1, 1, Text("remove", answers.Instance));
         await machine.DeleteServiceAsync(Updater);
         await machine.DeleteServiceAsync(answers.Instance);
         if (answers.Firewall) await machine.ClosePortAsync(Rule);
         machine.TakeFromMenu(answers.MenuName);
         File.Delete(Record);
-        log.Say($"Your data stays: the folder {_data.Root} and the database {answers.DatabaseName} on {answers.DatabaseServer}. "
-            + "Delete them yourself when nobody needs them.");
-    }
-
-    private async Task AllOrNothingAsync(Func<Task> work)
-    {
-        try
-        {
-            await work();
-            DeleteFolder(Kept);
-        }
-        catch (Exception ex)
-        {
-            log.Say("It did not work: " + ex.Message);
-            while (_undo.TryPop(out var step))
-            {
-                log.Say("Taking back: " + step.What);
-                try { await step.Undo(); }
-                catch (Exception undo) { log.Say("  This could not be taken back: " + undo.Message); }
-            }
-            throw;
-        }
+        log.Say("install.removed", _data.Root, answers.DatabaseName, answers.DatabaseServer);
     }
 
     /// <summary>A step is taken back also when it failed half way.</summary>
-    private async Task StepAsync(string what, Func<Task> work, Func<Task>? undo = null)
+    private async Task AllOrNothingAsync(List<Step> steps)
     {
-        log.Say(what);
-        if (undo is not null) _undo.Push((what, undo));
-        await work();
+        var done = 0;
+        try
+        {
+            foreach (var step in steps)
+            {
+                log.Begins(++done, steps.Count, step.What);
+                await step.Work();
+            }
+            DeleteFolder(Kept);
+        }
+        catch
+        {
+            foreach (var step in steps.Take(done).Reverse().Where(s => s.Undo is not null))
+            {
+                log.Say("install.takeBack", step.What);
+                try { await step.Undo!(); }
+                catch (Exception undo) { log.Say("install.notBack", undo.Message); }
+            }
+            throw;
+        }
     }
 
     private Task CopyProgram()
@@ -205,7 +210,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         machine.Protect(_data.Root!, [AccountOf(answers.Instance)]);
         foreach (var folder in _data.All) Directory.CreateDirectory(folder);
         if (DatabaseAccount(answers.DatabaseServer) is { } database && !machine.Allow(_data.Backups!, database))
-            log.Say($"  {database} is not known here, so a backup of the database goes to the backup folder of SQL Server.");
+            log.Say("install.sqlBackup", database);
         return Task.CompletedTask;
     }
 
@@ -235,7 +240,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
             var (file, open) = ServerCertificate.Make(answers.Address!.IdnHost, password);
             File.WriteAllBytes(CertificateFile, file);
             File.WriteAllBytes(PublicCertificateFile, open);
-            log.Say($"  Install {PublicCertificateFile} as a trusted certificate on the computers of the users; it holds no key.");
+            log.Say("install.trust", PublicCertificateFile);
         }
         var settings = answers.Settings();
         settings[ServerCertificate.PathSetting] = CertificateFile;
@@ -258,21 +263,24 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
     private async Task StartAsync(CancellationToken ct)
     {
         machine.StartService(answers.Instance);
-        var end = Clock.UtcNow + ReadyTime;
+        var (begun, said) = (Clock.UtcNow, Clock.UtcNow);
         var (shown, stopped, waiting) = ("", 0, TimeSpan.Zero);
-        while (Clock.UtcNow < end)
+        while (Clock.UtcNow - begun < ReadyTime)
         {
             await Task.Delay(Look, ct);
             var now = await machine.StateAsync(answers.Port, ct);
             if (now?.State == nameof(StartState.Ready)) return;
-            if (now?.State == nameof(StartState.Stopped)) throw new InvalidOperationException(now.Value.Reason ?? "The program could not start.");
-            if (now is null && machine.IsStopped(answers.Instance) && ++stopped == Stops)
-                throw new InvalidOperationException($"The program ends by itself; the reason is in the newest file of {_data.Logs} or in the events of Windows.");
+            if (now?.State == nameof(StartState.Stopped))
+                throw now.Value.Reason is { } reason ? new InstallStop(TranslatableText.Literal(reason)) : new InstallStop("start.stopped.Failed");
+            if (now is null && machine.IsStopped(answers.Instance) && ++stopped == Stops) throw new InstallStop("install.fault.ends", _data.Logs);
             waiting = now?.State == nameof(StartState.Waiting) ? waiting + Look : TimeSpan.Zero;
-            if (waiting > WaitingTime) throw new InvalidOperationException("The service does not get into the database: " + now!.Value.Reason);
-            if (now is { } state && state.State != shown) log.Say("  " + (shown = state.State));
+            if (waiting > WaitingTime) throw new InstallStop("install.fault.database", now!.Value.Reason);
+            if (now is { } state && state.State != shown) log.Say(DefaultTexts.Find("start." + (shown = state.State).ToLowerInvariant()) ?? TranslatableText.Literal(shown));
+            if (Clock.UtcNow - said < Quiet) continue;
+            log.Show(Text("soFar", PemsDates.Length(Clock.UtcNow - begun)));
+            said = Clock.UtcNow;
         }
-        throw new TimeoutException($"The program was not ready after {ReadyTime.TotalMinutes} minutes; its log is in {_data.Logs}.");
+        throw new InstallStop("install.fault.late", ReadyTime.TotalMinutes, _data.Logs);
     }
 
     /// <summary>A program that was just stopped holds its files a moment longer.</summary>
@@ -282,7 +290,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
             try { Directory.Delete(folder, recursive: true); }
             catch (Exception ex) when (tries > 1 && ex is IOException or UnauthorizedAccessException)
             {
-                log.Say($"  {folder} is still in use; once more.");
+                log.Say("install.inUse", folder);
                 Thread.Sleep(Look);
             }
     }

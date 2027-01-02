@@ -217,11 +217,12 @@ One real installation on the computer of the owner, to see that an update by one
 | Databases on `localhost` | `PEMS_NEW_TRY` and `PEMS_NEW_TRY_update_trial`. Every name that starts with `PEMS_NEW_TRY` belongs to it, and nothing else does. |
 | Services | `PEMS-UpdateTest` and `PEMS-UpdateTest-Updater`, `https://localhost:8449` |
 
-Everything goes through `tools/release/UpdateTest.ps1`. *Install*, *Update* and *Again* work on services of Windows, so they need PowerShell as an administrator.
+Everything goes through `tools/release/UpdateTest.ps1`. Everything but *Build* and *Look* works on services of Windows, so it needs PowerShell as an administrator. The window says which step it is at, what is expected and what goes on; the closing report is also in `report.txt` of the folder.
 
+1. **Prove everything in one go:** `UpdateTest.ps1 Prove`, about 20 minutes: it removes the test installation of before, installs the first version as a customer does, gives it the three files and brings the first version back.
 1. **Set it up**, or after a change in `main`: a checkout of `origin/main`, `UpdateTest.ps1 Build`; then the branch, `git merge origin/main`, `UpdateTest.ps1 Build`. Then `UpdateTest.ps1 Install`, once: it runs the installer of the origin on an empty database, so it proves a first installation too. For an origin that is there already, take its folder out of `versions` and remove the old installation in the settings of Windows first.
 2. **Run an update:** `UpdateTest.ps1 Update -File good`, `damaged` or `broken`. `damaged` has to be refused, `broken` has to go back.
-3. **Look at the result:** the script says each stage with its time and compares the rows of every table and every file before and after. After `damaged` and `broken` nothing may be changed. `UpdateTest.ps1 Look` shows what is installed.
+3. **Look at the result:** the script says each stage with its time and compares the rows of every table and every file before and after (not the setup code, which each start makes anew). After `damaged` and `broken` nothing may be changed. `UpdateTest.ps1 Look` shows what is installed.
 4. **Start again from the origin:** `UpdateTest.ps1 Again`.
 
 It is signed with a key of its own, `dev-update-test`, which the script makes in `keys`. Only a development build trusts such a key; a release knows none. The two real keys are never used here.
