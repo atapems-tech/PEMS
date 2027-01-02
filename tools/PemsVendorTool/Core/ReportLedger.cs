@@ -55,7 +55,7 @@ public sealed class ReportLedger
     {
         if (report.LicenceId is null || _ledger.GetLicence(report.LicenceId) is not { } licence) return null;
         var file = SignedFileCodec.Parse(_ledger.GetLicenceText(report.LicenceId), FileFormats.Licence);
-        var binding = file.Ok ? LicenseJson.FromBytes<LicencePayload>(file.Value!.PayloadBytes)?.Binding : null;
+        var binding = file.Ok ? LicenseJson.FromBytes<LicensePayload>(file.Value!.PayloadBytes)?.Binding : null;
         if (binding?.InstallPubHash != InstallKeyVerifier.PublicKeyHash(report.InstallPub))
             throw new InvalidOperationException($"The report names the licence {report.LicenceId}, but another installation signed it.");
         return licence.CustomerRef;

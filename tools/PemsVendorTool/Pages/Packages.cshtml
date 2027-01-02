@@ -33,8 +33,8 @@ else
                 using var content = new MemoryStream();
                 file.CopyTo(content);
                 using var signer = VendorKeyStore.UnlockFile(keyFile.Trim(), passphrase ?? "", KeyPurpose.Update);
-                var made = packages.Sign(to, content.ToArray(), signer, Path.Combine(settings.DataDirectory, "packages"), settings.OperatorName);
-                return PhysicalFile(Path.GetFullPath(made), "application/octet-stream", Path.GetFileName(made));
+                var made = packages.Sign(to, content.ToArray(), signer, System.IO.Path.Combine(settings.DataDirectory, "packages"), settings.OperatorName);
+                return PhysicalFile(System.IO.Path.GetFullPath(made), "application/octet-stream", System.IO.Path.GetFileName(made));
             }
             catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
             return Page();
