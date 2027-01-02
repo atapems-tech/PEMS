@@ -19,31 +19,31 @@ public sealed record TrialResult(TrialState State, TranslatableText Told, IReadO
 public sealed record TrialSteps(Func<string, CancellationToken, Task<IReadOnlyList<string>>> Tables, Func<CancellationToken, Task<string?>> Content);
 
 /// <summary>Tries an update on a copy of the database: a backup that was read back, restored beside the own one, brought to this version and compared. The own
-/// database is only read. The copy is dropped; one that a cut left behind goes at the next trial, known by its name and the mark in it.</summary>
+/// database is only read. The copy is dropped; one that a cut left behind goes at the next trial, known by its name.</summary>
 public sealed class UpdateTrial(BackupStore backups, string connectionString, int timeoutMinutes, ILogger<UpdateTrial> log)
 {
-    private const string Mark = "PEMS_trial";
     // no right to make a database; no room on the drive of the server, as RESTORE and as Windows say it
     private static readonly int[] NoCopy = [262, 3110, 3257, 1105, 5149];
 
     public async Task<TrialResult> RunAsync(TrialSteps steps, string? by, CancellationToken ct)
     {
-        foreach (var left in await LeftAsync(ct)) await backups.DropCopyAsync(left, ct);
+        await DropCopiesAsync(ct);
         var backup = await backups.MakeAsync(BackupKind.BeforeUpdate, by, ct);
-        string copy;
-        try { copy = await backups.RestoreCopyAsync(backup, ct); }
+        try
+        {
+            var copy = await backups.RestoreCopyAsync(backup, ct);
+            return await TryAsync(steps, new SqlConnectionStringBuilder(connectionString) { InitialCatalog = copy }.ConnectionString, ct);
+        }
         catch (SqlException ex) when (ex.Errors.Cast<SqlError>().Any(e => NoCopy.Contains(e.Number)))
         {
             log.LogWarning(ex, "The update is not tried: no copy of the database can be made.");
             return new(TrialState.NotTried, DefaultTexts.Text("update.trial.notTried"), [ex.Message]);
         }
-        try { return await TryAsync(steps, new SqlConnectionStringBuilder(connectionString) { InitialCatalog = copy }.ConnectionString, ct); }
-        finally { await backups.DropCopyAsync(copy, CancellationToken.None); }
+        finally { await DropCopiesAsync(CancellationToken.None); }
     }
 
     private async Task<TrialResult> TryAsync(TrialSteps steps, string copy, CancellationToken ct)
     {
-        await ExecuteAsync(copy, $"EXEC sys.sp_addextendedproperty @name = N'{Mark}', @value = N'A copy to try an update on; it may be dropped.'", ct);
         var before = await ReadAsync(copy, ct);
         TrialResult Ended(TrialState state, string text, IReadOnlyList<string> lines)
             => new(state, DefaultTexts.Text(text), lines, before.Count, before.Values.Sum(t => t.Rows));
@@ -72,22 +72,17 @@ public sealed class UpdateTrial(BackupStore backups, string connectionString, in
         return await TableFingerprints.ReadAsync(connection, timeoutMinutes * 60, ct);
     }
 
-    /// <summary>The copies of a trial that was cut.</summary>
-    private async Task<IReadOnlyList<string>> LeftAsync(CancellationToken ct)
+    /// <summary>Drops every copy of this database, also one whose restore was cut in the middle. One that stays takes room but stops nothing.</summary>
+    private async Task DropCopiesAsync(CancellationToken ct)
     {
-        var left = await ExecuteAsync(connectionString, $"""
-            DECLARE @sql nvarchar(max) = (SELECT STRING_AGG(CONVERT(nvarchar(max), CONCAT(N'SELECT N''', REPLACE([name], N'''', N''''''), N''' AS [name] FROM ', QUOTENAME([name]),
-                N'.sys.extended_properties WHERE [class] = 0 AND [name] = N''{Mark}''')), N' UNION ALL ')
-              FROM sys.databases WHERE [state] = 0 AND HAS_DBACCESS([name]) = 1 AND LEFT([name], LEN(DB_NAME()) + 7) = DB_NAME() + N'_trial_');
-            DECLARE @left nvarchar(max);
-            IF @sql IS NOT NULL
-            BEGIN
-              SET @sql = CONCAT(N'SELECT @left = STRING_AGG(CONVERT(nvarchar(max), [name]), N''|'') FROM (', @sql, N') t');
-              EXEC sp_executesql @sql, N'@left nvarchar(max) OUTPUT', @left OUTPUT;
-            END
-            SELECT @left;
+        // the names RestoreCopyAsync gives: the own one, the mark and eight digits
+        var left = await ExecuteAsync(connectionString, """
+            SELECT STRING_AGG(CONVERT(nvarchar(max), [name]), N'|') FROM sys.databases
+              WHERE LEFT([name], LEN(DB_NAME()) + 7) = DB_NAME() + N'_trial_' AND LEN([name]) = LEN(DB_NAME()) + 15 AND RIGHT([name], 8) NOT LIKE N'%[^0-9a-f]%'
             """, ct);
-        return left?.Split('|') ?? [];
+        foreach (var name in left?.Split('|') ?? [])
+            try { await backups.DropCopyAsync(name, ct); }
+            catch (SqlException ex) { log.LogWarning(ex, "The copy {Name} of a trial could not be dropped; the next trial tries it again.", name); }
     }
 
     private async Task<string?> ExecuteAsync(string connection, string sql, CancellationToken ct)

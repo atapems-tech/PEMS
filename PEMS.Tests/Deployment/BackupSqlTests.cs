@@ -76,6 +76,11 @@ public sealed class BackupSqlTests : IDisposable
             return [statement];
         }, _ => Task.FromResult(problem));
 
+        // what a cut leaves: a copy whose restore never ended
+        var cut = sql.Name + "_trial_0a1b2c3d";
+        await sql.ScalarIntAsync($"CREATE DATABASE [{cut}]; SELECT 1");
+        await sql.ScalarIntAsync($"ALTER DATABASE [{cut}] SET RECOVERY FULL; BACKUP DATABASE [{cut}] TO DISK = N'NUL'; BACKUP LOG [{cut}] TO DISK = N'NUL' WITH NORECOVERY; SELECT 1");
+
         var good = await trial.RunAsync(Steps("UPDATE dbo.TrialProbe SET Name = N'c'"), "tester", default);
         Assert.Equal((TrialState.Passed, true), (good.State, good.Rows >= 2));
         var lost = await trial.RunAsync(Steps("WITH one AS (SELECT TOP (1) * FROM dbo.TrialProbe) DELETE one"), "tester", default);
