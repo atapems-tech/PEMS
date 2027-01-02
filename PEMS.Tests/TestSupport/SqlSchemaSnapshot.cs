@@ -86,6 +86,7 @@ public static class SqlSchemaSnapshot
         {
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = sql;
+            cmd.CommandTimeout = 300;   // beside other tests the server may be slow; what is compared is the structure, not the time
             await using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
