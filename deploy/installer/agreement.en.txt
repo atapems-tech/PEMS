@@ -1,12 +1,120 @@
-﻿DRAFT - NOT A CONTRACT
+﻿PEMS LICENCE AGREEMENT
 
-This text holds the place of the licence agreement. It is not in force and is replaced before PEMS is handed out.
+Version 1.0, 2 January 2027
 
-The agreement will say:
+This agreement is made between the Licensor and the Customer. It applies to the program PEMS, to its updates and to its documents.
 
-1. who gives the licence and who receives it
-2. what the program may be used for, and by how many people and installations
-3. which updates and which support are included, and how long
-4. how the data of the customer is treated
-5. which liability is taken and which is not
-6. which law applies
+1. Who and what
+
+1.1 "Licensor" is the company that supplies PEMS to the Customer and issues the licence file.
+1.2 "Customer" is the company or organisation named in the licence file.
+1.3 "PEMS" is the program with all its modules, definitions, documents and updates.
+1.4 "Licence file" is the signed file that names the Customer, the installation, the sites, the modules and the time of use.
+1.5 "Order" is the offer, order or contract under which the Customer receives PEMS.
+
+2. Acceptance
+
+2.1 The Customer accepts this agreement by choosing "I Agree" in the installer, or by installing or using PEMS.
+2.2 The person who accepts confirms that they may do so for the Customer.
+2.3 Who does not accept this agreement may not install or use PEMS.
+
+3. Right of use
+
+3.1 The Licensor gives the Customer a non-exclusive and non-transferable right to install PEMS and to use it for its own business.
+3.2 The right covers the sites and modules named in the licence file. The number of users is not limited.
+3.3 People and companies that work for the Customer may use PEMS for that work. The Customer is responsible for their use.
+3.4 One licence is for one running installation.
+3.5 The Customer may keep one test installation free of charge. It needs its own licence file and may not be used for daily business.
+3.6 The Customer may make backup copies. A backup copy may only be used to restore the licensed installation.
+
+4. Kinds of licence
+
+4.1 A licence is given without an end, for a fixed time, or for a trial or demonstration. The licence file says which one applies.
+4.2 When a licence with an end expires, PEMS no longer accepts changes. The Customer can still sign in, read its data and export it. All functions return with a new licence file.
+4.3 A trial or demonstration licence is only for evaluating PEMS.
+
+5. What is not allowed
+
+The Customer may not, and may not let others:
+a) sell, rent, lend, publish or pass on PEMS or a licence file;
+b) offer PEMS to third parties as a service;
+c) run copies or clones of a licensed installation at the same time, including virtual machines, snapshots and containers;
+d) decompile, disassemble or change the program code, except where the law expressly allows it;
+e) remove, bypass or change the licence check, the licence data or the signatures;
+f) change the clock of the server to use a licence for longer;
+g) remove notices about rights or the origin of the program.
+
+Changing forms, lists, workflows, reports and settings with the tools inside PEMS is allowed.
+
+6. Moving, restoring and replacing a server
+
+6.1 A licence file is bound to the server on which it was requested.
+6.2 To move PEMS to another server, the Customer sends a new licence request from the new server and then stops using the old installation.
+6.3 After restoring a whole server, or after a large change of its hardware, the Customer sends a new request if PEMS asks for it.
+6.4 If the server was replaced, repaired or restored for a genuine reason, the Licensor issues a new licence file free of charge, normally within five working days after receiving the request.
+6.5 The Customer keeps the identity of virtual machines and containers stable.
+6.6 For security reasons the Licensor may replace the key with which licence files are signed. It then gives the Customer a new licence file free of charge, and the Customer installs it within 30 days after receiving it.
+
+7. Updates and support
+
+7.1 The Customer may install all versions released up to the date given in the licence file as the end of updates. A version installed by then may be used afterwards for as long as the licence is valid.
+7.2 Only update files signed by the Licensor may be installed.
+7.3 Support, its duration and its times are agreed in the order.
+7.4 The Customer makes regular backups of the database and the data folder, keeps them in a safe place, and checks that they can be restored.
+
+8. Data of the Customer
+
+8.1 All data that the Customer enters in PEMS or creates with it belongs to the Customer. The same is true for the Customer's own forms, lists, workflows and reports.
+8.2 PEMS runs on the server of the Customer. It does not send the Customer's data to the Licensor.
+8.3 A licence request holds the reference of the customer and the order, the version, and coded features of the server. The Licensor uses them only to issue and manage licences.
+8.4 If the Customer gives the Licensor data for support, the Licensor uses it only for that purpose, keeps it confidential, and deletes it when the work is finished.
+8.5 The Customer is responsible for having the right to process the data it enters, and for the rights it gives its users.
+
+9. Rights in PEMS
+
+9.1 PEMS is licensed, not sold. All rights in PEMS stay with the Licensor and its suppliers.
+9.2 PEMS contains components of other makers. Their own licences apply to them. They are listed in the file THIRD-PARTY-NOTICES.txt that is delivered with PEMS.
+
+10. Confidentiality
+
+Each party keeps confidential information of the other party secret and uses it only for this agreement. This does not apply to information that is public, that was already known, or that must be given by law. This duty continues for three years after the end of this agreement.
+
+11. Warranty
+
+11.1 The Licensor warrants that PEMS works in all main points as its documents describe. This applies for 90 days after the delivery of the first licence file.
+11.2 If the Customer reports a fault in this time and describes it, the Licensor repairs it, provides a new version or shows another reasonable way, free of charge. If none of this succeeds within a reasonable time, the Customer may return the faulty module and receives the price paid for it back.
+11.3 The warranty does not cover faults caused by changes of the Customer, by use against the documents, or by other programs, hardware or networks.
+11.4 Trial and demonstration licences and test installations are provided without warranty.
+11.5 No program is free of every fault. Beyond this section no further warranty is given, as far as the law allows this.
+
+12. Responsible use
+
+12.1 PEMS supports the work of qualified people and does not replace their judgement. The Customer checks calculations, reports, suggestions and texts recognised or written by the computer before relying on them.
+12.2 PEMS is not made to control machines or plants, and it is not a safety system. Permits, inspections and safety measures remain the responsibility of the Customer.
+
+13. Liability
+
+13.1 The Licensor is liable without limit for intent and gross negligence, for injury to life, body or health, and wherever the law does not allow a limit.
+13.2 In all other cases the liability of the Licensor is limited to the amount the Customer paid for PEMS in the 12 months before the damage.
+13.3 In these other cases the Licensor is not liable for lost profit, loss of production or indirect damage. For lost data it is liable only for the cost of restoring it from proper backups.
+13.4 Neither party is liable for delays caused by events outside its control.
+
+14. Checking the use
+
+If there is good reason, and not more than once a year, the Licensor may ask the Customer for a current licence request from the licence page of PEMS. The Customer sends it within 15 working days. It contains only what section 8.3 names and no business data of the Customer.
+
+15. End of the agreement
+
+15.1 This agreement applies for as long as the licence is valid. The Customer may end it at any time by no longer using PEMS.
+15.2 If one party seriously breaks this agreement and does not correct this within 30 days after a written notice, the other party may end it.
+15.3 After such an end the Customer may use PEMS for another 60 days only to read and export its data. Then it removes PEMS and all copies of it. Backups that must be kept by law may be kept.
+15.4 Sections 5, 8, 9, 10, 13 and 16 continue to apply after the end.
+
+16. General
+
+16.1 The law of the country in which the Licensor is registered applies. The courts at the seat of the Licensor are responsible, unless the law requires another court. The parties first try to settle a dispute by talking to each other.
+16.2 If the order and this agreement differ, the order applies for prices, scope and support, and this agreement for everything else.
+16.3 Changes are valid only if both parties agree to them in writing. A new version of PEMS may come with a new version of this agreement; it applies when the Customer accepts it.
+16.4 The Customer may pass this agreement to another company only with the written consent of the Licensor.
+16.5 If one part of this agreement is not valid, the other parts remain valid.
+16.6 This agreement exists in Persian and in English. If the two texts differ, the Persian text applies.
