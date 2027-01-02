@@ -37,11 +37,14 @@ public sealed class LicenceForm
     }
 
     /// <exception cref="FormatException">A day that is no Jalali date, or no client.</exception>
-    public IssueOptions ToOptions(DateTimeOffset now) => string.IsNullOrWhiteSpace(CustomerRef + NewClient)
-        ? throw new FormatException("Choose the client, or name a new one.")
-        : new(Edition?.Trim() ?? "", AllModules ? ["*"] : Modules.Union(Split(OtherModules)).ToList(),
-        Sites is { } sites ? new() { ["sites"] = sites } : new(), Type, Day(NotBefore, end: false) ?? now, Day(NotAfter, end: true), Day(UpdatesUntil, end: true),
-        Deployment, Note, CustomerRef, Split(ModuleUpdates).Select(UpdatesOf).ToList(), Test);
+    public IssueOptions ToOptions(DateTimeOffset now)
+    {
+        if (string.IsNullOrWhiteSpace(CustomerRef + NewClient)) throw new FormatException("Choose the client, or name a new one.");
+        var limits = new Dictionary<string, int>();
+        if (Sites is { } sites) limits["sites"] = sites;
+        return new(Edition?.Trim() ?? "", AllModules ? ["*"] : Modules.Union(Split(OtherModules)).ToList(), limits, Type, Day(NotBefore, end: false) ?? now,
+            Day(NotAfter, end: true), Day(UpdatesUntil, end: true), Deployment, Note, CustomerRef, Split(ModuleUpdates).Select(UpdatesOf).ToList(), Test);
+    }
 
     private static ModuleUpdates UpdatesOf(string text)
     {
