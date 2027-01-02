@@ -28,6 +28,8 @@ public partial class ProductBuildTests
         string Text(params string[] path) => File.ReadAllText(Path.Combine([Root, .. path]));
         Assert.Contains("-p:PemsRelease=true", Text("tools", "release", "Release.ps1"));
         Assert.DoesNotContain("PemsRelease", Text(".github", "workflows", "deploy-site.yml"));
+        // and only there the key of a developer is left out, with the code that reads it
+        Assert.Equal(2, Text("PEMS.Licensing", "PEMS.Licensing.csproj").Split("'$(PemsRelease)' != 'true'").Length - 1);
     }
 
     [Theory]

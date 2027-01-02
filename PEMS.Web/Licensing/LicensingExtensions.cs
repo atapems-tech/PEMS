@@ -27,7 +27,7 @@ public static class LicensingExtensions
             build.Version.ToString(), $"{build.BuildDate:O}");
 
         services.AddSingleton(settings);
-        services.AddSingleton(TrustedKeySet.LoadEmbedded());
+        services.AddSingleton(TrustedKeySet.OfThisBuild());
         services.AddSingleton<LicenseStateHolder>();
 
         var directory = settings.ResolveSealDirectory();

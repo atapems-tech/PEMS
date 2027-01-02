@@ -3,7 +3,7 @@
 
     python tools/release/scan.py <program folder>
 
-It looks for private keys, passwords and keys with a value, internal addresses, and the names of computers, accounts and our own servers, in every text
+It looks for private keys, the licence key of a developer, passwords and keys with a value, internal addresses, and the names of computers, accounts and our own servers, in every text
 file and in the texts inside our own libraries (PEMS.*.dll). Each find is named by file, line and rule, never by its value, and stops the release. What is
 right as it is stands in ACCEPTED, with its reason. What a release does not hold (LEFT_OUT and SYMBOLS in release_list.py) is not read. When the free tool
 gitleaks is installed, its finds are added. Standard library only."""
@@ -33,6 +33,7 @@ RULES = {
     "secret with a value": re.compile(r'(?i)"[a-z_:]*(password|secret|api_?key|access_?token)"\s*:\s*"(?!field:)[^"{]{6,}"'),   # field:… names a field
     "internal address": re.compile(r"(?<![\w.-])(?<!Version=)(?<!Version\": \")(10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2})(?![\w.-])"),
     "folder of an account": re.compile(r"(?i)\b[a-z]:[\\/]+users[\\/]+(?!public\b)\w|(?<![\w.])/(home|Users)/\w+/"),
+    "development key": re.compile(r'development-keys\.json|(?i:"key_?id")\s*:\s*"dev-'),
     "local SQL Server": re.compile(r"(?i)\\(SQLEXPRESS|MSSQL\w*)\b|\(localdb\)"),
 }
 ONLY_SETTINGS = {"password", "secret with a value"}

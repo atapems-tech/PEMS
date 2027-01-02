@@ -380,7 +380,7 @@ Code order of severity: `NotEnforced < Active < ActiveWarning < Restricted < Act
 - In `Restricted` everything is read and exported. `ActionExecutor` refuses each action that changes something, with a text in the page, and the timed runs (flow timers, reminders) pause. Backups, clean-up and the licence check go on.
 - Everything else is checked. There is no bypass flag, no `Development` shortcut, no per-environment branch in the verifier. A package scan (#119) fails a release that contains a bypass symbol, the vendor tool, a private key or a dev-only public key.
 - **"A build without a licence does not start"** (#110) is read as: the licensed application does not come up; the process starts in `ActivationRequired` and serves only the allowlist, which is the only way the customer can reach the licence page (Q10).
-- **Dev and CI licences:** developers, CI and the demo need licences too, but the signing private key must never be on a development machine or CI (rule 10). Recommended: a **separate dev key pair** whose public half is compiled into non-release configurations only; its private half is held in the team's development secret store (not the production key); release builds do not trust it, and the package scan proves it. Counter-option: dev licences signed by the production key on an owner computer, with `type: demo` and a short term, per developer, which is safer but slower. Decision needed (Q11).
+- **Licences for development** (#399): each developer makes an own key named `dev-…` with the vendor tool, and a development build takes its public half from `PEMS.Licensing/Crypto/development-keys.json`, which git ignores. A release is built without the file and without the code that reads it, and the scan of the release proves it. How to switch the checking on: [guideline 05](../guidelines/05-environment-and-commands.md).
 
 ## 8. Types and behaviour (#102)
 
@@ -636,7 +636,7 @@ Deviations from the sections above, all small: the install-seal pending-request 
 3. Docker deployment contract in `docker-compose.yml` and `env/docker.env` (host machine-id bind mount, seal volume), design 3.4.
 4. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
 5. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
-6. Signing-key ceremony and the real public key in `trusted-keys.json` (#107); development / CI licences (Q11).
+6. Signing-key ceremony and the real public key in `trusted-keys.json` (#107).
 7. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.
 8. Revocation list (#117) and code protection (#118) stay on Hold; package allowlist scan as a release step (#119) needs the release workflow (#7). Today a unit test checks that the product does not reference the vendor tool, has no signing code, no bypass symbol and no committed private key.
 9. A graphical launcher for the vendor tool.
