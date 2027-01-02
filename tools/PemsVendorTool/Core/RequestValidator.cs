@@ -28,7 +28,8 @@ public sealed class RequestValidator
         _transferCap = transferCap;
     }
 
-    public ValidationReport Validate(string? text, DateTimeOffset now)
+    /// <param name="customerRef">The client the operator chose; left out, the one the request names or the one this installation belongs to in the ledger.</param>
+    public ValidationReport Validate(string? text, DateTimeOffset now, string? customerRef = null)
     {
         var items = new List<CheckItem>();
         var parsed = SignedFileCodec.Parse(text, FileFormats.Request);
@@ -55,6 +56,7 @@ public sealed class RequestValidator
         else
             items.Add(new("signature", CheckStatus.Pass, "Install-key signature verifies (proves integrity, not the customer's identity)."));
 
+        p = p with { Customer = p.Customer with { CustomerRef = ClientOf(p, customerRef) } };
         CheckRequest(p, items, now);
         CheckCustomer(p, items);
         CheckInstall(p, items);
@@ -64,6 +66,10 @@ public sealed class RequestValidator
 
         return new ValidationReport(p, file.PayloadBytes, items);
     }
+
+    private string ClientOf(RequestPayload p, string? chosen)
+        => new[] { chosen, p.Customer.CustomerRef, _ledger.Licences().LastOrDefault(l => l.InstallId == p.Install.InstallId)?.CustomerRef }
+            .FirstOrDefault(r => !string.IsNullOrWhiteSpace(r)) ?? "";
 
     // the type, the nonce and the time of the request
     private void CheckRequest(RequestPayload p, List<CheckItem> items, DateTimeOffset now)
@@ -89,7 +95,9 @@ public sealed class RequestValidator
     private void CheckCustomer(RequestPayload p, List<CheckItem> items)
     {
         var customer = _ledger.GetCustomer(p.Customer.CustomerRef);
-        items.Add(customer is null
+        items.Add(p.Customer.CustomerRef.Length == 0
+            ? new("customer", CheckStatus.Pass, "Choose the client of this installation.")
+            : customer is null
             ? new("customer", CheckStatus.Fail, $"Customer reference '{p.Customer.CustomerRef}' is not in the register. Add the customer after verifying identity (procedure #123).")
             : new("customer", CheckStatus.Pass, $"Customer '{customer.Name}'. Confirm the identity of the requester before issuing."));
 
@@ -118,7 +126,7 @@ public sealed class RequestValidator
         else
             items.Add(new("witness", CheckStatus.Pass, "Counter is consistent with the ledger."));
 
-        var clones = _ledger.CloneCandidates(p.Install.InstallId, p.Fingerprint.FpHash, p.Customer.CustomerRef);
+        var clones = p.Customer.CustomerRef.Length == 0 ? [] : _ledger.CloneCandidates(p.Install.InstallId, p.Fingerprint.FpHash, p.Customer.CustomerRef);
         items.Add(clones.Count == 0
             ? new("clone_flags", CheckStatus.Pass, "No other licence shares this fingerprint or Install ID under another customer.")
             : new("clone_flags", CheckStatus.Warn, "Possible clone: " + string.Join(", ", clones.Select(c => $"{c.LicenceId} ({c.CustomerRef})")) + "."));

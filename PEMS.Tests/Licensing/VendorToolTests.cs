@@ -50,6 +50,9 @@ public class VendorToolTests
         using var install = new CustomerInstall(vendor.Trusted);
         var report = vendor.Validator.Validate(await RequestText(install, customer: "CUST-9999"), vendor.Time.GetUtcNow());
         Assert.Contains(report.Items, i => i.Name == "customer" && i.Status == CheckStatus.Fail);
+
+        var unnamed = (await install.Manager.CurrentRequestAsync()).Key;
+        Assert.False(vendor.Issuer.Issue(unnamed, vendor.Options() with { OperatorNote = "n" }, vendor.Signer, "tester").Issued);
     }
 
     [Fact]

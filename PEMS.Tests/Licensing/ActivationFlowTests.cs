@@ -54,6 +54,40 @@ public class ActivationFlowTests
     }
 
     [Fact]
+    public async Task The_key_of_an_installation_stays_the_same_until_its_licence_is_installed()
+    {
+        using var vendor = new VendorSide();
+        using var install = new CustomerInstall(vendor.Trusted);
+        var first = await install.Manager.CurrentRequestAsync();
+        install.Rebuild();
+        var again = await install.Manager.CurrentRequestAsync();
+        Assert.Equal(first.Key, again.Key);
+        Assert.Equal(first.FileText, again.FileText);
+        Assert.Equal(RequestTypes.Activation, first.Payload.RequestType);
+
+        // the vendor reads the key as a mail program breaks it, and chooses the client
+        var pasted = string.Join("\r\n", first.Key.Chunk(76).Select(line => new string(line)));
+        var licence = vendor.Issue(pasted, vendor.Options() with { CustomerRef = "CUST-0001" });
+        Assert.True((await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence))).Applied);
+
+        var next = await install.Manager.CurrentRequestAsync();
+        Assert.NotEqual(first.Key, next.Key);
+        Assert.Equal(RequestTypes.Renewal, next.Payload.RequestType);
+        // the ledger knows whose installation it is
+        Assert.Equal("CUST-0001", vendor.Validator.Validate(next.Key, install.Time.GetUtcNow()).Payload!.Customer.CustomerRef);
+    }
+
+    [Fact]
+    public async Task A_key_made_on_another_machine_asks_for_a_transfer()
+    {
+        var (install, vendor, _) = await Activated();
+        using var _1 = install; using var _2 = vendor;
+        install.Signals = FakeSignals.OtherMachine();
+        install.Rebuild();
+        Assert.Equal(RequestTypes.Transfer, (await install.Manager.CurrentRequestAsync()).Payload.RequestType);
+    }
+
+    [Fact]
     public async Task A_licence_issued_for_request_A_is_not_valid_on_install_B()
     {
         var (a, vendor, licence) = await Activated();

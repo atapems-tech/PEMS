@@ -74,6 +74,22 @@ public static class SignedFileCodec
         return JsonSerializer.Serialize(file, Options);
     }
 
+    /// <summary>The same file as one line to copy and paste: <c>format.version.algorithm.key.payload.signature</c>.</summary>
+    public static string ToKey(string fileText)
+    {
+        var file = JsonSerializer.Deserialize<SignedFile>(fileText, Options)!;
+        return string.Join('.', file.Format, file.FormatVersion, file.Signature.Alg, file.Signature.KeyId, file.Payload, file.Signature.Value);
+    }
+
+    /// <summary>A file, or the line of <see cref="ToKey"/>, also when a mail program broke it into several lines.</summary>
+    private static SignedFile? Read(string text)
+    {
+        if (text.TrimStart().StartsWith('{')) return JsonSerializer.Deserialize<SignedFile>(text, Options);
+        var parts = string.Concat(text.Where(c => !char.IsWhiteSpace(c))).Split('.');
+        return parts.Length == 6 && int.TryParse(parts[1], out var version)
+            ? new SignedFile(parts[0], version, parts[4], new SignatureBlock(parts[2], parts[3], parts[5])) : null;
+    }
+
     /// <summary>Structure checks only (size, format, version, encoding). The signature is verified by the caller with the right key.</summary>
     public static LicenseResult<ParsedFile> Parse(string? text, string expectedFormat)
     {
@@ -83,7 +99,7 @@ public static class SignedFileCodec
             return LicenseResult<ParsedFile>.Fail(LicenseFailure.TooLarge);
 
         SignedFile? file;
-        try { file = JsonSerializer.Deserialize<SignedFile>(text, Options); }
+        try { file = Read(text); }
         catch (JsonException) { return LicenseResult<ParsedFile>.Fail(LicenseFailure.BadEncoding, "not json"); }
         if (file?.Signature is null || file.Payload is null)
             return LicenseResult<ParsedFile>.Fail(LicenseFailure.BadEncoding, "missing fields");

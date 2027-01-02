@@ -6,8 +6,10 @@
 @if (Model.Report is null)
 {
     <form method="post" asp-page-handler="Validate" enctype="multipart/form-data" class="card">
-        <label for="file">Customer request (.pemsreq)</label>
-        <input id="file" name="file" type="file" required accept=".pemsreq" />
+        <label for="key">Key of the installation (paste it here)</label>
+        <textarea id="key" name="key" rows="6"></textarea>
+        <label for="file">or its request file (.pemsreq)</label>
+        <input id="file" name="file" type="file" accept=".pemsreq" />
         <p><button type="submit">Validate request</button></p>
     </form>
 }
@@ -21,7 +23,7 @@ else
     @if (Model.Report.Payload is { } p)
     {
         <div class="card">
-            <p>Customer <strong>@p.Customer.CustomerRef</strong> (order @p.Customer.OrderRef) &middot; type <strong>@p.RequestType</strong> &middot; Install <code>@p.Install.InstallId</code> (installed @p.Install.InstallTimeUtc.ToString("u"))
+            <p>Type <strong>@p.RequestType</strong> &middot; Install <code>@p.Install.InstallId</code> (installed @p.Install.InstallTimeUtc.ToString("u"))
                &middot; fingerprint <code>@p.Fingerprint.FpHash[..8]</code> (@p.Fingerprint.Platform, @p.Fingerprint.Virtualization) &middot; PEMS @p.Product.Version &middot; counter @p.Seal.Counter</p>
         </div>
     }
@@ -30,6 +32,11 @@ else
         <form method="post" asp-page-handler="Issue" class="card">
             <input type="hidden" name="requestText" value="@Model.RequestText" />
             <h2>Licence terms</h2>
+            <label for="customerRef">Client</label>
+            <select id="customerRef" name="customerRef" required>
+                <option value=""></option>
+                @foreach (var c in Model.Customers) { <option value="@c.CustomerRef" selected="@(c.CustomerRef == Model.Report.Payload!.Customer.CustomerRef)">@c.Name (@c.CustomerRef)</option> }
+            </select>
             <label for="edition">Edition</label><input id="edition" name="edition" required />
             <label for="modules">Modules (comma separated)</label><input id="modules" name="modules" />
             <label for="sites">Sites limit (leave empty for none; there is no user limit)</label><input id="sites" name="sites" type="number" min="1" />
@@ -58,24 +65,27 @@ else
         private readonly RequestValidator _validator;
         private readonly LicenseIssuer _issuer;
         private readonly VendorSettings _settings;
+        private readonly Ledger _ledger;
+        public IReadOnlyList<CustomerRow> Customers => _ledger.Customers();
         private readonly TimeProvider _time;
         public ValidationReport? Report { get; private set; }
         public string? RequestText { get; private set; }
         public string? Error { get; private set; }
 
-        public IssueModel(VendorKeyStore keys, RequestValidator validator, LicenseIssuer issuer, VendorSettings settings, TimeProvider time)
-        { Keys = keys; _validator = validator; _issuer = issuer; _settings = settings; _time = time; }
+        public IssueModel(VendorKeyStore keys, RequestValidator validator, LicenseIssuer issuer, VendorSettings settings, Ledger ledger, TimeProvider time)
+        { _ledger = ledger; Keys = keys; _validator = validator; _issuer = issuer; _settings = settings; _time = time; }
 
-        public async Task OnPostValidateAsync(Microsoft.AspNetCore.Http.IFormFile file)
+        public async Task OnPostValidateAsync(string? key, Microsoft.AspNetCore.Http.IFormFile? file)
         {
-            if (file.Length > PEMS.Licensing.Formats.FileFormats.MaxRequestBytes) { Error = "File too large."; return; }
-            using var reader = new StreamReader(file.OpenReadStream());
-            RequestText = await reader.ReadToEndAsync();
+            if (file is null && string.IsNullOrWhiteSpace(key)) { Error = "Paste the key or choose its file."; return; }
+            if (file?.Length > PEMS.Licensing.Formats.FileFormats.MaxRequestBytes) { Error = "File too large."; return; }
+            using var reader = file is null ? null : new StreamReader(file.OpenReadStream());
+            RequestText = reader is null ? key : await reader.ReadToEndAsync();
             Report = _validator.Validate(RequestText, _time.GetUtcNow());
         }
 
         public Microsoft.AspNetCore.Mvc.IActionResult OnPostIssue(string requestText, string edition, string? modules, int? sites, string type,
-            string? notBefore, string? notAfter, string? updatesUntil, string[] deployment, string? note, string keyId, string passphrase)
+            string? notBefore, string? notAfter, string? updatesUntil, string[] deployment, string? note, string customerRef, string keyId, string passphrase)
         {
             var now = _time.GetUtcNow();
             DateTimeOffset? Parse(string? s, bool end)
@@ -90,7 +100,7 @@ else
                 var options = new IssueOptions(edition.Trim(),
                     (modules ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
                     sites is null ? new Dictionary<string, int>() : new Dictionary<string, int> { ["sites"] = sites.Value },
-                    type, Parse(notBefore, false) ?? now, Parse(notAfter, true), Parse(updatesUntil, true), deployment.ToList(), note);
+                    type, Parse(notBefore, false) ?? now, Parse(notAfter, true), Parse(updatesUntil, true), deployment.ToList(), note, customerRef);
                 using var signer = Keys.Unlock(keyId, passphrase);
                 var result = _issuer.Issue(requestText, options, signer, _settings.OperatorName);
                 if (!result.Issued) { Report = result.Report; RequestText = requestText; Error = result.Error; return Page(); }
@@ -98,7 +108,7 @@ else
             }
             catch (Exception ex) when (ex is FormatException or System.Security.Cryptography.CryptographicException or FileNotFoundException)
             {
-                Report = _validator.Validate(requestText, now);
+                Report = _validator.Validate(requestText, now, customerRef);
                 RequestText = requestText;
                 Error = ex is System.Security.Cryptography.CryptographicException ? "Wrong passphrase." : ex.Message;
                 return Page();

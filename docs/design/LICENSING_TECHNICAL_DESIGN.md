@@ -257,9 +257,11 @@ Payload (all times UTC ISO-8601, all hashes base64url):
 | `nonce` | 128 random bits, new for every request; the vendor rejects a nonce it has already used; the licence is bound to it |
 | `previous_licence_id` | required for every type except `activation` |
 | `reason` | free text, optional, length capped, no personal data |
-| `customer.customer_ref`, `order_ref` | entered by the administrator in the UI; **unverified claim**, the vendor checks it against its register |
+| `customer.customer_ref`, `order_ref` | empty in a request of the product: the vendor chooses the client, or the ledger knows it from the installation |
 | `seal.counter`, `audit_head` | the vendor-witness values (section 4.4) |
 | `eula` | the accepted version and time (from the seal) |
+
+**The key to copy** is the same request as one line: `format.version.algorithm.key_id.payload.signature`. The vendor tool reads both, also when a mail program broke the line. The request stays the same until a licence for it is installed; the program chooses its kind from the state (no licence: `activation`; other hardware: `transfer`; after a restore: `restore`; a changed signal: `refresh`; else `renewal`).
 
 The request contains the signal **hashes list**, not only `fp_hash`, because the licence must store the per-signal baseline for the tolerance rule (3.2).
 

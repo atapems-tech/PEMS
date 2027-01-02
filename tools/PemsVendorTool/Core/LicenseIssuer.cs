@@ -14,7 +14,8 @@ public sealed record IssueOptions(
     DateTimeOffset? NotAfter,
     DateTimeOffset? UpdatesUntil,
     List<string> AllowedDeployments,
-    string? OperatorNote);
+    string? OperatorNote,
+    string? CustomerRef = null);
 
 public sealed record IssueResult(bool Issued, string? FileText, string? LicenceId, ValidationReport Report, string? Error);
 
@@ -35,7 +36,7 @@ public sealed class LicenseIssuer
     public IssueResult Issue(string requestText, IssueOptions options, VendorSigner signer, string operatorName)
     {
         var now = _time.GetUtcNow();
-        var report = _validator.Validate(requestText, now);   // never trust what the UI showed earlier: validate again at issue time
+        var report = _validator.Validate(requestText, now, options.CustomerRef);   // never trust what the UI showed earlier: validate again at issue time
         if (report.HasFailures || report.Payload is null) return new IssueResult(false, null, null, report, "The request has failing checks.");
         if (report.HasWarnings && string.IsNullOrWhiteSpace(options.OperatorNote))
             return new IssueResult(false, null, null, report, "The request has warnings: an operator note is required.");
@@ -43,6 +44,7 @@ public sealed class LicenseIssuer
         if (error is not null) return new IssueResult(false, null, null, report, error);
 
         var req = report.Payload;
+        if (_ledger.GetCustomer(req.Customer.CustomerRef) is not { } customer) return new IssueResult(false, null, null, report, "Choose the client.");
         using var c = _ledger.Open();
         using var t = c.BeginTransaction();
         var seq = _ledger.NextIssueSeq(c, t);
@@ -50,7 +52,6 @@ public sealed class LicenseIssuer
 
         var previous = req.PreviousLicenceId is null ? null : _ledger.GetLicence(req.PreviousLicenceId);
         var transferCount = (previous?.TransferCount ?? 0) + (req.RequestType == RequestTypes.Transfer ? 1 : 0);
-        var customer = _ledger.GetCustomer(req.Customer.CustomerRef)!;
 
         var payload = new LicensePayload(
             licenceId, seq, now, signer.KeyId, req.Nonce, LicenseVerifier.Hash(report.PayloadBytes!),

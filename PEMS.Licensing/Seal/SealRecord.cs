@@ -2,7 +2,8 @@ using PEMS.Licensing.Formats;
 
 namespace PEMS.Licensing.Seal;
 
-public sealed record PendingRequest(string Nonce, string RequestType, DateTimeOffset CreatedUtc, string RequestHash);
+/// <summary>A request that no licence has answered yet. <paramref name="File"/> is its text, so the same request can be given again.</summary>
+public sealed record PendingRequest(string Nonce, string RequestType, DateTimeOffset CreatedUtc, string RequestHash, string? File = null);
 
 /// <summary>The signed install seal (design 4.2). Everything here is covered by the install-key signature.</summary>
 public sealed record SealRecord(
