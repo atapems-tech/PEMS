@@ -1947,7 +1947,7 @@
                           {
                             "name": "Email",
                             "label": { "en": "E-mail", "fa": "ایمیل" },
-                            "kind": "email",
+                            "inputMode": "email",
                             "required": true,
                             "maxLength": 256,
                             "autoComplete": "email",
@@ -2219,7 +2219,7 @@
                           {
                             "name": "MailFrom",
                             "label": { "en": "Sender address", "fa": "نشانی فرستنده" },
-                            "kind": "email",
+                            "inputMode": "email",
                             "maxLength": 200,
                             "dir": "ltr"
                           },

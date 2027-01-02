@@ -27,7 +27,7 @@ internal static partial class DatabaseAdoption
         if (runs is not [[string last]]) return ("database.adopt.noRecord", []);
         var newest = db.Database.GetMigrations().Last();
         if (last != newest) return ("database.adopt.otherVersion", [last, newest]);
-        var missing = Missing(Expected(db.Model), await ColumnsAsync(db, ct));
+        var missing = Missing(Expected(db.GetService<IDesignTimeModel>().Model), await ColumnsAsync(db, ct));
         return missing.Count == 0 ? null : ("database.adopt.differs", [missing.Count, string.Join(", ", missing.Take(5))]);
     }
 

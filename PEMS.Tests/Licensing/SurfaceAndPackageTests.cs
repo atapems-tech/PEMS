@@ -118,7 +118,7 @@ public class SurfaceAndPackageTests
     {
         var required = new[] { "Enforce", "SealDirectory", "PeriodicCheckHours", "HeartbeatHours", "ClockToleranceMinutes", "WarningDays", "RestoreGraceHours", "HostMachineIdPath" };
         var envs = Directory.GetFiles(Path.Combine(Root(), "env"), "*.env").Where(f => !f.EndsWith(".secrets.env")).ToList();
-        Assert.Equal(6, envs.Count);
+        Assert.Equal(7, envs.Count);
         foreach (var file in envs)
         {
             var lines = File.ReadAllLines(file);
