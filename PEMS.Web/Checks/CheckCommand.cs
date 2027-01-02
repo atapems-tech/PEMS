@@ -48,7 +48,8 @@ public static class CheckCommand
     {
         var settings = new ConfigurationManager();
         settings.AddEnvironmentVariables("ASPNETCORE_").AddEnvironmentVariables();
-        settings.AddPemsEnvFiles(settings["ASPNETCORE_ENVIRONMENT"] ?? Environments.Production, AppContext.BaseDirectory);
+        settings.AddPemsEnvFiles(settings["ASPNETCORE_ENVIRONMENT"] ?? Environments.Production, AppContext.BaseDirectory,
+            answers is null ? null : Installation.Settings);   // before it is installed it reads what the service will read
         if (answers is not null) settings.AddInMemoryCollection(answers);
         return settings;
     }

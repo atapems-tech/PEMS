@@ -31,6 +31,13 @@ public sealed class ServerChecksTests : IDisposable
     }
 
     [Fact]
+    public void Before_the_installation_the_shipped_settings_are_read_and_the_answers_win()
+    {
+        var settings = CheckCommand.Settings(new Dictionary<string, string?> { ["OCR:TessDataPath"] = "own" });
+        Assert.Equal(("own", "fas+eng"), (settings["OCR:TessDataPath"], settings["OCR:Languages"]));
+    }
+
+    [Fact]
     public void A_folder_is_judged_and_not_made()
     {
         var groups = new FolderChecks();
