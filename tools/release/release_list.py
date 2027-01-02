@@ -29,8 +29,8 @@ LEFT_OUT = re.compile("|".join((
     r"env/(?!production\.env$).*", r"appsettings\..+\.json",                     # the settings of one site; production.env holds the defaults
     r"x86/.*")))                                              # libraries for 32 bits; the program has 64
 ALLOWED = re.compile("|".join((
-    r"[\w.+-]+\.dll", r"(PEMS\.Web|createdump)\.exe", r"web\.config", r"appsettings\.json", r"THIRD-PARTY-NOTICES\.txt",
-    r"PEMS\.Web\.(deps|runtimeconfig|staticwebassets\.endpoints)\.json",
+    r"[\w.+-]+\.dll", r"(PEMS\.Web|PEMS\.Updater|createdump)\.exe", r"web\.config", r"appsettings\.json", r"THIRD-PARTY-NOTICES\.txt",
+    r"PEMS\.(Web|Updater)\.(deps|runtimeconfig|staticwebassets\.endpoints)\.json",
     r"(en|fa)/[\w.-]+\.resources\.dll", r"x64/[\w.-]+\.dll",
     r"LatoFont/[\w.-]+\.(ttf|txt)",                          # the font of the PDF engine
     r"definitions-system/(model|module)/core/[\w.-]+\.json", r"definitions-migrations/[\w.-]+\.json", r"env/production\.env",

@@ -1,6 +1,7 @@
 ﻿@using Microsoft.Extensions.Localization
 @using PEMS.Web.Resources
 @inject IStringLocalizer<SharedResource> Localizer
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
 @inject PEMS.Web.Definitions.CodePages Pages
 @using System.Globalization
 @{
@@ -20,7 +21,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="~/images/pems-icon-32.png" />
     <link rel="apple-touch-icon" href="~/images/pems-icon-180.png" />
     @* SCRUM-540: the title is a resource key like in _Layout (a title without a key is shown as written) *@
-    <title>@(string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? "" : Localizer[ViewData["Title"]!.ToString()!].Value) - PEMS</title>
+    <title>@(string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? "" : Localizer[ViewData["Title"]!.ToString()!].Value) - @(PEMS.Web.Installing.Installation.TitleOf(Settings))</title>
     @if (isRtl)
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" asp-append-version="true" />

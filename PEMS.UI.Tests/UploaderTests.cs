@@ -63,6 +63,16 @@ public sealed class UploaderTests
         var cfg = Config(Render(Import() with { Upload = new() { Choose = TranslatableText.Of(("en", "Browse"), ("fa", "مرور")) } }, "en"));
         Assert.Null(cfg["maxBytes"]);
         Assert.Equal("Browse", (string?)cfg["texts"]!["choose"]);
+        Assert.Null(cfg["piecesTo"]);
+    }
+
+    [Fact]
+    public void A_file_that_goes_in_pieces_has_its_address_and_no_limit()
+    {
+        var cfg = Config(Render(Import() with { Upload = new() { PiecesTo = "/updates/file" } }, "fa"));
+        Assert.Equal("/updates/file", (string?)cfg["piecesTo"]);
+        Assert.Null(cfg["maxBytes"]);
+        Assert.NotNull(cfg["texts"]!["notSent"]);
     }
 
     [Fact]

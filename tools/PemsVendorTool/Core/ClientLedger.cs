@@ -40,14 +40,20 @@ public sealed class ClientLedger
     /// <summary>Enters that a client got a file of the library.</summary>
     public void Deliver(string customerRef, string version, string file, DateOnly date, string way, string operatorName)
     {
-        RefuseUnknown(customerRef);
         var artifact = _versions.Artifacts(version).FirstOrDefault(a => a.Path == file)
             ?? throw new InvalidOperationException($"Version {version} of the library has no file {file}.");
         if (string.IsNullOrWhiteSpace(way)) throw new InvalidOperationException("Say in which way the client got it.");
-        _ledger.Record(operatorName, "delivery", customerRef, $"version={version};file={file};sha256={artifact.Sha256};date={Ledger.Day(date)};way={way}",
+        DeliverMade(customerRef, version, file, artifact.Sha256, date, way, operatorName);
+    }
+
+    /// <summary>Enters a file that was made for the client and is not in the library, as an update file.</summary>
+    public void DeliverMade(string customerRef, string version, string file, string sha256, DateOnly date, string way, string operatorName)
+    {
+        RefuseUnknown(customerRef);
+        _ledger.Record(operatorName, "delivery", customerRef, $"version={version};file={file};sha256={sha256};date={Ledger.Day(date)};way={way}",
             _time.GetUtcNow(), (c, t) => Ledger.Exec(c, t,
                 "INSERT INTO deliveries(customer_ref,version,file,sha256,date,way,result) VALUES($c,$v,$f,$s,$d,$w,$r)",
-                ("$c", customerRef), ("$v", version), ("$f", file), ("$s", artifact.Sha256), ("$d", Ledger.Day(date)), ("$w", way), ("$r", Results[0])));
+                ("$c", customerRef), ("$v", version), ("$f", file), ("$s", sha256), ("$d", Ledger.Day(date)), ("$w", way), ("$r", Results[0])));
     }
 
     /// <summary>Enters what came of a delivery.</summary>

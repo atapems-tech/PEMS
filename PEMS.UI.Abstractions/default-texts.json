@@ -1306,6 +1306,48 @@
       "en": "Free some space on that drive, or move the database to a larger one.",
       "fa": "روی آن درایو جا باز کنید یا پایگاه داده را به درایو بزرگ‌تری ببرید."
     },
+    "update.trial.passed": { "en": "Tried on a copy of the database: nothing was lost.", "fa": "روی یک کپی از پایگاه داده آزموده شد: چیزی از دست نرفت." },
+    "update.trial.lost": { "en": "On a copy of the database the update lost data, so it is not installed. Send the lines below to the maker of the program.", "fa": "روی یک کپی از پایگاه داده، به‌روزرسانی داده‌ای را از دست داد؛ پس نصب نمی‌شود. خط‌های زیر را برای سازندهٔ برنامه بفرستید." },
+    "update.trial.problems": { "en": "On a copy of the database the definitions of the new version could not all be installed, so it is not installed.", "fa": "روی یک کپی از پایگاه داده، همهٔ تعریف‌های نسخهٔ تازه نصب نشد؛ پس این نسخه نصب نمی‌شود." },
+    "update.trial.stopped": { "en": "The trial on a copy of the database stopped, so the update is not installed.", "fa": "آزمایش روی کپی پایگاه داده متوقف شد؛ پس به‌روزرسانی نصب نمی‌شود." },
+    "update.trial.notTried": { "en": "The update cannot be tried first: the database server has no room for a copy, or the login may not make one. The rows are counted before and after the update instead.", "fa": "به‌روزرسانی را نمی‌توان از پیش آزمود: سرور پایگاه داده جای یک کپی را ندارد یا کاربر آن اجازهٔ ساختن کپی ندارد. به جای آن، ردیف‌ها پیش و پس از به‌روزرسانی شمرده می‌شوند." },
+    "update.step.Checked": { "en": "Check the file", "fa": "بررسی فایل" },
+    "update.step.Tried": { "en": "Try it on a copy", "fa": "آزمایش روی یک کپی" },
+    "update.step.Saved": { "en": "Back up", "fa": "پشتیبان‌گیری" },
+    "update.step.Switched": { "en": "Change over", "fa": "جابه‌جایی نسخه" },
+    "update.step.Done": { "en": "Open again", "fa": "باز شدن دوباره" },
+    "update.ownPage": { "en": "This file updates the program itself. Send it on the page \"Update of PEMS\" (/updates).", "fa": "این فایل خود برنامه را به‌روز می‌کند. آن را در صفحهٔ «به‌روزرسانی PEMS» (/updates) بفرستید." },
+    "update.notTried": { "en": "No update is waiting to begin. Look at the page of the update.", "fa": "هیچ به‌روزرسانی‌ای آمادهٔ آغاز نیست. صفحهٔ به‌روزرسانی را ببینید." },
+    "update.past": { "en": "This time has passed.", "fa": "این زمان گذشته است." },
+    "update.notice.title": { "en": "PEMS will be updated", "fa": "PEMS به‌روزرسانی می‌شود" },
+    "update.notice.message": { "en": "PEMS closes at {0} for an update and opens again by itself. Please save your work before.", "fa": "PEMS ساعت {0} برای به‌روزرسانی بسته می‌شود و خودش دوباره باز می‌شود. لطفاً پیش از آن کارتان را ذخیره کنید." },
+    "installation.test": { "en": "test", "fa": "آزمایشی" },
+    "update.what.product": { "en": "Program", "fa": "برنامه" },
+    "update.what.definitions": { "en": "Definitions", "fa": "تعریف‌ها" },
+    "update.what.feed": { "en": "Rows", "fa": "ردیف‌ها" },
+    "update.result.Done": { "en": "Installed", "fa": "نصب شد" },
+    "update.result.WentBack": { "en": "Went back", "fa": "به نسخهٔ پیشین برگشت" },
+    "update.result.Refused": { "en": "Not installed", "fa": "نصب نشد" },
+    "update.result.Failed": { "en": "Failed", "fa": "ناموفق" },
+    "update.fault.NotAFile": { "en": "This is not an update file, or it did not arrive whole. Send it again.", "fa": "این فایل به‌روزرسانی نیست یا کامل نرسیده است. دوباره بفرستیدش." },
+    "update.fault.List": { "en": "The signature of this file is not the one of the maker of PEMS. Nothing was changed.", "fa": "امضای این فایل از سازندهٔ PEMS نیست. چیزی تغییر نکرد." },
+    "update.fault.NotAnUpdate": { "en": "This file is no update of the program.", "fa": "این فایل، به‌روزرسانی برنامه نیست." },
+    "update.fault.OtherOrigin": { "en": "This file updates version {0}; installed is {1}. Ask your supplier for the file that starts from {1}.", "fa": "این فایل نسخهٔ {0} را به‌روز می‌کند؛ نسخهٔ نصب‌شده {1} است. فایلی را که از {1} شروع می‌شود از فروشنده بخواهید." },
+    "update.fault.StepFirst": { "en": "From {1} the way goes over {0}. Ask your supplier for the file from {1} to {0} and install it first.", "fa": "راه به‌روزرسانی از {1} از نسخهٔ {0} می‌گذرد. فایل {1} به {0} را از فروشنده بخواهید و نخست آن را نصب کنید." },
+    "update.fault.Older": { "en": "This file brings version {0}; installed is {1}. An older version or the same one is not installed.", "fa": "این فایل نسخهٔ {0} را می‌آورد؛ نسخهٔ نصب‌شده {1} است. نسخهٔ قدیمی‌تر یا همین نسخه نصب نمی‌شود." },
+    "update.fault.FileMissing": { "en": "The file {0} of the installed program was changed or is missing. Repair it first with the installer of version {1}.", "fa": "فایل {0} از برنامهٔ نصب‌شده تغییر کرده یا موجود نیست. نخست با نصب‌کنندهٔ نسخهٔ {1} آن را تعمیر کنید." },
+    "update.fault.FileChanged": { "en": "The file {0} in this update is damaged. Send the update file again.", "fa": "فایل {0} در این به‌روزرسانی آسیب دیده است. فایل به‌روزرسانی را دوباره بفرستید." },
+    "update.fault.NotListed": { "en": "This update holds {0}, which its list does not name. Nothing was changed.", "fa": "در این به‌روزرسانی {0} هست که در فهرست آن نیامده است. چیزی تغییر نکرد." },
+    "update.fault.Misfit": { "en": "The module {0} does not work with this version. Ask your supplier for an update that brings a newer one.", "fa": "ماژول {0} با این نسخه کار نمی‌کند. از فروشنده به‌روزرسانی‌ای بخواهید که نسخهٔ تازه‌تر آن را بیاورد." },
+    "update.fault.Licence": { "en": "The licence does not cover versions built on {0}. Ask your supplier for a new licence.", "fa": "مجوز شما نسخه‌های ساخته‌شده در {0} را در بر نمی‌گیرد. از فروشنده مجوز تازه بخواهید." },
+    "update.fault.NoRoom": { "en": "The drive of the program has too little space; {0} MB are needed.", "fa": "درایو برنامه جای کافی ندارد؛ {0} مگابایت لازم است." },
+    "update.fault.NoFolder": { "en": "The folder of the new version could not be made: {0}", "fa": "پوشهٔ نسخهٔ تازه ساخته نشد: {0}" },
+    "update.fault.NotUnpacked": { "en": "The folder of the new version is no longer what was checked. Send the update file again.", "fa": "پوشهٔ نسخهٔ تازه دیگر همان نیست که بررسی شد. فایل به‌روزرسانی را دوباره بفرستید." },
+    "update.fault.NoUpdater": { "en": "The second service of PEMS, PEMS-Updater, does not answer. Start it in the services of Windows, then send the file again.", "fa": "سرویس دوم PEMS یعنی PEMS-Updater پاسخ نمی‌دهد. آن را در سرویس‌های ویندوز راه بیندازید و فایل را دوباره بفرستید." },
+    "update.fault.NoBackup": { "en": "No backup could be made, so nothing was changed. {0}", "fa": "پشتیبان گرفته نشد؛ پس چیزی تغییر نکرد. {0}" },
+    "update.fault.Trial": { "en": "The trial of the new version ended without an answer; its reason is in the log.", "fa": "آزمایش نسخهٔ تازه بی‌پاسخ تمام شد؛ دلیل در گزارش (log) است." },
+    "update.fault.GivenUp": { "en": "The update was given up. Nothing was changed.", "fa": "از به‌روزرسانی صرف‌نظر شد. چیزی تغییر نکرد." },
+    "update.fault.NotReady": { "en": "The new version did not open, so the version before it and its data are back. {0}", "fa": "نسخهٔ تازه باز نشد؛ پس نسخهٔ پیشین و داده‌هایش برگشتند. {0}" },
     "backup.noFolder": {
       "en": "Backups need a data folder (Data__Directory). Without one, the backup of the database server is yours to make.",
       "fa": "پشتیبان‌گیری به پوشهٔ داده (Data__Directory) نیاز دارد. بدون آن، پشتیبان پایگاه داده را خودتان روی سرور بگیرید."
@@ -1398,6 +1440,10 @@
       "en": "A backup is being restored. This can take a few minutes.",
       "fa": "یک پشتیبان در حال بازگردانی است. این کار ممکن است چند دقیقه طول بکشد."
     },
+    "start.installing": {
+      "en": "PEMS is being updated. This can take some minutes.",
+      "fa": "PEMS در حال به‌روزرسانی است. این کار ممکن است چند دقیقه طول بکشد."
+    },
     "start.ready": {
       "en": "PEMS is open.",
       "fa": "PEMS باز است."
@@ -1481,6 +1527,14 @@
     "migrator.runFailed": {
       "en": "The run failed and was stopped. The reason is in the log of the program.",
       "fa": "اجرا شکست خورد و متوقف شد. علت در گزارش برنامه آمده است."
+    },
+    "migrator.ownPackage": {
+      "en": "It is not signed by the supplier: its definitions count as your own.",
+      "fa": "فروشنده آن را امضا نکرده است: تعریف‌هایش تعریفِ خود شما به شمار می‌آیند."
+    },
+    "migrator.otherDrafts": {
+      "en": "Your open change set holds other drafts. Publish or discard them first: then this package can be undone alone, in one step.",
+      "fa": "بستهٔ تغییر باز شما پیش‌نویس‌های دیگری دارد. نخست آن‌ها را منتشر یا رد کنید تا این بسته به‌تنهایی و در یک گام برگشت‌پذیر باشد."
     },
     "migrator.confirmRun": {
       "en": "Confirm the run: it changes the database.",
@@ -2687,10 +2741,6 @@
       "en": "Name at least one definition (appKey:kind:key).",
       "fa": "دست‌کم یک تعریف را نام ببرید (appKey:kind:key)."
     },
-    "package.updateNamesVersionComes": {
-      "en": "An update names the version it comes from.",
-      "fa": "به‌روزرسانی باید نسخه‌ی مبدأ را بگوید."
-    },
     "package.sayWhichVersionPackageGoes": {
       "en": "Say which version the package goes to.",
       "fa": "بگویید بسته برای کدام نسخه است."
@@ -3207,6 +3257,7 @@
     "inputName.maxDepth": { "en": "Deepest level", "fa": "بیشترین عمق درخت" },
     "inputName.maxFiles": { "en": "Most files", "fa": "بیشترین تعداد فایل" },
     "inputName.maxMb": { "en": "Largest size (MB)", "fa": "بیشترین حجم (مگابایت)" },
+    "inputName.piecesTo": { "en": "Address for a very large file", "fa": "نشانی فایل خیلی بزرگ" },
     "inputName.maxQuestion": { "en": "Longest question", "fa": "بلندترین پرسش" },
     "inputName.maxTokens": { "en": "Longest answer", "fa": "بلندترین پاسخ" },
     "inputName.meaning": { "en": "Search by meaning in", "fa": "جست‌وجوی معنایی در" },
@@ -4981,6 +5032,10 @@
     },
     "ui.uploader.preview": "texts.changeSet.section.preview",
     "ui.uploader.close": "texts.ui.contextDrawer.closeLabel",
+    "ui.uploader.notSent": {
+      "en": "The file could not be sent. Look at the connection and the free space of the server, then try again.",
+      "fa": "فایل فرستاده نشد. اتصال و فضای خالی سرور را بررسی کنید و دوباره تلاش کنید."
+    },
     "ui.uploader.download": {
       "en": "Download file",
       "fa": "دانلود فایل"

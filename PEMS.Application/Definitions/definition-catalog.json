@@ -3501,6 +3501,7 @@
     } },
     "formField.upload": { "type": "object", "description": { "en": "The place where files are dropped.", "fa": "جایی که فایل‌ها رها می‌شوند." }, "properties": {
       "maxMb": { "type": "integer", "description": { "en": "The largest file, in megabytes.", "fa": "بزرگ‌ترین فایل، به مگابایت." } },
+      "piecesTo": { "type": "string", "description": { "en": "A local address that takes a very large file in pieces before the form posts.", "fa": "نشانی محلی که فایل خیلی بزرگ را پیش از ارسال فرم تکه‌تکه می‌گیرد." } },
       "choose": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that chooses a file.", "fa": "متن دکمه‌ی انتخاب فایل." } },
       "remove": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that removes a file.", "fa": "متن دکمه‌ی برداشتن فایل." } }
     } },

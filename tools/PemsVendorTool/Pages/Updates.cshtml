@@ -1,0 +1,102 @@
+@page
+@model UpdatesModel
+@{ ViewData["Title"] = "Updates"; }
+<h1>Make an update file</h1>
+@if (Model.Message is not null) { <p class="fail">@Model.Message</p> }
+@if (Model.Sites.Count == 0) { <p>No installation is known yet: enter it on the page <a asp-page="/Clients">Clients</a>.</p> }
+else
+{
+    <form method="get" class="card">
+        <h2>1. Which installation, to which version</h2>
+        <label for="site">Installation</label>
+        <select id="site" name="site">
+            @foreach (var d in Model.Sites) { <option value="@UpdatesModel.KeyOf(d)" selected="@(d == Model.Chosen)">@d.CustomerRef, @d.Site: @d.Version</option> }
+        </select>
+        @if (Model.Chosen is not null)
+        {
+            <label for="to">To version</label>
+            <select id="to" name="to">@foreach (var v in Model.Targets) { <option selected="@(v == Model.To)">@v</option> }</select>
+        }
+        <p><button type="submit">Show what it brings</button></p>
+        @if (Model.Chosen is { } chosen && Model.Targets.Count == 0) { <p class="warn">The library has no newer version that @chosen.Version can go to.</p> }
+    </form>
+}
+@if (Model.Plan is { } plan)
+{
+    var change = plan.Difference;
+    <section class="card">
+        <h2>2. What it brings</h2>
+        <p>@change.NewFiles.Count new, @change.ChangedFiles.Count changed and @change.GoneFiles.Count removed files, @((plan.Bytes / 1048576.0).ToString("0.0")) MB before packing;
+            @change.NewMigrations.Count changes of the database.</p>
+        <ul>
+            @foreach (var part in change.NewParts) { <li>new: @part.Name @part.Version</li> }
+            @foreach (var part in change.ChangedParts) { <li>@part.Name @part.Version</li> }
+            @foreach (var part in change.GoneParts) { <li class="warn">removed: @part.Name</li> }
+        </ul>
+        @foreach (var step in plan.Steps) { <p><strong>@step.Product</strong> @step.Changes?.En @string.Join(", ", step.Changes?.Issues ?? [])</p> }
+        <details><summary>Files and database changes</summary>
+            <ul>
+                @foreach (var file in change.NewFiles) { <li>new: @file.Path</li> }
+                @foreach (var file in change.ChangedFiles) { <li>changed: @file.Path</li> }
+                @foreach (var file in change.GoneFiles) { <li>removed: @file.Path</li> }
+                @foreach (var migration in change.NewMigrations) { <li>@migration</li> }
+            </ul>
+        </details>
+    </section>
+    <form method="post" class="card">
+        <h2>3. Sign and download</h2>
+        <p>One file for the client, who uploads it in PEMS. It is entered as a delivery on the page Clients.</p>
+        <input type="hidden" name="site" value="@Model.Site" />
+        <input type="hidden" name="to" value="@Model.To" />
+        <label for="keyFile">File of the update key</label><input id="keyFile" name="keyFile" required size="60" />
+        <label for="passphrase">Passphrase of the update key</label><input id="passphrase" name="passphrase" type="password" required autocomplete="off" />
+        <p><label><input type="checkbox" name="free" value="true" /> Security repair: also for a client whose updates have ended</label></p>
+        <p><button type="submit">Sign and download</button></p>
+    </form>
+}
+@functions {
+    public class UpdatesModel(UpdateBuilder updates, ClientLedger clients, VendorSettings settings) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public string? Site { get; set; }
+        [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public string? To { get; set; }
+        public IReadOnlyList<Deployment> Sites { get; private set; } = [];
+        public Deployment? Chosen { get; private set; }
+        public IReadOnlyList<string> Targets { get; private set; } = [];
+        public UpdatePlan? Plan { get; private set; }
+        public string? Message { get; private set; }
+
+        public static string KeyOf(Deployment d) => $"{d.CustomerRef}/{d.Site}";
+
+        public void OnGet() => Try(Show);
+
+        public Microsoft.AspNetCore.Mvc.IActionResult OnPost(string keyFile, string? passphrase, bool free)
+        {
+            string? file = null;
+            Try(() =>
+            {
+                Show();
+                if (Plan is null) return;
+                using var signer = VendorKeyStore.UnlockFile(keyFile.Trim(), passphrase ?? "", KeyPurpose.Update);
+                file = updates.Build(Chosen!.CustomerRef, Chosen.Version, To!, signer, Path.Combine(settings.DataDirectory, "updates"), settings.OperatorName, free);
+            });
+            return file is null ? Page() : PhysicalFile(Path.GetFullPath(file), "application/octet-stream", Path.GetFileName(file));
+        }
+
+        /// <summary>The newest version is the proposal.</summary>
+        private void Show()
+        {
+            Sites = clients.Deployments();
+            Chosen = Sites.FirstOrDefault(d => KeyOf(d) == Site);
+            if (Chosen is null) return;
+            Targets = updates.Targets(Chosen.Version);
+            if (To is null || !Targets.Contains(To)) To = Targets.FirstOrDefault();
+            if (To is not null) Plan = updates.Plan(Chosen.Version, To);
+        }
+
+        private void Try(Action run)
+        {
+            try { run(); }
+            catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
+        }
+    }
+}

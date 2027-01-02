@@ -201,57 +201,6 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": { "use": "feed-fields" }
-      },
-      "packager-install": {
-        "title": { "en": "Vendor: build an install package", "fa": "فروشنده: ساخت بسته نصب" },
-        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
-        "permission": "Definitions.Create",
-        "warnOnLeave": true,
-        "save": {
-          "title": { "en": "Build an install package", "fa": "ساخت بسته نصب" },
-          "handler": "operation.invoke",
-          "service": "Packager",
-          "action": "BuildInstall",
-          "args": { "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-          { "name": "schemaLevel", "label": { "en": "Schema level (last migration id)", "fa": "سطح شما" }, "required": true, "maxLength": 200 },
-          {
-            "name": "definitions",
-            "kind": "textArea",
-            "label": { "en": "Definitions (appKey:kind:key, comma separated)", "fa": "تعریف‌ها (appKey:kind:key)" },
-            "maxLength": 20000,
-            "span": 2
-          }
-        ]
-      },
-      "packager-update": {
-        "title": { "en": "Vendor: build an update package", "fa": "فروشنده: ساخت بسته به‌روزرسانی" },
-        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
-        "permission": "Definitions.Create",
-        "warnOnLeave": true,
-        "save": {
-          "title": { "en": "Build an update package", "fa": "ساخت بسته به‌روزرسانی" },
-          "handler": "operation.invoke",
-          "service": "Packager",
-          "action": "BuildUpdate",
-          "args": { "fromVersion": "field:fromVersion", "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "fromVersion", "label": { "en": "From version", "fa": "از نسخه" }, "required": true, "maxLength": 30 },
-          { "name": "toVersion", "label": { "en": "To version", "fa": "به نسخه" }, "required": true, "maxLength": 30 },
-          { "name": "schemaLevel", "label": { "en": "Schema level (last migration id)", "fa": "سطح شما" }, "required": true, "maxLength": 200 },
-          {
-            "name": "definitions",
-            "kind": "textArea",
-            "label": { "en": "Definitions (appKey:kind:key, comma separated)", "fa": "تعریف‌ها (appKey:kind:key)" },
-            "maxLength": 20000,
-            "span": 2
-          }
-        ]
       }
     }
   }

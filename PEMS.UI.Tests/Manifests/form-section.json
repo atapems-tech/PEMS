@@ -876,6 +876,12 @@
                       ],
                       "pattern": "^-?(?:0|[1-9]\\d*)$"
                     },
+                    "piecesTo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "choose": {
                       "oneOf": [
                         {

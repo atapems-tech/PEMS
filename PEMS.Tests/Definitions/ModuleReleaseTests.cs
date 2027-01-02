@@ -56,6 +56,18 @@ public sealed class ModuleReleaseTests
         rows = await request.GridAsync(scopes => new InstalledVersionsProvider(scopes), null);
         Assert.Equal([false, true], rows.Select(r => (bool)r["changedHere"]!));
     }
+
+    [Fact]
+    public async Task The_history_shows_what_was_installed_and_not_the_steps_of_a_start()   // SCRUM-291
+    {
+        var request = new HeldMemberWorld().New();
+        request.Db.AppliedPackages.AddRange(
+            new PEMS.Domain.Entities.AppliedPackage { Kind = "product", Version = "2027.1.0", Succeeded = true, PackageHash = "a" },
+            new PEMS.Domain.Entities.AppliedPackage { Kind = "conversion", Succeeded = true, PackageHash = "b" });
+        await request.Db.SaveChangesAsync();
+        var rows = await request.GridAsync(scopes => new UpdateHistoryProvider(new PEMS.Web.Updates.ProgramUpdates(null, "program", "2027.1.0"), scopes), null);
+        Assert.Equal(("Program", "2027.1.0", "Installed"), (rows.Single()["what"], rows.Single()["to"], rows.Single()["result"]));
+    }
 }
 
 file static class ReleaseJson

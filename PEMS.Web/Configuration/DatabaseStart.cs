@@ -86,9 +86,7 @@ public sealed class DatabaseStart(IServiceScopeFactory scopes, IConfiguration co
         var services = scope.ServiceProvider;
         await report.RunAsync("database", () => DatabaseInitializer.MigrateAsync(services, _options, log, ct));
 
-        // kept in memory, so at every start: what was installed, and the tables of the models that adopt an entity
-        await InstalledSeeds.ReadAsync(services.GetRequiredService<PEMSDbContext>(), ct);
-        await report.RunAsync("models", () => RecordSchemaApplier.StartAsync(services, log));
+        await report.RunAsync("models", () => ModelsAsync(services, log, ct));
 
         await using (await StartLock.AcquireAsync(ConnectionString, wait, log, ct))
             await report.RunAsync("accounts", async () =>
@@ -98,6 +96,13 @@ public sealed class DatabaseStart(IServiceScopeFactory scopes, IConfiguration co
                 await DevAdminPasswordReset.ResetIfRequestedAsync(services, environment, log);
             });
         log.LogInformation("{Summary}", report.Summary());
+    }
+
+    /// <summary>Kept in memory, so at every start: what was installed, and the tables of the models that adopt an entity.</summary>
+    internal static async Task<string?> ModelsAsync(IServiceProvider services, ILogger log, CancellationToken ct)
+    {
+        await InstalledSeeds.ReadAsync(services.GetRequiredService<PEMSDbContext>(), ct);
+        return await RecordSchemaApplier.StartAsync(services, log, ct);
     }
 
     private void OpenSetup()

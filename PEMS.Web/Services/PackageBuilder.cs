@@ -94,25 +94,6 @@ public sealed class PackageBuilder(IDefinitionPackages packages, ILogger<Package
             $"pems-definitions-{DefinitionPackages.ProductVersion}");
     }
 
-    public async Task<PackageFileResult> BuildInstallAsync(string toVersion, string schemaLevel, string? definitionRefs)
-    {
-        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
-        return error != null ? Refuse(error) : Build(new ProductList
-        {
-            Kind = PackageKind.Install, Product = toVersion, Migrations = [schemaLevel], Definitions = names, Parts = parts,
-        }, files, $"pems-install-{toVersion}");
-    }
-
-    public async Task<PackageFileResult> BuildUpdateAsync(string fromVersion, string toVersion, string schemaLevel, string? definitionRefs)
-    {
-        if (string.IsNullOrWhiteSpace(fromVersion)) return Refuse(Say("package.updateNamesVersionComes"));
-        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
-        return error != null ? Refuse(error) : Build(new ProductList
-        {
-            Kind = PackageKind.Update, Product = toVersion, From = new ListOrigin(fromVersion), Migrations = [schemaLevel], Definitions = names, Parts = parts,
-        }, files, $"pems-update-{fromVersion}-to-{toVersion}");
-    }
-
     private PackageFileResult Build(ProductList list, IReadOnlyDictionary<string, byte[]> files, string name)
     {
         if (string.IsNullOrWhiteSpace(list.Product)) return Refuse(Say("package.sayWhichVersionPackageGoes"));

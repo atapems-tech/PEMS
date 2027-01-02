@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 using PEMS.Shared.Configuration;
@@ -14,16 +15,23 @@ public sealed partial class InstallAnswers(IReadOnlyDictionary<string, string> g
     public const string Prefix = "Install:";
     public const string DefaultInstance = "PEMS";
     public const string Made = "made", Own = "own";
+    private const int FirstPort = 8443;   // of a second installation; the first one has 443
+
+    private readonly Lazy<int> _freePort = new(FreePort);
 
     public static InstallAnswers Read(string file) => new(EnvFiles.Parse(File.ReadLines(file)));
 
     /// <summary>The name of the service, so that a server can hold more than one installation.</summary>
     public string Instance => Value("Instance") ?? DefaultInstance;
+    /// <summary>It stands beside the real one; its service, its entry in the start menu and its pages say so.</summary>
+    public bool IsTest => Value("Test") == "yes";
+    public string MenuName => (Instance == DefaultInstance ? "PEMS" : $"PEMS ({Instance})") + (IsTest ? " - test" : "");
     public string ProgramFolder => Path.GetFullPath(Value("ProgramFolder") ?? Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), Instance));
     public string DataFolder => Path.GetFullPath(Raw(DataFolders.Setting) ?? Path.Combine(Folder(Environment.SpecialFolder.CommonApplicationData), Instance));
     public Uri? Address => ServerSettingsController.AddressOf(Value("Address")
         ?? $"https://{Environment.MachineName.ToLowerInvariant()}{(Port == 443 ? "" : ":" + Port)}");
-    public int Port => int.TryParse(Value("Port") ?? "443", NumberStyles.None, CultureInfo.InvariantCulture, out var port) ? port : 0;
+    public int Port => Value("Port") is not { } given ? Instance == DefaultInstance ? 443 : _freePort.Value
+        : int.TryParse(given, NumberStyles.None, CultureInfo.InvariantCulture, out var port) ? port : 0;
     public string Certificate => Value("Certificate") ?? Made;
     public string? CertificateFile => Value("CertificateFile");
     public string? CertificatePassword => Value("CertificatePassword");
@@ -31,7 +39,19 @@ public sealed partial class InstallAnswers(IReadOnlyDictionary<string, string> g
     /// <summary>Without a user name the account of the service signs in to the database.</summary>
     public bool ServiceSignsIn => Value("DatabaseUser") is null;
     public string DatabaseServer => Value("DatabaseServer") ?? ".";
-    public string DatabaseName => Value("DatabaseName") ?? "PEMSDB";
+    public string DatabaseName => Value("DatabaseName") ?? DatabaseOf(Instance);
+
+    /// <summary>The database an installation gets by its name: PEMSDB, and for PEMS-Test the name PEMSDB_Test.</summary>
+    private static string DatabaseOf(string instance) => instance == DefaultInstance ? "PEMSDB"
+        : "PEMSDB_" + (instance.StartsWith(DefaultInstance + "-", StringComparison.OrdinalIgnoreCase) ? instance[(DefaultInstance.Length + 1)..] : instance).Replace('-', '_');
+
+    /// <summary>A port nobody listens on, and no installation of this server has, also one that stands still.</summary>
+    private static int FreePort()
+    {
+        var taken = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Select(l => l.Port).ToHashSet();
+        if (OperatingSystem.IsWindows()) taken.UnionWith(WindowsMachine.InstalledHere().Select(i => i.Port));
+        return Enumerable.Range(FirstPort, 1000).First(port => !taken.Contains(port));
+    }
 
     public string ConnectionString
     {
@@ -77,6 +97,7 @@ public sealed partial class InstallAnswers(IReadOnlyDictionary<string, string> g
     public Dictionary<string, string?> ForChecks()
     {
         var all = Settings().ToDictionary(s => s.Key, s => (string?)s.Value);
+        all[Installation.InstanceVariable] = Instance;
         (all[DataFolders.Setting], all["ConnectionStrings:" + DatabaseStart.Connection]) = (DataFolder, ConnectionString);
         if (Certificate == Own) (all[ServerCertificate.PathSetting], all[ServerCertificate.PasswordSetting]) = (CertificateFile, CertificatePassword);
         return all;
@@ -85,7 +106,7 @@ public sealed partial class InstallAnswers(IReadOnlyDictionary<string, string> g
     /// <summary>What a repair or a removal needs to know later; no secret.</summary>
     public string Record() => string.Join(Environment.NewLine, new Dictionary<string, string>
     {
-        ["Install:Instance"] = Instance, ["Install:ProgramFolder"] = ProgramFolder, [DataFolders.Setting] = DataFolder,
+        ["Install:Instance"] = Instance, ["Install:Test"] = IsTest ? "yes" : "no", ["Install:ProgramFolder"] = ProgramFolder, [DataFolders.Setting] = DataFolder,
         ["Install:Port"] = Port.ToString(CultureInfo.InvariantCulture), ["Install:Address"] = Address!.GetLeftPart(UriPartial.Authority),
         ["Install:Firewall"] = Firewall ? "yes" : "no",
         ["Install:DatabaseServer"] = DatabaseServer, ["Install:DatabaseName"] = DatabaseName,
@@ -93,7 +114,7 @@ public sealed partial class InstallAnswers(IReadOnlyDictionary<string, string> g
 
     private static readonly HashSet<string> Known = new(new[]
     {
-        "Instance", "ProgramFolder", "Address", "Port", "Certificate", "CertificateFile", "CertificatePassword", "Firewall", "DatabaseServer", "DatabaseName",
+        "Instance", "Test", "ProgramFolder", "Address", "Port", "Certificate", "CertificateFile", "CertificatePassword", "Firewall", "DatabaseServer", "DatabaseName",
         "DatabaseUser", "DatabasePassword",
     }.Select(name => Prefix + name).Append(DataFolders.Setting), StringComparer.OrdinalIgnoreCase);
 

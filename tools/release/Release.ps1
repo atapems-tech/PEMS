@@ -76,9 +76,12 @@ try {
     }
 
     # ---- one build
-    Invoke-Step 'Program' {
-        dotnet publish PEMS.Web/PEMS.Web.csproj -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable -p:PemsEnv=production `
-            "-p:PathMap=$repo=/_/" -o $program --nologo -v minimal   # the folder of this computer stands in no library
+    # both lie in one folder and share their files; the web program is the last, so a file both have is its own
+    foreach ($project in 'PEMS.Updater', 'PEMS.Web') {
+        Invoke-Step "Program $project" {
+            dotnet publish "$project/$project.csproj" -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable -p:PemsEnv=production `
+                "-p:PathMap=$repo=/_/" -o $program --nologo -v minimal   # the folder of this computer stands in no library
+        }
     }
     Copy-Item (Join-Path $repo 'THIRD-PARTY-NOTICES.txt') $program
     Invoke-Step 'Scan' { python tools/release/scan.py $program }

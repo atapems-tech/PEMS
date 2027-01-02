@@ -31,7 +31,7 @@ class ReleaseTests(unittest.TestCase):
             (self.folder / path).write_text(path, encoding="utf-8", newline="")
 
     def test_a_release_holds_only_what_is_expected(self):
-        kept = ["PEMS.Web.exe", "PEMS.Web.dll", "fa/PEMS.Web.resources.dll", "wwwroot/css/site.css", "wwwroot/js/site.js.br",
+        kept = ["PEMS.Updater.exe", "PEMS.Updater.deps.json", "PEMS.Web.exe", "PEMS.Web.dll", "fa/PEMS.Web.resources.dll", "wwwroot/css/site.css", "wwwroot/js/site.js.br",
                 "definitions-system/model/core/shop.item.json"]
         self.put(*kept, "PEMS.Web.pdb", "wwwroot/uploads/a.png", "env/site.env", "appsettings.Development.json", "x86/a.dll")
         rl.tidy(self.folder, self.symbols)

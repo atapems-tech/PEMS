@@ -86,7 +86,7 @@ ACCEPTED = {
     (7, "the editor of the definitions shows the words a definition stores"): [
         "forms/designer-set-scalar", "forms/designer-workflow-transition"],
     (12, "only the vendor's own installation signs a package, every other one refuses; docs/deployment/SCRUM-767-rehearsal names the addresses"): [
-        "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
+        "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview"],
     (14, "links between two lists, chosen in the form of a failure mode or a failure cause"): [
         "seed/maintenance-cause-mechanisms", "seed/maintenance-mode-causes"],
     (14, "the steps of a process that is fixed; the rows only give each step its name and who may be added to it"): ["seed/part-catalogue-reference-data"],
@@ -94,7 +94,7 @@ ACCEPTED = {
         "forms/eng-doc-issue issuePurpose", "forms/intake-route issuePurpose", "forms/eng-doc-edit documentType"],
     (19, "the page of the record opens the form with its number filled in"): ["forms/barcode-generate targetId"],
     (19, "only the vendor's own installation signs a package, every other one refuses"): [
-        "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
+        "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview"],
     (19, "a new name that is made up here, or handed over by the vendor"): [
         "forms/definition-create key", "forms/tm-create-space key", "forms/designer-module-create license", "forms/designer-module-settings license"],
     (19, "the editor of the definitions hands it over, and any definition may be meant"): ["forms/designer-set-value ref"],
