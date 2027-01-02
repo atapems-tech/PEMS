@@ -322,6 +322,19 @@ public class ActivationFlowTests
         Assert.False(Directory.Exists(install.Dir) && Directory.EnumerateFileSystemEntries(install.Dir).Any());
     }
 
+    [Theory]
+    [InlineData(LicenseTypes.Trial, true)]     // a trial says from its first day that it ends
+    [InlineData(LicenseTypes.Demo, false)]
+    public async Task Only_a_trial_warns_from_its_first_day(string type, bool warns)
+    {
+        var (install, vendor, _) = await Activated(type, new DateTimeOffset(2027, 11, 1, 0, 0, 0, TimeSpan.Zero));
+        using var _1 = install; using var _2 = vendor;
+        install.Time.Set(vendor.Time.GetUtcNow());
+        var status = await install.Manager.CheckAsync(CheckReason.Periodic);
+        Assert.Equal(warns ? LicenseState.ActiveWarning : LicenseState.Active, status.State);
+        Assert.Equal(warns, status.Reasons.Contains(LicenseReasons.Expiring));
+    }
+
     [Fact]
     public async Task Update_entitlement_follows_updates_until()
     {

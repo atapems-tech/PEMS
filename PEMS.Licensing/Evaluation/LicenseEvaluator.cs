@@ -58,7 +58,7 @@ public static class LicenseEvaluator
                 else if (licence.Validity.NotAfter is { } end)
                 {
                     if (now >= end) Raise(LicenseState.Restricted, LicenseReasons.Expired);
-                    else if ((end - now).TotalDays <= settings.WarningDays) Raise(LicenseState.ActiveWarning, LicenseReasons.Expiring);
+                    else if (licence.Type == LicenseTypes.Trial || (end - now).TotalDays <= settings.WarningDays) Raise(LicenseState.ActiveWarning, LicenseReasons.Expiring);
                 }
             }
 
