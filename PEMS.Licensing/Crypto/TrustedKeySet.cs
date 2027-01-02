@@ -37,6 +37,18 @@ public sealed class TrustedKeySet
     /// <summary>The licence keys compiled into this assembly (empty until the real public key exists, plan row #107).</summary>
     public static TrustedKeySet LoadEmbedded() => new(EmbeddedKeys("trusted-keys.json"));
 
+    /// <summary>The keys this program accepts a licence of: <see cref="LoadEmbedded"/>, and in a development build also the developer's own key, whose name
+    /// begins with <c>dev-</c> (docs/guidelines/05).</summary>
+    public static TrustedKeySet OfThisBuild()
+    {
+#if DEVELOPMENT_KEY
+        const string own = "development-keys.json";
+        if (typeof(TrustedKeySet).Assembly.GetManifestResourceInfo("PEMS.Licensing." + own) is not null)
+            return new(EmbeddedKeys("trusted-keys.json").Concat(EmbeddedKeys(own).Where(k => k.KeyId.StartsWith("dev-", StringComparison.Ordinal))));
+#endif
+        return LoadEmbedded();
+    }
+
     internal static IReadOnlyList<TrustedKey> EmbeddedKeys(string name)
     {
         using var stream = typeof(TrustedKeySet).Assembly.GetManifestResourceStream("PEMS.Licensing." + name)

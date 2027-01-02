@@ -9,7 +9,7 @@
     "en": "Whether the Productivity and transformation module is switched on in this installation. With enabled false every definition whose key starts with \"productivity-\" or \"productivity.\" is hidden; nothing is deleted. Its data lives in the 25 models productivity.x (schema [productivity]), and six flows run the models assessment, benchmark, change-need, program, project and saving."
   },
   "payload": {
-    "module": { "slug": "productivity", "enabled": true },
+    "module": { "slug": "productivity", "enabled": true, "license": "productivity" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "menu": { "title": { "en": "Productivity and transformation", "fa": "بهره‌وری و تحول" }, "icon": "bi-graph-up-arrow", "order": 640, "hidden": true },
     "permissions": {

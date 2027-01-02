@@ -92,6 +92,7 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
         log.LogWarning("{User} restores the backup {Backup}; the program is closed until it is done.", by, backup);
         start.Restores();
         await CloseAsync();
+        await services.GetRequiredService<LicenceChecker>().ExpectRestoreAsync(backup);
         StartAgain(await services.GetRequiredService<BackupStore>().RestoreAsync(backup, by));
     }
 

@@ -28,7 +28,9 @@ public sealed class RequestValidator
         _transferCap = transferCap;
     }
 
-    public ValidationReport Validate(string? text, DateTimeOffset now)
+    /// <param name="customerRef">The client the operator chose; left out, the one the request names or the one this installation belongs to in the ledger.</param>
+    /// <param name="test">A test installation of the client: it is no transfer.</param>
+    public ValidationReport Validate(string? text, DateTimeOffset now, string? customerRef = null, bool test = false)
     {
         var items = new List<CheckItem>();
         var parsed = SignedFileCodec.Parse(text, FileFormats.Request);
@@ -55,15 +57,20 @@ public sealed class RequestValidator
         else
             items.Add(new("signature", CheckStatus.Pass, "Install-key signature verifies (proves integrity, not the customer's identity)."));
 
+        p = p with { Customer = p.Customer with { CustomerRef = ClientOf(p, customerRef) } };
         CheckRequest(p, items, now);
         CheckCustomer(p, items);
         CheckInstall(p, items);
+        if (p.RequestType == RequestTypes.Transfer) items.Add(TransferCheck(p.Customer.CustomerRef, test));
         items.Add(p.Fingerprint.Virtualization != "none"
             ? new("virtualization", CheckStatus.Warn, $"Virtualisation detected: {p.Fingerprint.Virtualization}. Apply the VM/Docker policy (extra protection, EULA clause).")
             : new("virtualization", CheckStatus.Pass, "Physical machine."));
 
         return new ValidationReport(p, file.PayloadBytes, items);
     }
+
+    private string ClientOf(RequestPayload p, string? chosen)
+        => new[] { chosen, p.Customer.CustomerRef, _ledger.LastOf(p)?.CustomerRef }.FirstOrDefault(r => !string.IsNullOrWhiteSpace(r)) ?? "";
 
     // the type, the nonce and the time of the request
     private void CheckRequest(RequestPayload p, List<CheckItem> items, DateTimeOffset now)
@@ -72,10 +79,10 @@ public sealed class RequestValidator
             items.Add(new("request_type", CheckStatus.Fail, $"Unknown request type '{p.RequestType}'."));
         if (string.IsNullOrWhiteSpace(p.Nonce) || p.Nonce.Length < 16)
             items.Add(new("nonce", CheckStatus.Fail, "The nonce is missing or too short."));
-        else if (_ledger.NonceSeen(p.Nonce))
-            items.Add(new("nonce", CheckStatus.Fail, "This request nonce was already used. Ask the customer for a new request."));
+        else if (_ledger.AnswerTo(p.Nonce) is { } given)
+            items.Add(new("nonce", CheckStatus.Fail, $"This key has its licence already: {given.LicenceId}."));
         else
-            items.Add(new("nonce", CheckStatus.Pass, "Nonce not seen before."));
+            items.Add(new("nonce", CheckStatus.Pass, "This key has no licence yet."));
 
         if (p.CreatedUtc > now.AddMinutes(MaxFutureMinutes))
             items.Add(new("created", CheckStatus.Fail, "The request is dated in the future."));
@@ -89,7 +96,9 @@ public sealed class RequestValidator
     private void CheckCustomer(RequestPayload p, List<CheckItem> items)
     {
         var customer = _ledger.GetCustomer(p.Customer.CustomerRef);
-        items.Add(customer is null
+        items.Add(p.Customer.CustomerRef.Length == 0
+            ? new("customer", CheckStatus.Pass, "Choose the client of this installation.")
+            : customer is null
             ? new("customer", CheckStatus.Fail, $"Customer reference '{p.Customer.CustomerRef}' is not in the register. Add the customer after verifying identity (procedure #123).")
             : new("customer", CheckStatus.Pass, $"Customer '{customer.Name}'. Confirm the identity of the requester before issuing."));
 
@@ -112,23 +121,26 @@ public sealed class RequestValidator
     {
         var witness = _ledger.WitnessFor(p.Install.InstallId);
         if (witness is not null && p.Seal.Counter < witness.MaxCounter && p.RequestType != RequestTypes.Restore)
-            items.Add(new("witness", CheckStatus.Warn, $"Counter {p.Seal.Counter} is behind the highest seen for this install ({witness.MaxCounter}): possible snapshot restore. Ask the customer for a restore request."));
+            items.Add(new("witness", CheckStatus.Warn, $"Counter {p.Seal.Counter} is behind the highest seen for this install ({witness.MaxCounter}): possibly an older copy of the server runs again. Clear it up with the client."));
         else if (witness is not null && p.Seal.Counter < witness.MaxCounter)
             items.Add(new("witness", CheckStatus.Pass, $"Restore request: counter {p.Seal.Counter} is behind the ledger value {witness.MaxCounter}, as expected after a restore."));
         else
             items.Add(new("witness", CheckStatus.Pass, "Counter is consistent with the ledger."));
 
-        var clones = _ledger.CloneCandidates(p.Install.InstallId, p.Fingerprint.FpHash, p.Customer.CustomerRef);
+        var clones = p.Customer.CustomerRef.Length == 0 ? [] : _ledger.CloneCandidates(p.Install.InstallId, p.Fingerprint.FpHash, p.Customer.CustomerRef);
         items.Add(clones.Count == 0
             ? new("clone_flags", CheckStatus.Pass, "No other licence shares this fingerprint or Install ID under another customer.")
             : new("clone_flags", CheckStatus.Warn, "Possible clone: " + string.Join(", ", clones.Select(c => $"{c.LicenceId} ({c.CustomerRef})")) + "."));
 
-        if (p.RequestType == RequestTypes.Transfer)
-        {
-            var count = _ledger.Licences(p.Customer.CustomerRef).Where(l => l.RequestType == RequestTypes.Transfer && l.Status != "revoked").Select(l => l.TransferCount).DefaultIfEmpty(0).Max();
-            items.Add(count >= _transferCap
-                ? new("transfer_cap", CheckStatus.Warn, $"Transfer count {count} has reached the cap {_transferCap}: manual approval required (operator note).")
-                : new("transfer_cap", CheckStatus.Pass, $"Transfers so far {count} of {_transferCap}."));
-        }
+    }
+
+    private CheckItem TransferCheck(string customerRef, bool test)
+    {
+        if (test) return new("transfer_cap", CheckStatus.Pass, "A test installation is not counted as a transfer.");
+        var count = _ledger.Licences(customerRef).Where(l => l is { RequestType: RequestTypes.Transfer, Test: false } && l.Status != "revoked")
+            .Select(l => l.TransferCount).DefaultIfEmpty(0).Max();
+        return count >= _transferCap
+            ? new("transfer_cap", CheckStatus.Warn, $"Transfer count {count} has reached the cap {_transferCap}: manual approval required (operator note).")
+            : new("transfer_cap", CheckStatus.Pass, $"Transfers so far {count} of {_transferCap}.");
     }
 }

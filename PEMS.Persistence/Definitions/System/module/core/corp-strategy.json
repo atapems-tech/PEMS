@@ -9,7 +9,7 @@
     "en": "Whether the Strategic management module is switched on in this installation. With enabled false every definition whose key starts with \"corp-strategy-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "corp-strategy", "enabled": true },
+    "module": { "slug": "corp-strategy", "enabled": true, "license": "corp-strategy" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "decision-of-the-council": [

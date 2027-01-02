@@ -1,108 +1,164 @@
 @page
+@using PEMS.Licensing.Evaluation
+@using PEMS.Licensing.Formats
 @model IssueModel
 @{ ViewData["Title"] = "Issue"; }
-<h1>Issue a licence</h1>
+<h1>Make a licence</h1>
 @if (Model.Error is not null) { <p class="fail">@Model.Error</p> }
-@if (Model.Report is null)
+@if (Model.Report is not { } report)
 {
     <form method="post" asp-page-handler="Validate" enctype="multipart/form-data" class="card">
-        <label for="file">Customer request (.pemsreq)</label>
-        <input id="file" name="file" type="file" required accept=".pemsreq" />
-        <p><button type="submit">Validate request</button></p>
+        <label for="key">Key of the installation (paste it here)</label>
+        <textarea id="key" name="key" rows="6"></textarea>
+        <label for="file">or its request file (.pemsreq)</label>
+        <input id="file" name="file" type="file" accept=".pemsreq" />
+        <p><button type="submit">Continue</button></p>
     </form>
+    return;
 }
-else
+@if (report.Payload is { } p)
 {
-    <h2>Request checks</h2>
+    <p class="card">@(Model.Last is { } last ? $"Known installation, last licence {last.LicenceId} ({last.Status})" : "New installation") &middot; asks for: <strong>@p.RequestType</strong>
+        &middot; PEMS @p.Product.Version &middot; installed @LicenseDates.ToJalaliString(p.Install.InstallTimeUtc)
+        &middot; server <code>@p.Fingerprint.FpHash[..8]</code> (@p.Fingerprint.Platform) &middot; installation <code>@p.Install.InstallId</code></p>
+}
+@if (Model.Given is { } given)
+{
+    <form method="post" asp-page-handler="Again" class="card">
+        <input type="hidden" name="requestText" value="@Model.RequestText" />
+        <p>This key has its licence already: <strong>@given.LicenceId</strong> for @given.CustomerRef, made on @LicenseDates.ToJalaliString(given.IssuedUtc).</p>
+        <p><button type="submit">Download the same file again</button></p>
+        <p>Was it made with a mistake? Revoke it on the page <a asp-page="/Ledger" asp-route-customer="@given.CustomerRef">Ledger</a>; then this key can get another one.</p>
+    </form>
+    return;
+}
+<details open="@(report.HasWarnings || report.HasFailures)">
+    <summary>Checks: @(report.HasFailures ? "no licence can be made" : report.HasWarnings ? "look at the warnings" : "all right")</summary>
     <table>
         <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
-        <tbody>@foreach (var i in Model.Report.Items) { <tr><td>@i.Name</td><td class="@i.Status.ToString().ToLowerInvariant()">@i.Status</td><td>@i.Message</td></tr> }</tbody>
+        <tbody>@foreach (var i in report.Items) { <tr><td>@i.Name</td><td class="@i.Status.ToString().ToLowerInvariant()">@i.Status</td><td>@i.Message</td></tr> }</tbody>
     </table>
-    @if (Model.Report.Payload is { } p)
-    {
-        <div class="card">
-            <p>Customer <strong>@p.Customer.CustomerRef</strong> (order @p.Customer.OrderRef) &middot; type <strong>@p.RequestType</strong> &middot; Install <code>@p.Install.InstallId</code> (installed @p.Install.InstallTimeUtc.ToString("u"))
-               &middot; fingerprint <code>@p.Fingerprint.FpHash[..8]</code> (@p.Fingerprint.Platform, @p.Fingerprint.Virtualization) &middot; PEMS @p.Product.Version &middot; counter @p.Seal.Counter</p>
-        </div>
-    }
-    @if (!Model.Report.HasFailures)
-    {
-        <form method="post" asp-page-handler="Issue" class="card">
-            <input type="hidden" name="requestText" value="@Model.RequestText" />
-            <h2>Licence terms</h2>
-            <label for="edition">Edition</label><input id="edition" name="edition" required />
-            <label for="modules">Modules (comma separated)</label><input id="modules" name="modules" />
-            <label for="sites">Sites limit (leave empty for none; there is no user limit)</label><input id="sites" name="sites" type="number" min="1" />
-            <label for="type">Type</label>
-            <select id="type" name="type"><option>lifetime</option><option>term</option><option>trial</option><option>demo</option></select>
-            <label for="notBefore">Start (Jalali yyyy/mm/dd; empty = now)</label><input id="notBefore" name="notBefore" placeholder="1405/08/05" />
-            <label for="notAfter">End (Jalali yyyy/mm/dd, valid through that day; term, trial, demo)</label><input id="notAfter" name="notAfter" placeholder="1406/08/04" />
-            <label for="updatesUntil">Maintenance until (Jalali yyyy/mm/dd, optional)</label><input id="updatesUntil" name="updatesUntil" />
-            <label>Allowed deployment</label>
-            <label><input type="checkbox" name="deployment" value="physical" @(Model.Report.Payload!.Fingerprint.Virtualization == "none" ? "checked" : "") /> physical</label>
-            <label><input type="checkbox" name="deployment" value="vm" @(Model.Report.Payload!.Fingerprint.Virtualization is not ("none" or "container") ? "checked" : "") /> vm</label>
-            <label><input type="checkbox" name="deployment" value="container" @(Model.Report.Payload!.Fingerprint.Virtualization == "container" ? "checked" : "") /> container</label>
-            <label for="note">Operator note @(Model.Report.HasWarnings ? "(required: the request has warnings)" : "(optional)")</label>
-            <input id="note" name="note" maxlength="500" @(Model.Report.HasWarnings ? "required" : "") />
-            <label for="keyId">Signing key</label>
-            <select id="keyId" name="keyId">@foreach (var k in Model.Keys.List()) { <option>@k.KeyId</option> }</select>
-            <label for="passphrase">Key passphrase (not stored)</label><input id="passphrase" name="passphrase" type="password" required autocomplete="off" />
-            <p><button type="submit">Sign and issue</button></p>
-        </form>
-    }
-}
+</details>
+@if (report.HasFailures) { return; }
+<form method="post" asp-page-handler="Issue" class="card">
+    <input type="hidden" name="requestText" value="@Model.RequestText" />
+    <h2>Who and where</h2>
+    <label asp-for="Form.CustomerRef">Client</label>
+    <select asp-for="Form.CustomerRef">
+        <option value="">a new client, named below</option>
+        @foreach (var c in Model.Customers) { <option value="@c.CustomerRef">@c.Name (@c.CustomerRef)</option> }
+    </select>
+    <label asp-for="Form.NewClient">Name of a new client</label><input asp-for="Form.NewClient" maxlength="200" />
+    <label asp-for="Form.Site">Name of the server, as you know it (a test installation has its own)</label><input asp-for="Form.Site" required maxlength="100" />
+    <label><input asp-for="Form.Test" /> Test installation of this client: not counted as a transfer</label>
+    <h2>Licence</h2>
+    <label asp-for="Form.Type">Kind</label>
+    <select asp-for="Form.Type"><option value="lifetime">without an end</option><option value="term">until a day</option><option value="trial">trial</option><option value="demo">demo</option></select>
+    <label asp-for="Form.NotAfter">Last day (Jalali yyyy/mm/dd; empty for a licence without an end)</label><input asp-for="Form.NotAfter" placeholder="1406/08/04" />
+    <p class="all"><input asp-for="Form.AllModules" /> <label asp-for="Form.AllModules">All modules</label></p>
+    <fieldset class="chosen">
+        <legend>Only these modules</legend>
+        @foreach (var m in ModuleName.All) { <label><input type="checkbox" name="Form.Modules" value="@m.Name" checked="@Model.Form.Modules.Contains(m.Name)" /> @m.Title</label> }
+        <label asp-for="Form.OtherModules">Modules that are not in this list (their licence names, comma separated)</label><input asp-for="Form.OtherModules" />
+    </fieldset>
+    <details>
+        <summary>More</summary>
+        <label asp-for="Form.Edition">Edition</label><input asp-for="Form.Edition" />
+        <label asp-for="Form.NotBefore">First day (Jalali; empty = now)</label><input asp-for="Form.NotBefore" placeholder="1405/08/05" />
+        <label asp-for="Form.UpdatesUntil">New versions until (Jalali, optional)</label><input asp-for="Form.UpdatesUntil" />
+        <label asp-for="Form.ModuleUpdates">New versions of single modules until (module=Jalali day, comma separated, optional)</label><input asp-for="Form.ModuleUpdates" placeholder="supply=1406/08/04" />
+        <label asp-for="Form.Sites">Sites limit (empty for none; there is no user limit)</label><input asp-for="Form.Sites" min="1" />
+        <fieldset>
+            <legend>It may run on</legend>
+            @foreach (var (kind, title) in new[] { ("physical", "a server of its own"), ("vm", "a virtual machine"), ("container", "a container") })
+            {
+                <label><input type="checkbox" name="Form.Deployment" value="@kind" checked="@Model.Form.Deployment.Contains(kind)" /> @title</label>
+            }
+        </fieldset>
+        <label asp-for="Form.KeyId">Signing key</label>
+        <select asp-for="Form.KeyId">@foreach (var k in Model.Keys.List()) { <option value="@k.KeyId">@k.KeyId</option> }</select>
+    </details>
+    <h2>Sign</h2>
+    <label asp-for="Form.Note">Note @(report.HasWarnings ? "(say why the warnings are all right)" : "(optional)")</label>
+    <input asp-for="Form.Note" maxlength="500" required="@report.HasWarnings" />
+    <label for="passphrase">Passphrase of the key (not stored)</label><input id="passphrase" name="passphrase" type="password" required autocomplete="off" />
+    <p><button type="submit">Make the licence and download it</button></p>
+</form>
 @functions {
     public class IssueModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
-        public VendorKeyStore Keys { get; }
         private readonly RequestValidator _validator;
         private readonly LicenseIssuer _issuer;
         private readonly VendorSettings _settings;
+        private readonly Ledger _ledger;
+        private readonly ClientLedger _clients;
         private readonly TimeProvider _time;
+        public VendorKeyStore Keys { get; }
+        public IReadOnlyList<CustomerRow> Customers => _ledger.Customers();
+        [Microsoft.AspNetCore.Mvc.BindProperty] public LicenceForm Form { get; set; } = new();
         public ValidationReport? Report { get; private set; }
+        public LedgerRow? Last { get; private set; }
+        public LedgerRow? Given { get; private set; }
         public string? RequestText { get; private set; }
         public string? Error { get; private set; }
 
-        public IssueModel(VendorKeyStore keys, RequestValidator validator, LicenseIssuer issuer, VendorSettings settings, TimeProvider time)
-        { Keys = keys; _validator = validator; _issuer = issuer; _settings = settings; _time = time; }
+        public IssueModel(VendorKeyStore keys, RequestValidator validator, LicenseIssuer issuer, VendorSettings settings, Ledger ledger, ClientLedger clients, TimeProvider time)
+            => (Keys, _validator, _issuer, _settings, _ledger, _clients, _time) = (keys, validator, issuer, settings, ledger, clients, time);
 
-        public async Task OnPostValidateAsync(Microsoft.AspNetCore.Http.IFormFile file)
+        public async Task OnPostValidateAsync(string? key, Microsoft.AspNetCore.Http.IFormFile? file)
         {
-            if (file.Length > PEMS.Licensing.Formats.FileFormats.MaxRequestBytes) { Error = "File too large."; return; }
-            using var reader = new StreamReader(file.OpenReadStream());
-            RequestText = await reader.ReadToEndAsync();
-            Report = _validator.Validate(RequestText, _time.GetUtcNow());
+            if (file is null && string.IsNullOrWhiteSpace(key)) { Error = "Paste the key or choose its file."; return; }
+            if (file?.Length > FileFormats.MaxRequestBytes) { Error = "File too large."; return; }
+            using var reader = file is null ? null : new StreamReader(file.OpenReadStream());
+            Check(reader is null ? key! : await reader.ReadToEndAsync());
+            if (Report?.Payload is { } request)
+                Form = LicenceForm.For(request, Last, _clients.Deployments().FirstOrDefault(d => d.InstallId is { } id && id == Last?.InstallId)?.Site);
         }
 
-        public Microsoft.AspNetCore.Mvc.IActionResult OnPostIssue(string requestText, string edition, string? modules, int? sites, string type,
-            string? notBefore, string? notAfter, string? updatesUntil, string[] deployment, string? note, string keyId, string passphrase)
+        public Microsoft.AspNetCore.Mvc.IActionResult OnPostIssue(string requestText, string passphrase)
         {
-            var now = _time.GetUtcNow();
-            DateTimeOffset? Parse(string? s, bool end)
-            {
-                if (string.IsNullOrWhiteSpace(s)) return null;
-                if (!PEMS.Licensing.Evaluation.LicenseDates.TryParseJalali(s, out var y, out var m, out var d)) throw new FormatException($"'{s}' is not a Jalali date (yyyy/mm/dd).");
-                return end ? PEMS.Licensing.Evaluation.LicenseDates.EndOfJalaliDayUtc(y, m, d) : PEMS.Licensing.Evaluation.LicenseDates.StartOfJalaliDayUtc(y, m, d);
-            }
-
             try
             {
-                var options = new IssueOptions(edition.Trim(),
-                    (modules ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
-                    sites is null ? new Dictionary<string, int>() : new Dictionary<string, int> { ["sites"] = sites.Value },
-                    type, Parse(notBefore, false) ?? now, Parse(notAfter, true), Parse(updatesUntil, true), deployment.ToList(), note);
-                using var signer = Keys.Unlock(keyId, passphrase);
-                var result = _issuer.Issue(requestText, options, signer, _settings.OperatorName);
-                if (!result.Issued) { Report = result.Report; RequestText = requestText; Error = result.Error; return Page(); }
-                return File(System.Text.Encoding.UTF8.GetBytes(result.FileText!), "application/octet-stream", result.LicenceId + ".pemslic");
+                var now = _time.GetUtcNow();
+                var options = Form.ToOptions(now);
+                using var signer = Keys.Unlock(Form.KeyId ?? "", passphrase);
+                if (!string.IsNullOrWhiteSpace(Form.NewClient))
+                    (Form.CustomerRef, Form.NewClient) = (_ledger.ClientNamed(Form.NewClient, _settings.OperatorName, now).CustomerRef, null);
+                var result = _issuer.Issue(requestText, options with { CustomerRef = Form.CustomerRef }, signer, _settings.OperatorName);
+                if (result.Issued)
+                {
+                    var version = result.Report.Payload!.Product.Version;
+                    if (!string.IsNullOrWhiteSpace(Form.Site) && ProductListFile.IsVersion(version))
+                        _clients.Licensed(_ledger.GetLicence(result.LicenceId!)!, Form.Site, version, _settings.OperatorName);
+                    return Licence(result.LicenceId!, result.FileText!);
+                }
+                Error = result.Error;
             }
             catch (Exception ex) when (ex is FormatException or System.Security.Cryptography.CryptographicException or FileNotFoundException)
             {
-                Report = _validator.Validate(requestText, now);
-                RequestText = requestText;
-                Error = ex is System.Security.Cryptography.CryptographicException ? "Wrong passphrase." : ex.Message;
-                return Page();
+                Error = ex switch { FormatException => ex.Message, FileNotFoundException => "Make a licence key on the page Keys first.", _ => "Wrong passphrase." };
             }
+            Check(requestText);
+            if (Given is not null) Error = null;   // the button was pressed twice
+            ModelState.Clear();                    // show the form as it stands now
+            return Page();
         }
+
+        public Microsoft.AspNetCore.Mvc.IActionResult OnPostAgain(string requestText)
+        {
+            Check(requestText);
+            return Given is { } given ? Licence(given.LicenceId, _issuer.GiveAgain(given, _settings.OperatorName)) : Page();
+        }
+
+        private void Check(string requestText)
+        {
+            RequestText = requestText;
+            Report = _validator.Validate(requestText, _time.GetUtcNow(), Form.CustomerRef, Form.Test);
+            Given = _issuer.GivenFor(Report);
+            Last = Report.Payload is { } request ? _ledger.LastOf(request) : null;
+        }
+
+        private Microsoft.AspNetCore.Mvc.FileContentResult Licence(string id, string text)
+            => File(System.Text.Encoding.UTF8.GetBytes(text), "application/octet-stream", id + ".pemslic");
     }
 }

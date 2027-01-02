@@ -198,6 +198,13 @@ Refer to checks, do not copy them. Screens: [README.md](../../README.md) "Manual
 
 - `Licensing__*` stands in every `env/*.env`; `Licensing__Enforce` stays `false` until the rollout ([chapter 04](04-platform-direction.md) section 5).
 - `tools/PemsVendorTool` runs on an owner's computer only, on the loopback address, with its own `vendor.env` (from `vendor.env.example`, named by `VENDOR_ENV_FILE`).
+- **Try the licence on your own computer** (SCRUM-399). You use a key of your own, never the key of the owner:
+  1. Start the vendor tool with a folder of your own. On the page **Keys** make a licence key named `dev-<your name>`.
+  2. Save the text under "Public keys for the product" as `PEMS.Licensing/Crypto/development-keys.json`. Git ignores the file.
+  3. Build PEMS and start it with the variable `Licensing__Enforce=true`. Change no file in `env/`.
+  4. Sign in as system administrator, copy the key of the page **Licence**, make the licence in the vendor tool and upload the file.
+  5. Without the variable nothing is checked again.
+- A release always checks and knows no `dev-` key: `Release.ps1` builds it without the file and the code that reads it, and `scan.py` stops a program that has one.
 
 ## Cloud sessions
 

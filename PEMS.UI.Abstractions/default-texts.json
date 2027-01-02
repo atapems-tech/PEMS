@@ -1058,6 +1058,14 @@
       "en": "See there that {1} MB are free.",
       "fa": "آنجا ببینید که {1} مگابایت خالی باشد."
     },
+    "environment.database.others.note": {
+      "en": "Another installation works with this database: {0}.",
+      "fa": "نصب دیگری با این پایگاه داده کار می‌کند: {0}."
+    },
+    "environment.database.others.note.do": {
+      "en": "Stop one of them; each installation needs its own database.",
+      "fa": "یکی از آن‌ها را متوقف کنید؛ هر نصب پایگاه داده‌ی خودش را لازم دارد."
+    },
     "environment.database.setting.stop": {
       "en": "No database is set.",
       "fa": "پایگاه داده‌ای تنظیم نشده است."
@@ -1423,6 +1431,63 @@
     "backup.restore.NeedsHelp": {
       "en": "{0}: {1} could not be restored, and neither could the state before it. {2}",
       "fa": "{0}: نه {1} بازگردانده شد و نه وضعیت پیش از آن. {2}"
+    },
+    "licence.readOnly": {
+      "en": "The licence allows no changes now. Everything can still be read and exported. A system administrator finds the next step on the page Licence.",
+      "fa": "مجوز اکنون اجازه‌ی تغییر نمی‌دهد. همه‌چیز همچنان خوانده می‌شود و خروجی گرفته می‌شود. مدیر سامانه گام بعدی را در صفحه‌ی «مجوز» می‌بیند."
+    },
+    "licence.reason.no_licence": {
+      "en": "No licence is installed yet.",
+      "fa": "هنوز مجوزی نصب نشده است."
+    },
+    "licence.reason.seal_invalid": {
+      "en": "The data of the licence on this server cannot be read. Send the key below to your supplier.",
+      "fa": "داده‌ی مجوز روی این سرور خوانده نمی‌شود. کلید زیر را برای فروشنده بفرستید."
+    },
+    "licence.reason.restore_suspected": {
+      "en": "The installation was restored from an older copy. Send the key below to your supplier.",
+      "fa": "این نصب از نسخه‌ای قدیمی‌تر بازگردانده شده است. کلید زیر را برای فروشنده بفرستید."
+    },
+    "licence.reason.restore_grace_expired": {
+      "en": "The time to renew the licence after the restore is over.",
+      "fa": "مهلت تازه کردن مجوز پس از بازگردانی تمام شده است."
+    },
+    "licence.reason.fingerprint_invalid": {
+      "en": "The licence belongs to another server. Send the key below to your supplier.",
+      "fa": "این مجوز برای سرور دیگری است. کلید زیر را برای فروشنده بفرستید."
+    },
+    "licence.reason.fingerprint_degraded": {
+      "en": "Much of this server has changed since the licence was made. Ask your supplier for a new one with the key below.",
+      "fa": "بخش زیادی از این سرور پس از ساخت مجوز تغییر کرده است. با کلید زیر از فروشنده مجوز تازه بخواهید."
+    },
+    "licence.reason.fingerprint_drift": {
+      "en": "A part of this server has changed since the licence was made.",
+      "fa": "بخشی از این سرور پس از ساخت مجوز تغییر کرده است."
+    },
+    "licence.reason.not_yet_valid": {
+      "en": "The licence begins on a later day.",
+      "fa": "مجوز از روز دیگری آغاز می‌شود."
+    },
+    "licence.reason.expired": {
+      "en": "The licence has ended.",
+      "fa": "مجوز به پایان رسیده است."
+    },
+    "licence.reason.expiring": {
+      "en": "The licence ends soon.",
+      "fa": "پایان مجوز نزدیک است."
+    },
+    "licence.reason.clock_backward": {
+      "en": "The clock of the server is behind. Set its date and time.",
+      "fa": "ساعت سرور عقب است. تاریخ و ساعت آن را تنظیم کنید."
+    },
+    "licence.reason.licence_unverifiable": {
+      "en": "The installed licence cannot be read. Upload the licence file again.",
+      "fa": "مجوز نصب‌شده خوانده نمی‌شود. فایل مجوز را دوباره بارگذاری کنید."
+    },
+    "licence.ends.title": { "en": "The licence of PEMS ends soon", "fa": "مجوز PEMS رو به پایان است" },
+    "licence.ends.message": {
+      "en": "Days left: {0}. Open the page Licence, copy the key, send it to your supplier and upload the file you get back.",
+      "fa": "روزهای باقی‌مانده: {0}. صفحه‌ی مجوز را باز کنید، کلید را کپی کنید، برای فروشنده بفرستید و فایلی را که می‌گیرید بارگذاری کنید."
     },
     "start.starting": {
       "en": "PEMS is starting.",

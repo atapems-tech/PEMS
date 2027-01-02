@@ -4,7 +4,7 @@ Status: **DRAFT for approval by Member A** - Jira SCRUM-26, plan row #339 - 2026
 Scope: the design of rows #98-#106, and it fixes the formats that #108, #115, #116, #161, #170 and #341-#349 also use. The first implementation of this design is in the repository **behind the flag `Licensing__Enforce=false`** (section 14): nothing is checked or blocked in any environment until the rollout tasks switch it on.
 Every example value in this file is obviously fake (`FAKE...`, `0000...`). No real key, signature, serial or licence appears here, and none may be added (rule 10).
 
-Terms: **decided** = recorded in the plan (#96, #97, Licensing Design sheet, Instructions). **Recommended** = this document's proposal, needs Member A's approval. **Open** = listed in section 12 with a suggested owner. Nothing marked recommended is a decision yet.
+Terms: **decided** = recorded in the plan (#96, #97, Licensing Design sheet, Instructions). **Recommended** = this document's proposal, needs Member A's approval. Section 12 holds the questions with the answer in use.
 
 ## 1. Decided constraints and design principles
 
@@ -154,6 +154,8 @@ The record is **signed** with the install key (proves it was produced by this in
 | Linux with physical TPM | TPM 2.0 key through the resource manager | As Windows with TPM |
 | Linux, Docker, no TPM | key file in the seal directory, mode 0600 | Casual-copy only |
 
+Each installation of a server has its own key and seal, by its name (`PEMS_INSTANCE`, without one `PEMS`): the CNG key `PEMS-Install-Key[-<name>]`, and the folder `seal` of its data folder. A key that exists is used again and never written over. An installation has one database: another one that works with it is told in the log of the start, on the page of the server checks and on the licence page, which then gives no key for a database of the other.
+
 Consequences, stated plainly so #99's requirement ("copying a disk to other hardware cannot open the seal") is evaluated against the real platform:
 
 - With a TPM the requirement holds cryptographically.
@@ -169,6 +171,7 @@ Consequences, stated plainly so #99's requirement ("copying a disk to other hard
 | Observation | Meaning | Action |
 |---|---|---|
 | all equal, chain head equal | normal | continue |
+| the seal says that the own page restores a backup | the way back of the program itself (the page of the backups) | the seal of now goes into the restored database, no alarm; the next write of the seal ends it |
 | one store lags by exactly 1 | interrupted two-phase write | repair from the greater store, record `seal_repair` |
 | any store lower than another by 2 or more, or `audit_head` not on the other store's chain | **restore suspected** (DB restored from backup, file restored, or one store copied) | event `restore_suspected`, state `RestoreSuspected` (7.2), re-activation required |
 | a store missing or unreadable | tamper or new volume | same as above |
@@ -257,9 +260,11 @@ Payload (all times UTC ISO-8601, all hashes base64url):
 | `nonce` | 128 random bits, new for every request; the vendor rejects a nonce it has already used; the licence is bound to it |
 | `previous_licence_id` | required for every type except `activation` |
 | `reason` | free text, optional, length capped, no personal data |
-| `customer.customer_ref`, `order_ref` | entered by the administrator in the UI; **unverified claim**, the vendor checks it against its register |
+| `customer.customer_ref`, `order_ref` | empty in a request of the product: the vendor chooses the client, or the ledger knows it from the installation |
 | `seal.counter`, `audit_head` | the vendor-witness values (section 4.4) |
 | `eula` | the accepted version and time (from the seal) |
+
+**The key to copy** is the same request as one line: `format.version.algorithm.key_id.payload.signature`. The vendor tool reads both, also when a mail program broke the line. The request stays the same until a licence for it is installed; the program chooses its kind from the state (no licence: `activation`; other hardware: `transfer`; after a restore: `restore`; a changed signal: `refresh`; else `renewal`).
 
 The request contains the signal **hashes list**, not only `fp_hash`, because the licence must store the per-signal baseline for the tolerance rule (3.2).
 
@@ -303,6 +308,7 @@ Signed by the **vendor Ed25519 key**; verified in the product with an embedded p
 | `validity` | instants in UTC. The vendor UI takes a **Jalali date** and stores the exclusive end instant at the end of that day in `Asia/Tehran` (use the time-zone database, not a hard-coded offset); the UI displays Jalali. Boundary tests per #102 |
 | `grant.limits` | sites and module limits only; **no `users` field exists** (C3). Limit values come from the Supportability Matrix (rule 21), never invented in code |
 | `maintenance.updates_until` | the entitlement to receive builds released up to this date (perpetual licence plus annual maintenance, CV_UPDENT). Checked when an update package is applied (#170), not by stopping a running product |
+| `maintenance.modules` | optional list of `module` and `updates_until`: the end of the updates of one module when it is not the one above |
 | `binding` | the licence is valid only for this `install_id` + `install_pub_hash`, and for a fingerprint that passes the tolerance rule against the listed signals. `request_nonce` and `request_hash` tie it to exactly one request, so a licence for request A never validates on install B (#101 test) |
 | `issue_seq` | gapless counter from the vendor ledger (#106 requirement) |
 | `supersedes` | `licence_id` replaced by this one (renewal, refresh, transfer); the product keeps only the newest accepted licence per Install ID |
@@ -324,9 +330,10 @@ Why Ed25519: short keys and signatures, deterministic signing (no per-signature 
 
 Everything below is browser UI (C9); the CLI is optional.
 
-- **Licence page** (always-free surface): state, expiry (Jalali and Gregorian per product defaults), `fp_hash` short form, request type buttons (Request activation, Renew, Refresh, Request transfer, Restore after backup), download `.pemsreq`, upload `.pemslic` or `.pemslic.zip`, result with the distinct reason code translated through localization keys, restart handling after a successful upload.
-- **Upload pipeline:** size and type check; parse; verify signature; check nonce / request_hash against a **pending request** stored in the DB (so a licence for an old request cannot be replayed); check install match; fingerprint tolerance; `supersedes`; write seal; append event; apply state; schedule the automatic restart (customer need, Lessons 8).
-- **First run** (#109, #169): a fresh install with no ready DB shows the licence page first (in-memory rate limiting, no DB dependency), then administrator creation, then database preparation. First-run pages are reachable only from the server itself or with a one-time token shown by the graphical installer, never by reading a console log. The seal must therefore be creatable **before** the database exists: S-FILE is written first and S-DB is written when the database is ready (the two-phase order of 4.4 is reversed only for this step, and the check treats "S-DB not yet created" as normal until setup completes).
+- **Licence page** (`core.license`, always free, for a system administrator): the state in words with the reason, the last day, the days left, the end of the updates, the number of the installation and of the machine; the **key of this installation** as text with "Copy" and "Download"; the button "Upload the licence file" (`.pemslic`, or a `.zip`). Nobody is asked anything before the key is shown. It is the request of 5.2 on one line, it stays the same until a licence for it is installed, and the program works out by itself what it asks for (first licence, renewal, another server, after a restore). Customer and order are filled in on the vendor's side.
+- **One way for everything:** copy the key, send it, upload the file. A renewal, another plan and another server go the same way. After the upload the program is open at once.
+- **Upload pipeline:** size and type check; parse; verify signature; check nonce / request_hash against a **pending request** stored in the DB (so a licence for an old request cannot be replayed); check install match; fingerprint tolerance; `supersedes`; write seal; append event; apply state; the next request finds the program open, without a restart.
+- **First run** (#109, #169): the step "Licence" shows the same key and the same upload button. It can be left for later, and the key stays the same.
 - **EULA step:** the legally approved EULA (#120) is shown at install; acceptance is recorded in the seal (`eula` field) and sent in every request.
 
 ## 7. Verification points and failure behaviour (#103, #110)
@@ -341,12 +348,14 @@ Everything below is browser UI (C9); the CLI is optional.
 | V4 | Sensitive operations | publish a module, enable a feature, change builder settings, apply an update package, create a new site, restore a backup | licence grants the module / feature; state is not `Restricted`; for updates, build date vs `updates_until` | full check of the one involved grant |
 | V5 | Licence page upload | each upload | section 6 pipeline | full |
 
+**Modules** (#113): a module names in `license` of its shipped definition what it needs, and the licence lists these names in `grant.modules` (`*` = every module). `LicensedModules` tells the one switch of the modules (`ModuleSwitch`) which ones are left out, so such a module looks like one that is switched off: no menu, no page, no address of the API, no job, no search. A module without `license`, and a module a customer made, needs nothing.
+
 All five call the one verifier library. The independence is in **separate call sites that recompute from the sources** (seal stores, licence file, hardware), not from one shared boolean: a patched V2 does not change V1, V3 or V4. Different consequences:
 
 | Failed check | Consequence |
 |---|---|
 | V1 | state set; product starts in `Restricted` or `ActivationRequired` (never crashes) |
-| V2 | blocks writes (HTTP 403 with the licence page link for browsers; problem details for APIs) |
+| V2 | blocks writes (a browser of an administrator goes to the licence page, other users see whom to ask; problem details for programs) |
 | V3 | state change + event + administrator notification; flips to `Restricted` |
 | V4 | refuses the single operation |
 | V5 | rejects the file, nothing changes |
@@ -369,17 +378,19 @@ Code order of severity: `NotEnforced < Active < ActiveWarning < Restricted < Act
 
 ### 7.3 Allowlist and environments (#110, rule 11)
 
-- One class, one list, one place (`LicenceFreeSurfaces`): login, licence page, first-run setup, the public demo page, the administrator recovery page (#346), static assets they need. Proposed addition (Q9): the anonymous details-free `/health/database` endpoint used by deploy pipelines (Lessons 25), because a pipeline must be able to probe an unlicensed install.
+- One class, one list, one place (`LicenceFreeSurfaces`): sign-in, licence page, first run until it is finished, help, language, health answers, and the recovery page of a lost administrator (#346), with the static assets they need.
+- Checking is switched on by the build of a release (`tools/release/Release.ps1`); the setting `Licensing__Enforce` counts in a development build only.
+- In `Restricted` everything is read and exported. `ActionExecutor` refuses each action that changes something, with a text in the page, and the timed runs (flow timers, reminders) pause. Backups, clean-up and the licence check go on.
 - Everything else is checked. There is no bypass flag, no `Development` shortcut, no per-environment branch in the verifier. A package scan (#119) fails a release that contains a bypass symbol, the vendor tool, a private key or a dev-only public key.
-- **"A build without a licence does not start"** (#110) is read as: the licensed application does not come up; the process starts in `ActivationRequired` and serves only the allowlist, which is the only way the customer can reach the licence page. Q10 asks the owner to confirm this reading.
-- **Dev and CI licences:** developers, CI and the demo need licences too, but the signing private key must never be on a development machine or CI (rule 10). Recommended: a **separate dev key pair** whose public half is compiled into non-release configurations only; its private half is held in the team's development secret store (not the production key); release builds do not trust it, and the package scan proves it. Counter-option: dev licences signed by the production key on an owner computer, with `type: demo` and a short term, per developer, which is safer but slower. Decision needed (Q11).
+- **"A build without a licence does not start"** (#110) is read as: the licensed application does not come up; the process starts in `ActivationRequired` and serves only the allowlist, which is the only way the customer can reach the licence page (Q10).
+- **Licences for development** (#399): each developer makes an own key named `dev-…` with the vendor tool, and a development build takes its public half from `PEMS.Licensing/Crypto/development-keys.json`, which git ignores. A release is built without the file and without the code that reads it, and the scan of the release proves it. How to switch the checking on: [guideline 05](../guidelines/05-environment-and-commands.md).
 
 ## 8. Types and behaviour (#102)
 
 | Type | Validity | Warning | Notes |
 |---|---|---|---|
 | `lifetime` | no expiry | none | `maintenance.updates_until` still applies to updates |
-| `term` | `not_before`..`not_after` (exclusive end at end of the Jalali day) | recommended 30 / 14 / 7 days before, a setting | at expiry: `Restricted`; renewal before or after expiry is an upload on the licence page and takes effect immediately |
+| `term` | `not_before`..`not_after` (exclusive end at end of the Jalali day) | state from `WarningDays` on; every system administrator gets a notification 30, 14, 7 days and 1 day before | at expiry: `Restricted`; renewal before or after expiry is an upload on the licence page and takes effect immediately |
 | `trial` | short term | daily | cannot be extended; a new licence needs a new request |
 | `demo` | term | n/a | pre-sales instance. This is the installed-product demo licence, not the public demo page of the website (a separate deployable, rule 18) |
 
@@ -393,23 +404,23 @@ Code order of severity: `NotEnforced < Active < ActiveWarning < Restricted < Act
 - Runs on an **owner computer** (Hamid's or Saber's), not on a server or CI. Signing keys exist in its offline mode only: the private key is stored encrypted with a passphrase (memory-hard KDF) on the owner computer, or on a hardware token if the owner later chooses one; it is loaded into memory on unlock and never exported by the tool. Key generation, rotation and public-key export are screens in the tool (rule 20); the procedure itself is #107.
 - All pages are UI; no step needs a terminal.
 
-### 9.2 Validate a request (screen "Import request")
+### 9.2 Check a key (page "Issue")
 
 The tool shows a summary and these checks, each pass / warn / fail:
 
 1. Envelope and size; known `format_version`; signature verifies with the request's own `install_pub` (**integrity only**, anyone can produce a self-consistent request).
-2. `nonce` never seen before (ledger table of nonces).
+2. The request has no licence yet. One that has gets **the same signed file again**, with an audit entry, and no second licence; only after that licence was withdrawn can the key get another one.
 3. `created_utc` plausible (not far in the future).
-4. `customer_ref` and `order_ref` exist in the customer register; the operator confirms the customer identity (SOP #123).
+4. The client: the one the ledger knows for the installation, one the operator chooses, or a new one that is only named and gets the next number; the operator confirms the identity (SOP #123).
 5. `request_type` consistent with `previous_licence_id` and the ledger state of that licence.
 6. **Clone and witness flags:** same `install_id` already licensed to another customer; same `fp_hash` under a different `install_id`; `seal.counter` or `audit_head` behind the ledger value; transfer count at the cap (#116); virtualisation detected (apply the C5 policy).
 7. Fingerprint summary (short hashes only), install time, product version and build date.
 
 A fail blocks issue; a warn needs an operator note that is written to the audit log.
 
-### 9.3 Issue a licence (screen "Issue")
+### 9.3 Issue a licence (the same page)
 
-The operator chooses edition, modules, limits, type, Jalali start / end, `updates_until`, deployment policy; the tool builds the payload (5.3), signs it, writes the ledger row and the audit entry, and offers the `.pemslic` or `.pemslic.zip` download. The ledger insert, the `issue_seq` allocation and the audit entry are one atomic unit; a signing failure leaves no ledger row. The licence is bound to the nonce and request hash of the imported request.
+The operator chooses the client, the name of the server, the kind with its last day (Jalali) and the modules by their titles; edition, first day, `updates_until`, limits and deployment have a value and stand under "More". A known installation begins with the terms of its last licence, and its server goes into the page Clients; the tool builds the payload (5.3), signs it, writes the ledger row and the audit entry, and offers the `.pemslic` or `.pemslic.zip` download. The ledger insert, the `issue_seq` allocation and the audit entry are one atomic unit; a signing failure leaves no ledger row. The licence is bound to the nonce and request hash of the imported request.
 
 ### 9.4 Ledger and audit (#341)
 
@@ -421,6 +432,7 @@ Audit log: append-only and hash-chained like `LicenseEvent` (`seq`, `utc`, `oper
 
 - **Revoke:** ledger status `revoked` + an entry for the revocation list, which is shipped inside update or renewal packages (#117 is on Hold; until it is built a revoked licence stays valid on an install that never receives a new file, which is why section 11.1 (R10) answers it with the EULA).
 - **Renewal / refresh:** a new `.pemsreq` of type `renewal` or `refresh`; the tool issues a new licence with the same binding (or the refreshed signal list), `supersedes` set, new `issue_seq`.
+- **Test installation:** a choice on the page. It is marked in the ledger, is not counted as a transfer and leaves the licence of the client's own server active.
 - **Transfer / re-host (#116):** request type `transfer` generated on the new install; the old licence is marked `superseded`; transfer counter incremented; above the cap manual approval is required.
 - **Portal and procedure:** the website portal (#161) and the SOP (#123) are the delivery channels; the tool is where approval and issuing happen.
 - **Ledger across two owner computers (Q13):** two owners imply two ledgers. Recommended: one authoritative ledger file (embedded database, hash-chained) moved between the owners by a signed export / import, never a shared server. This needs the owners' decision.
@@ -466,9 +478,9 @@ sequenceDiagram
     participant A as Customer admin
     participant P as PEMS product
     participant V as Vendor tool
-    P-->>A: warning banner (30 / 14 / 7 days) or Degraded fingerprint
-    A->>P: Renew (or Refresh)
-    P-->>A: renewal.pemsreq (type renewal/refresh, previous_licence_id, counter, audit_head)
+    P-->>A: notification 30 / 14 / 7 days and 1 day before the end, or Degraded fingerprint
+    A->>P: open the licence page
+    P-->>A: key of the installation (type renewal/refresh, previous_licence_id, counter, audit_head)
     A->>V: file via portal or hand
     V->>V: validate; compare counter and audit_head with the ledger (witness)
     V->>V: issue new licence, same binding or refreshed signals, supersedes = old, new issue_seq
@@ -561,28 +573,28 @@ The EULA (#120) is Persian and English text under legal review. This table gives
 | R11 | Tool or process misuse inside the vendor | procedure | **E11** Contractual and data-protection terms for the customer data the vendor receives in request files (hashes and references only) |
 | R12 | False positives (legitimate hardware change blocked) | tolerance cannot cover everything | **E12** Vendor commitment to re-issue within a stated time through the transfer procedure at no charge up to the cap; limitation of liability for downtime between a hardware failure and the re-issue (legal wording) |
 
-## 12. Open questions (final list, with suggested owner)
+## 12. Questions and the answers in use
 
-Nothing here is decided. "Suggested owner" is who should answer, not who has.
+Each answer is the recommended one. It is the default in use since the date shown, and the owner may change it. "Not in the code" says where the code does not follow the answer yet.
 
-| Id | Question | Suggested owner |
-|---|---|---|
-| Q1 | Behaviour for exactly two changed signals: Degraded with warning (recommended) or Invalid; and the grace length before Restricted | Member A |
-| Q2 | Calibrate signal weights and the 0.60 threshold on real hardware (physical, Hyper-V, VMware, KVM, Docker); extend `tools/PemsLinuxProbe` | Claude Code in #98, reviewed by Member A |
-| Q3 | Confirm algorithm pairing (install key ES256, vendor key Ed25519) and the crypto and TPM libraries; record licences in L_OSS; confirm the BCL situation for Ed25519 | Claude Code in #98/#99/#101, Member A approves |
-| Q4 | Adopt the t-of-n signal-wrapped seal as hardening of #99, or accept fingerprint-only protection without a TPM | Member A |
-| Q5 | Restore policy: grace length after `restore_suspected`, number of free restores, whether concurrent-use detection stays vendor-witness-only (recommended; no LAN peer check) | Owner (Hamid / Saber), with legal for E4 |
-| Q6 | Include the newest business-data timestamp in `effective_now` | Member A |
-| Q7 | How many releases the product keeps reading the previous format major | Member A |
-| Q8 | Customer data export in `Restricted` mode, and the corresponding EULA statement | Owner, legal |
-| Q9 | Add `/health/database` to the always-free allowlist | Member A |
-| Q10 | Confirm "a build without a licence does not start" means "starts in ActivationRequired, serves only the allowlist" | Owner |
-| Q11 | Dev and CI licences: separate dev key (recommended) or owner-signed short demo licences per developer | Owner (rule 10 is theirs) |
-| Q12 | How the second-owner confirmation for key operations is evidenced | Owner, in #107 |
-| Q13 | One authoritative ledger moved between the owners (recommended) versus another arrangement | Owner |
-| Q14 | Whether the install time must be re-validated on a restore (keeps `install_time_utc`, recommended) and whether a restore may keep the Install ID | Member A |
-| Q15 | Trial and demo licences: bind to an install like the others (recommended) | Member A |
-| Q16 | Where `LicenseSeal` and `LicenseEvent` tables sit relative to `BaseEntity` and multi-tenancy | Claude Code in #99 |
+| Id | Question | Answer in use | Since | In the code |
+|---|---|---|---|---|
+| Q1 | Two changed signals of the machine | `Degraded`: the program works and warns; the way on is a renewal | 2026-10-26 | Yes, without an end: no grace length is built |
+| Q2 | Weights of the signals and the 0.60 threshold | The values of section 3.2 | 2026-10-26 | Yes; not yet measured on real hardware |
+| Q3 | Pair of algorithms | Key of the installation ES256, key of the vendor Ed25519 | 2026-10-26 | Yes |
+| Q4 | Extra wrapping of the seal by the signals | Not used: the fingerprint check is enough | 2026-10-26 | Yes, nothing extra is built |
+| Q5 | Restore policy | 72 hours of work with a warning (`Licensing__RestoreGraceHours`), then read only until a new licence; the count is kept in the ledger of the vendor | 2026-10-26 | Yes |
+| Q6 | Newest business date as a part of the time check | Not used: the time last seen and the newest licence event are enough | 2026-10-26 | Yes |
+| Q7 | How long a previous file format is read | Two majors: the current one and the one before | 2027-01-02 | There is one major so far, so nothing to read beside it |
+| Q8 | Data in `Restricted` | Everything can be read and exported, nothing can be written | 2026-10-26 | Yes |
+| Q9 | Health addresses | Free, `/health/database` too | 2026-10-26 | Yes |
+| Q10 | "Without a licence it does not start" | It starts and opens only the free pages of 7.3 | 2026-10-26 | Yes |
+| Q11 | Licences for development and CI | A separate key for development, which a release does not accept | 2027-01-02 | With SCRUM-399; tests use keys that live in memory |
+| Q12 | Evidence of a second person for a key operation | None asked: the owner alone holds the key and follows `docs/process/KEY_MANAGEMENT.md` | 2027-01-02 | A procedure, not code. This differs from the first recommendation |
+| Q13 | One ledger or several | One ledger, copied with the key after each licence and each version | 2027-01-02 | The ledger is one file; the copy is a procedure |
+| Q14 | Install time and install id after a restore | Both are kept | 2026-10-26 | Yes |
+| Q15 | Trial and demo licences | Bound to one installation like the others | 2026-10-26 | Yes |
+| Q16 | Tables `LicenseSeal` and `LicenseEvent` | Outside `BaseEntity`: one installation, no tenant | 2026-10-26 | Yes |
 
 ## 13. Consequences for the plan (informational)
 
@@ -597,10 +609,10 @@ The design is implemented for local use behind one switch, so that developers wh
 
 ### 14.1 The enforcement flag
 
-- `Licensing__Enforce` (settings key `Licensing:Enforce`) exists in **all six** `env/*.env` files and is `false` in all of them. Eight further keys (`SealDirectory`, `PeriodicCheckHours`, `HeartbeatHours`, `ClockToleranceMinutes`, `WarningDays`, `RestoreGraceHours`, `HostMachineIdPath`) are read with `Required*` like every setting.
-- With `Enforce=false`: the startup check does nothing (no seal, key, file or event is created), the request middleware is not added to the pipeline, the Hangfire job is not scheduled, and `IsBuildEntitledAsync` / `IsModuleGrantedAsync` return true. The licence page still opens and can create a request and verify an uploaded licence, so the flow can be tried; creating a request is the only action that writes a seal.
+- `Licensing__Enforce` (settings key `Licensing:Enforce`) exists in every `env/*.env` file and is `false` in all of them. Eight further keys (`SealDirectory`, `PeriodicCheckHours`, `HeartbeatHours`, `ClockToleranceMinutes`, `WarningDays`, `RestoreGraceHours`, `HostMachineIdPath`) are read with `Required*` like every setting.
+- With `Enforce=false`: the startup check does nothing (no seal, key, file or event is created), the request middleware is not added to the pipeline, the Hangfire job is not scheduled, and `IsBuildEntitledAsync` returns true. The licence page still opens and can create a request and verify an uploaded licence, so the flow can be tried; creating a request is the only action that writes a seal.
 - The only change a developer sees after merging is an automatic migration that adds two tables (`LicenseSeal`, `LicenseEvent`) and a new menu entry *Administration > System Monitoring > Licence*.
-- With `Enforce=true` the full design applies. Switching it on per environment is the rollout tasks, not this change.
+- With `Enforce=true`, and in every release, the full design applies. Switching it on per environment is the rollout tasks, not this change.
 
 ### 14.2 What is built, where
 
@@ -614,8 +626,8 @@ The design is implemented for local use behind one switch, so that developers wh
 | `LicenseManager` (check, request, apply, entitlement tests) | `PEMS.Licensing/LicenseManager.cs` |
 | Database seal and event mirror, migration `LicensingSeal` | `PEMS.Persistence/Licensing`, `PEMS.Domain/Entities/LicenseSealRecord.cs` |
 | V1 startup, V2 middleware, V3 Hangfire job, allowlist, wiring | `PEMS.Web/Licensing` |
-| V4 update guard (build date vs `updates_until`) | `DatabaseUpdateController.Apply` |
-| Customer licence page (request download, zip / licence upload, status) | `Areas/Admin/Controllers/LicenseController.cs`, `Areas/Admin/Views/License` |
+| V4 update guard (build date vs `updates_until`) | `PEMS.Web/Services/BuildEntitlementService.cs` |
+| Customer licence page (request download, zip / licence upload, status) | `core.license` in the module definition `core`, `PEMS.Web/Services/LicencePageService.cs` |
 | Vendor tool: key store, ledger, validator, issuer, revoke, import, CSV, audit chain, pages | `tools/PemsVendorTool` (settings in `vendor.env.example`) |
 | Tests | `PEMS.Tests/Licensing` |
 
@@ -626,10 +638,9 @@ Deviations from the sections above, all small: the install-seal pending-request 
 1. TPM-backed install key and TPM NV counter (design 4.3, 4.4); today the Windows key is a non-exportable CNG software key and the Linux key a mode-0600 file.
 2. Calibration of signal weights and the 0.60 threshold on real hardware, and the per-hypervisor clone matrix (Q2, 3.5).
 3. Docker deployment contract in `docker-compose.yml` and `env/docker.env` (host machine-id bind mount, seal volume), design 3.4.
-4. First-run licence page before login with a one-time token (#109, #169); today the licence page needs a signed-in system administrator.
-5. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
-6. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
-7. Signing-key ceremony and the real public key in `trusted-keys.json` (#107); development / CI licences (Q11).
-8. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.
-9. Revocation list (#117) and code protection (#118) stay on Hold; package allowlist scan as a release step (#119) needs the release workflow (#7). Today a unit test checks that the product does not reference the vendor tool, has no signing code, no bypass symbol and no committed private key.
-10. Licence ledger exchange between the two owner computers (Q13) and a graphical launcher for the vendor tool.
+4. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
+5. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
+6. Signing-key ceremony and the real public key in `trusted-keys.json` (#107).
+7. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.
+8. Revocation list (#117) and code protection (#118) stay on Hold; package allowlist scan as a release step (#119) needs the release workflow (#7). Today a unit test checks that the product does not reference the vendor tool, has no signing code, no bypass symbol and no committed private key.
+9. A graphical launcher for the vendor tool.

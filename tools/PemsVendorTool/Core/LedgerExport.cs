@@ -10,7 +10,8 @@ public static class LedgerExport
         ("issue_seq", r => r.IssueSeq), ("licence_id", r => r.LicenceId), ("customer", r => r.CustomerRef), ("install_id", r => r.InstallId),
         ("fp_hash", r => r.FpHash), ("key_id", r => r.SigningKeyId), ("edition", r => r.Edition), ("modules", r => r.Modules), ("type", r => r.Type),
         ("not_before", r => r.NotBefore), ("not_after", r => r.NotAfter), ("updates_until", r => r.UpdatesUntil), ("status", r => r.Status),
-        ("issued_utc", r => r.IssuedUtc), ("request_nonce", r => r.RequestNonce), ("transfer_count", r => r.TransferCount), ("note", r => r.Note),
+        ("issued_utc", r => r.IssuedUtc), ("request_nonce", r => r.RequestNonce), ("transfer_count", r => r.TransferCount),
+        ("test", r => r.Test ? "yes" : null), ("note", r => r.Note),
     ];
 
     public static string ToCsv(IEnumerable<LedgerRow> rows)

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "en": "Work management", "fa": "مدیریت کار" },
   "payload": {
-    "module": { "slug": "work", "enabled": true },
+    "module": { "slug": "work", "enabled": true, "license": "work" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "asked-action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100, "hidden": true },

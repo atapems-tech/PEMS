@@ -1,5 +1,6 @@
 using System.Globalization;
 using PEMS.Persistence.Context;
+using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Definitions;
 
@@ -15,6 +16,9 @@ internal static class ScheduledRuns
     {
         try { return CultureInfo.GetCultureInfo(name); } catch (CultureNotFoundException) { return CultureInfo.GetCultureInfo("fa"); }
     }
+
+    /// <summary>The licence allows no changes now: a run is left out, and the next one comes at its own time.</summary>
+    public static bool Paused(IServiceProvider services) => services.GetService<LicenseStateHolder>()?.Current.WritesAllowed == false;
 
     /// <summary>Repeats <paramref name="run"/> (which waits for its own time) until the application stops.</summary>
     public static async Task LoopAsync(ILogger logger, Func<Task> run, CancellationToken ct)

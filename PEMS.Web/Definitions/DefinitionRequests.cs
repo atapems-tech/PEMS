@@ -121,6 +121,8 @@ public interface IActionHandler
     /// <summary>Roles that may run it; null = any signed-in user (the action definition may still name a permission).</summary>
     IReadOnlyCollection<string>? AllowedRoles { get; }
     Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct);
+    /// <summary>True for an action that changes nothing (an export, a download): it runs also while the program is read only.</summary>
+    bool OnlyReads => false;
     /// <summary>Checks the <c>parameters</c> object of an action definition that names this handler (what the handler needs besides the posted values); refused
     /// at load.</summary>
     IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];

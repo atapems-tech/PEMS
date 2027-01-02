@@ -404,6 +404,8 @@ vendor.env
 vendor-data/
 update-key-*.json
 vendor-key-*.json
+# The public part of a developer's own key, for a development build only (docs/guidelines/05)
+development-keys.json
 
 # graphify transient state (rebuilt by every update, never versioned)
 graphify-out/.graphify_build_state.json

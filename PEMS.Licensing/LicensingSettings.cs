@@ -14,8 +14,12 @@ public sealed record LicensingSettings(
     int RestoreGraceHours,
     string HostMachineIdPath,
     string ProductVersion,
-    string BuildDate)
+    string BuildDate,
+    string Instance = LicensingSettings.DefaultInstance)
 {
+    /// <summary>The name of an installation that was given no other one. The key and, without a data folder, the seal go by the name.</summary>
+    public const string DefaultInstance = "PEMS";
+
     public TimeSpan ClockTolerance => TimeSpan.FromMinutes(ClockToleranceMinutes);
     public TimeSpan Heartbeat => TimeSpan.FromHours(HeartbeatHours);
     public TimeSpan RestoreGrace => TimeSpan.FromHours(RestoreGraceHours);
@@ -25,7 +29,7 @@ public sealed record LicensingSettings(
     {
         if (!string.Equals(SealDirectory, "auto", StringComparison.OrdinalIgnoreCase)) return SealDirectory;
         return OperatingSystem.IsWindows()
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PEMS", "seal")
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), Instance, "seal")
             : "/var/lib/pems/seal";
     }
 }

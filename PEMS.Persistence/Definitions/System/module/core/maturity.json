@@ -9,7 +9,7 @@
     "en": "Whether the Process maturity module is switched on in this installation. With enabled false every definition whose key starts with \"maturity-\" or \"maturity.\" is hidden; nothing is deleted. Its data lives in the models maturity.criterion, maturity.assessment and maturity.row (schema [maturity]), and the flow maturity.assessment runs the assessments."
   },
   "payload": {
-    "module": { "slug": "maturity", "enabled": true },
+    "module": { "slug": "maturity", "enabled": true, "license": "maturity" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "menu": { "title": { "en": "Process maturity", "fa": "بلوغ فرآیند" }, "icon": "bi-bar-chart-steps", "order": 650, "hidden": true },
     "permissions": {

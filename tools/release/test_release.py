@@ -88,8 +88,9 @@ class Scan(unittest.TestCase):
             "appsettings.json": ('{\n "a": "Server=x;' + secret + ';"\n}').encode(),
             "web.config": b"<a>\n<b/>\nServer=10.1.2." + b"3/ C:\\Users\\somebody\\x</a>",
             "PEMS.Web.dll": b"\x01\x02" + "on Desk-Computer".encode("utf-16le") + b"\x00\x00",
+            "PEMS.Licensing.dll": b'\x01"key_id": "dev-somebody"\x02',
             "wwwroot/js/site.js": b"-----BEGIN " + b"PRIVATE KEY-----"})
-        self.assertEqual([("PEMS.Web.dll", 1, "name of a computer, account or server"), ("appsettings.json", 2, "password"),
+        self.assertEqual([("PEMS.Licensing.dll", 1, "development key"), ("PEMS.Web.dll", 1, "name of a computer, account or server"), ("appsettings.json", 2, "password"),
                           ("web.config", 3, "folder of an account"), ("web.config", 3, "internal address"), ("wwwroot/js/site.js", 1, "private key")],
                          sorted(found))
 

@@ -13,3 +13,7 @@ button { padding: .4rem .9rem; border: 1px solid var(--accent); background: var(
 .pass { color: var(--ok); } .warn { color: var(--warn); } .fail { color: var(--bad); }
 .card { border: 1px solid var(--line); padding: .75rem 1rem; margin-block: 1rem; }
 code { word-break: break-all; }
+fieldset { border: 1px solid var(--line); margin-block: .5rem; }
+.chosen label { display: inline-block; min-width: 16rem; }
+.all label { display: inline; }
+.all:has(:checked) + .chosen { display: none; }

@@ -4,13 +4,14 @@ using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
 using PEMS.Shared.Updates;
 using PEMS.Web.Configuration;
+using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Updates;
 
 /// <summary>What the closed program does for an update, for <see cref="StartWork"/>: the old version makes the backup and brings it back, the new one shows that
 /// it is right before anybody works in it. Between the two the updater changes the service over (PEMS.Updater).</summary>
 public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, BackupStore backups, OwnSettings own, IServiceScopeFactory scopes,
-    IConfiguration settings, ILogger<UpdateStart> log)
+    LicenceChecker licence, IConfiguration settings, ILogger<UpdateStart> log)
 {
     private static readonly TimeSpan Look = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan MostWait = TimeSpan.FromMinutes(10);   // for the updater to take it over
@@ -93,6 +94,7 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
     {
         log.LogWarning("The version {To} did not open: {Detail} The backup {Backup} comes back.", state.To, state.Detail, state.Backup);
         start.Restores();
+        await licence.ExpectRestoreAsync(state.Backup ?? "");
         var ended = await backups.RestoreAsync(state.Backup ?? "", state.By);
         if (ended.State != RestoreState.Done) throw new StartStopException(StopReason.Restore, ended.Reason ?? "");
         own.KeepConnection(DatabaseStart.Connection);

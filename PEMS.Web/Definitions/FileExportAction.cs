@@ -27,6 +27,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     }
 
     public const string HandlerKey = "file.export";
+    public bool OnlyReads => true;
     public const int PdfRows = 5000;
     private static readonly Regex Name = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
     private static readonly Regex DateFormat = new("^[yMdHhmsft:/. -]{1,40}$", RegexOptions.Compiled);

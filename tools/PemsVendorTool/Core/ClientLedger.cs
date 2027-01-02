@@ -78,6 +78,14 @@ public sealed class ClientLedger
             ("$d", Ledger.Day(deployment.Since))));
     }
 
+    /// <summary>Enters the server a licence was made for, with the version its request names.</summary>
+    public void Licensed(LedgerRow licence, string site, string version, string operatorName)
+    {
+        var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+        var since = Deployments().FirstOrDefault(d => d.InstallId == licence.InstallId && d.Version == version)?.Since ?? today;
+        Deploy(new Deployment(licence.CustomerRef, site.Trim(), licence.InstallId, version, licence.Modules, since), operatorName);
+    }
+
     private static string Said(Deployment? d)
         => d is null ? "none" : $"{d.Site}, {d.Version}, modules {d.Modules}, install id {d.InstallId}, since {Ledger.Day(d.Since)}";
 

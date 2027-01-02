@@ -98,5 +98,5 @@ A stick is gone, the computer was stolen, or somebody saw the passphrase. Do thi
 3. Ask the developer to put in the new line and to **take out** the old one.
 4. Release a version with it.
 5. Tell each client by telephone: take no file from anybody until you bring the new version. Hand it over yourself, as an installer.
-6. **Licence key:** issue every licence that is in use again with the new key. The page **Ledger** lists them.
+6. **Licence key:** issue every licence that is in use again with the new key. The page **Ledger** lists them. Each client sends the key of the page *Licence* of their program; paste it on the page **Issue**.
 7. Write down what happened and when.

@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// Values the server shows once (a temporary password, a set of one-time codes). The host answers the post itself with the page and no-store
+// Values to take along: shown once (a temporary password, a set of one-time codes) or a code another program reads. The host answers the post itself with the page and no-store
 // headers; the component only draws: each value with Copy and Print, and Download when a file name is given. pems-secret-reveal.js works in the browser
 // alone, nothing is asked of the server again.
 
@@ -21,6 +21,8 @@ public sealed record SecretRevealOptions : FrameOptions
     public IReadOnlyList<SecretRevealItem> Items { get; init; } = [];
     /// <summary>The file name of a Download button; none = no such button.</summary>
     public string? Download { get; init; }
+    /// <summary>For long codes: small letters in a box that scrolls.</summary>
+    public bool Compact { get; init; }
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
     public string? Css { get; init; }
 }

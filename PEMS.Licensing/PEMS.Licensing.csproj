@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Only a development build accepts licences of the developer's own key; a release (tools/release/Release.ps1) has neither the file nor the code. -->
+    <DefineConstants Condition="'$(PemsRelease)' != 'true'">$(DefineConstants);DEVELOPMENT_KEY</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,6 +18,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Crypto\trusted-keys.json" LogicalName="PEMS.Licensing.trusted-keys.json" />
     <EmbeddedResource Include="Crypto\trusted-update-keys.json" LogicalName="PEMS.Licensing.trusted-update-keys.json" />
+    <EmbeddedResource Include="Crypto\development-keys.json" LogicalName="PEMS.Licensing.development-keys.json"
+                      Condition="'$(PemsRelease)' != 'true' and Exists('Crypto\development-keys.json')" />
   </ItemGroup>
 
 </Project>

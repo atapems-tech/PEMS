@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.UI.Abstractions;
+using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Definitions;
 
@@ -11,7 +12,7 @@ namespace PEMS.Web.Definitions;
 /// definition declares <c>stepUp</c>, run the handler, return what to tell the user and where to go. A redirect may use <c>{name}</c>: a value the handler
 /// returned, else a value of the request.</summary>
 public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null,
-    ActionConventions? conventions = null, ParameterSettings? settings = null)
+    ActionConventions? conventions = null, ParameterSettings? settings = null, LicenseStateHolder? licence = null)
 {
     private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
     private readonly ActionConventions _conventions = conventions ?? new ActionConventions(store);
@@ -58,6 +59,8 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
             return new ActionResult(ActionStatus.NotFound, null, null, null);
         if (!await AllowedAsync(key, root, handler, invocation.Roles, ct))
             return new ActionResult(ActionStatus.Forbidden, await ForbiddenAsync(key, root, invocation.Roles, ct), null, null);
+        if (licence?.Current.WritesAllowed == false && !handler.OnlyReads && !LicenceFreeSurfaces.IsFree("/a/" + key))
+            return new ActionResult(ActionStatus.Refused, ActionOutcome.Refused(EngineText("licence.readOnly")), null, null);
         if (root["stepUp"] is JsonObject confirmation && await UnconfirmedAsync(confirmation, invocation, ct) is { } unconfirmed) return unconfirmed;
 
         var parameters = settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct, invocation.Culture);

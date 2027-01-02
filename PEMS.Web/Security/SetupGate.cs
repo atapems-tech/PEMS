@@ -1,6 +1,7 @@
 using PEMS.Persistence.Identity;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Configuration;
+using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Security;
 
@@ -19,13 +20,15 @@ public static class SetupGate
         app.Use((http, next) => code.IsOpen && !Open.Any(o => http.Request.Path.StartsWithSegments(o)) ? LeadAsync(http) : next(http));
     }
 
-    /// <summary>After the sign-in and before the licence, which is one of the steps.</summary>
+    /// <summary>After the sign-in and before the licence, which is one of the steps: while it is open, the licence page leads back to it, so an upload goes on
+    /// with the setup.</summary>
     public static void UseFirstRun(this WebApplication app)
     {
         var run = app.Services.GetRequiredService<FirstRun>();
         app.Use((http, next) =>
         {
-            if (run.Now is null || http.Request.Path != "/" || !HttpMethods.IsGet(http.Request.Method) || !http.User.IsInRole(SystemRoles.SystemAdmin))
+            var here = http.Request.Path == "/" || run.Now == FirstRunStep.Licence && http.Request.Path == LicenseGateMiddleware.LicencePage;
+            if (run.Now is null || !here || !HttpMethods.IsGet(http.Request.Method) || !http.User.IsInRole(SystemRoles.SystemAdmin))
                 return next(http);
             http.Response.Redirect(http.Request.PathBase + Steps);
             return Task.CompletedTask;

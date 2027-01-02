@@ -14,7 +14,7 @@ public class ActivationFlowTests
     {
         var vendor = new VendorSide();
         var install = new CustomerInstall(vendor.Trusted, enforce: enforce);
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-0001", null);
+        var request = await install.Manager.CurrentRequestAsync();
         var licence = vendor.Issue(request.FileText, vendor.Options(type, notAfter, updatesUntil));
         var outcome = await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence));
         Assert.True(outcome.Applied, outcome.Failure + " " + outcome.Detail);
@@ -43,14 +43,37 @@ public class ActivationFlowTests
     }
 
     [Fact]
-    public async Task Every_request_has_a_unique_nonce_and_the_pending_list_is_sealed()
+    public async Task The_key_of_an_installation_stays_the_same_until_its_licence_is_installed()
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
-        var a = await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
-        var b = await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
-        Assert.NotEqual(a.Payload.Nonce, b.Payload.Nonce);
-        Assert.Equal(2, (await install.Seal.LoadAsync()).Record!.PendingRequests.Count);
+        var first = await install.Manager.CurrentRequestAsync();
+        install.Rebuild();
+        var again = await install.Manager.CurrentRequestAsync();
+        Assert.Equal(first.Key, again.Key);
+        Assert.Equal(first.FileText, again.FileText);
+        Assert.Equal(RequestTypes.Activation, first.Payload.RequestType);
+
+        // the vendor reads the key as a mail program breaks it, and chooses the client
+        var pasted = string.Join("\r\n", first.Key.Chunk(76).Select(line => new string(line)));
+        var licence = vendor.Issue(pasted, vendor.Options() with { CustomerRef = "CUST-0001" });
+        Assert.True((await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence))).Applied);
+
+        var next = await install.Manager.CurrentRequestAsync();
+        Assert.NotEqual(first.Key, next.Key);
+        Assert.Equal(RequestTypes.Renewal, next.Payload.RequestType);
+        // the ledger knows whose installation it is
+        Assert.Equal("CUST-0001", vendor.Validator.Validate(next.Key, install.Time.GetUtcNow()).Payload!.Customer.CustomerRef);
+    }
+
+    [Fact]
+    public async Task A_key_made_on_another_machine_asks_for_a_transfer()
+    {
+        var (install, vendor, _) = await Activated();
+        using var _1 = install; using var _2 = vendor;
+        install.Signals = FakeSignals.OtherMachine();
+        install.Rebuild();
+        Assert.Equal(RequestTypes.Transfer, (await install.Manager.CurrentRequestAsync()).Payload.RequestType);
     }
 
     [Fact]
@@ -59,7 +82,7 @@ public class ActivationFlowTests
         var (a, vendor, licence) = await Activated();
         using var _1 = a; using var _2 = vendor;
         using var b = new CustomerInstall(vendor.Trusted) { Signals = FakeSignals.OtherMachine() };
-        await b.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-2", null);   // B has its own pending request
+        await b.Manager.CurrentRequestAsync();   // B has its own pending request
         var outcome = await b.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence));
         Assert.False(outcome.Applied);
         Assert.Equal(LicenseFailure.InstallMismatch, outcome.Failure);
@@ -70,7 +93,7 @@ public class ActivationFlowTests
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
+        var request = await install.Manager.CurrentRequestAsync();
         var licence = vendor.Issue(request.FileText);
         var tampered = FlipSignature(licence);
         var outcome = await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(tampered));
@@ -83,7 +106,7 @@ public class ActivationFlowTests
     {
         using var vendor = new VendorSide();
         using var other = new CustomerInstall(vendor.Trusted);
-        var request = await other.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
+        var request = await other.Manager.CurrentRequestAsync();
         var licence = vendor.Issue(request.FileText);
         await other.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence));
         // Replaying the same licence after it was applied: its request is no longer pending.
@@ -157,7 +180,7 @@ public class ActivationFlowTests
 
         install.Time.Set(end.AddDays(5));                                   // expired: Restricted, but the licence page can still renew
         Assert.Equal(LicenseState.Restricted, (await install.Manager.CheckAsync(CheckReason.Periodic)).State);
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Renewal, "CUST-0001", "ORD-1", null);
+        var request = await install.Manager.CurrentRequestAsync();
         Assert.NotNull(request.Payload.PreviousLicenceId);
 
         vendor.Time.Set(install.Time.GetUtcNow());
@@ -173,7 +196,7 @@ public class ActivationFlowTests
     {
         var (install, vendor, firstLicence) = await Activated();
         using var _1 = install; using var _2 = vendor;
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Renewal, "CUST-0001", "ORD-1", null);
+        var request = await install.Manager.CurrentRequestAsync();
         vendor.Issue(request.FileText);
         await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(vendor.Ledger.GetLicenceText("LIC-000002")!));
         var again = await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(firstLicence));
@@ -205,7 +228,7 @@ public class ActivationFlowTests
         Assert.Contains(LicenseReasons.FingerprintInvalid, status.Reasons);
         Assert.False(status.WritesAllowed);
 
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Transfer, "CUST-0001", "ORD-1", "new server");
+        var request = await install.Manager.CurrentRequestAsync();
         var licence = vendor.Issue(request.FileText);                       // transfer count 1 of cap 2: no warning
         var outcome = await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence));
         Assert.True(outcome.Applied, outcome.Failure.ToString());
@@ -235,7 +258,7 @@ public class ActivationFlowTests
         Assert.Equal(LicenseState.Restricted, restricted.State);
         Assert.Contains(LicenseReasons.RestoreGraceExpired, restricted.Reasons);
 
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Restore, "CUST-0001", "ORD-1", "restored from backup");
+        var request = await install.Manager.CurrentRequestAsync();
         vendor.Time.Set(install.Time.GetUtcNow());
         var licence = vendor.Issue(request.FileText, vendor.Options(note: "restore confirmed by phone call-back"));   // witness: counter is behind the ledger? no, ahead
         Assert.True((await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence))).Applied);
@@ -250,10 +273,10 @@ public class ActivationFlowTests
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
+        var request = await install.Manager.CurrentRequestAsync();
         var good = vendor.Issue(request.FileText);
         using var other = new CustomerInstall(vendor.Trusted) { Signals = FakeSignals.OtherMachine() };
-        var otherRequest = await other.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-2", null);
+        var otherRequest = await other.Manager.CurrentRequestAsync();
         var foreign = vendor.Issue(otherRequest.FileText);
 
         var zip = Zip(("a.pemslic", foreign), ("b.pemslic", good), ("manifest.json", "{}"));
@@ -270,7 +293,7 @@ public class ActivationFlowTests
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
-        await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
+        await install.Manager.CurrentRequestAsync();
         var outcome = await install.Manager.ApplyLicenceAsync(Zip((entryName, "{}")));
         Assert.Equal(expected, outcome.Failure);
     }
@@ -288,6 +311,19 @@ public class ActivationFlowTests
         Assert.False(Directory.Exists(install.Dir) && Directory.EnumerateFileSystemEntries(install.Dir).Any());
     }
 
+    [Theory]
+    [InlineData(LicenseTypes.Trial, true)]     // a trial says from its first day that it ends
+    [InlineData(LicenseTypes.Demo, false)]
+    public async Task Only_a_trial_warns_from_its_first_day(string type, bool warns)
+    {
+        var (install, vendor, _) = await Activated(type, new DateTimeOffset(2027, 11, 1, 0, 0, 0, TimeSpan.Zero));
+        using var _1 = install; using var _2 = vendor;
+        install.Time.Set(vendor.Time.GetUtcNow());
+        var status = await install.Manager.CheckAsync(CheckReason.Periodic);
+        Assert.Equal(warns ? LicenseState.ActiveWarning : LicenseState.Active, status.State);
+        Assert.Equal(warns, status.Reasons.Contains(LicenseReasons.Expiring));
+    }
+
     [Fact]
     public async Task Update_entitlement_follows_updates_until()
     {
@@ -299,11 +335,25 @@ public class ActivationFlowTests
     }
 
     [Fact]
+    public async Task A_module_can_have_an_end_of_updates_of_its_own()
+    {
+        using var vendor = new VendorSide();
+        using var install = new CustomerInstall(vendor.Trusted);
+        var until = vendor.Time.GetUtcNow().AddDays(30);
+        var options = vendor.Options(updatesUntil: until) with { ModuleUpdates = [new("FAKE-MODULE-A", until.AddDays(60))] };
+        var licence = vendor.Issue((await install.Manager.CurrentRequestAsync()).Key, options with { CustomerRef = "CUST-0001" });
+        Assert.True((await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence))).Applied);
+        Assert.False(await install.Manager.IsBuildEntitledAsync(until.AddDays(1)));
+        Assert.True(await install.Manager.IsBuildEntitledAsync(until.AddDays(1), "FAKE-MODULE-A"));
+        Assert.False(await install.Manager.IsBuildEntitledAsync(until.AddDays(61), "FAKE-MODULE-A"));
+    }
+
+    [Fact]
     public async Task Deployment_policy_rejects_a_vm_on_a_physical_only_licence()
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
-        var request = await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
+        var request = await install.Manager.CurrentRequestAsync();
         var licence = vendor.Issue(request.FileText, vendor.Options(allowed: "physical"));
         install.Signals.Virtualization = "vmware";
         var outcome = await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence));
