@@ -102,9 +102,6 @@
         "2: forms/work-order-legacy-assign",
         "2: forms/team-position-move"
       ],
-      "the number of the installation is its name": [
-        "3: pages/license args/installId"
-      ],
       "a log names its own entry, and records of every kind, by number": [
         "3: pages/audit-log args/auditLogId",
         "3: pages/authorization-audit args/authorizationAuditLogId",

@@ -4558,7 +4558,7 @@
               "save": {
                 "title": { "en": "Apply a licence file", "fa": "اعمال فایل مجوز" },
                 "description": { "en": "Checks the uploaded licence and opens the program", "fa": "مجوز بارگذاری‌شده را بررسی و سامانه را باز می‌کند" },
-                "redirect": "/",
+                "redirect": "/p/license",
                 "handler": "operation.invoke",
                 "service": "Licence",
                 "action": "Apply",
