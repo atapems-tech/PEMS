@@ -36,6 +36,8 @@ The product is the core with all modules in the versions that were released toge
 6. The owner takes the result into the library with the vendor tool, which signs the list with the update key. The key is on the owner's computer only, never in GitHub; how it is made and kept: [the two keys](../process/KEY_MANAGEMENT.md). The installer that is handed out is made after that (`Release.ps1 -Version <version> -SetupOnly`), because it carries the signed list, and is added to the version there. The steps: [vendor tool](../../tools/PemsVendorTool/README.md#library-of-versions).
 7. Add the release with its `version` to `deploy/db/supported-releases.json`, so that the upgrade from it is tested from now on.
 
+**A client with Docker** gets an image of the same tag instead of the installer, and an update is the next image: [DOCKER_INSTALL.md](../deployment/DOCKER_INSTALL.md). An update by one file is for Windows only.
+
 Installers and update files are put together from the library. A version is not built a second time, not for a client and not for a pair of versions.
 
 **The list of changes** of a release is made from the subjects of the commits since the last tag, grouped by issue (`python tools/release/changes.py`). Nobody writes it by hand, so a subject says what a user or developer notices.
