@@ -8,10 +8,11 @@ public static class PemsConfigurationExtensions
     /// env/&lt;name&gt;.secrets.env &lt; settings and secrets of the data folder (<see cref="DataFolders"/>) &lt; real environment variables &lt; command
     /// line, so a server can still override any value with an environment variable. Returns the sets that were read: none when no environment is selected
     /// (non-development host without PEMS_ENV) and there is no data folder.</summary>
-    public static IReadOnlyList<EnvFileSet> AddPemsEnvFiles(this ConfigurationManager configuration, string hostEnvironmentName, string contentRoot)
+    public static IReadOnlyList<EnvFileSet> AddPemsEnvFiles(this ConfigurationManager configuration, string hostEnvironmentName, string contentRoot, string? name = null)
     {
         var sets = new List<EnvFileSet>();
-        if (EnvFiles.ResolveName(Environment.GetEnvironmentVariable(EnvFiles.EnvNameVariable), hostEnvironmentName) is { } name)
+        name ??= EnvFiles.ResolveName(Environment.GetEnvironmentVariable(EnvFiles.EnvNameVariable), hostEnvironmentName);
+        if (name is not null)
             sets.Add(EnvFiles.Load(name, EnvFiles.FindDirectory(
                 Environment.GetEnvironmentVariable(EnvFiles.DirectoryVariable), contentRoot, AppContext.BaseDirectory)
                 ?? throw new DirectoryNotFoundException(

@@ -72,7 +72,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             return dto;
         }
 
-        var applied = (await _db.Database.GetAppliedMigrationsAsync(ct)).Concat(await RanFilesAsync(ct)).Order(StringComparer.Ordinal).ToList();
+        var applied = (await _db.Database.GetAppliedMigrationsAsync(ct)).ToList();
+        if (applied.Count > 0) applied = applied.Concat(await RanFilesAsync(ct)).Order(StringComparer.Ordinal).ToList();   // a new database has no record of them
         var hasUserTables = await HasUserTablesAsync(ct);
 
         dto.AppliedMigrationCount = applied.Count;
