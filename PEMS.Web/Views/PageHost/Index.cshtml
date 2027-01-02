@@ -6,8 +6,8 @@
     if (ViewData["Frame"] is "card" or "showcase") Layout = "_AuthLayout";
 }
 @Html.Raw(Model.Html)
-@if (ViewData["StepUp"] is true)
+@if (ViewData["StepUp"] is string stepUp)
 {
-    <div id="pems-stepup-marker" hidden></div>
+    <div id="pems-stepup-marker" data-first="@(stepUp == "first" ? "" : null)" hidden></div>
     <script src="~/js/pems-form-stepup.js" asp-append-version="true" defer></script>
 }

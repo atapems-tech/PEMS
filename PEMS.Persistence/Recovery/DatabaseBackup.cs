@@ -6,12 +6,13 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Persistence.Recovery;
 
-/// <summary>What SQL Server does for a backup: write one, read it back, restore it over the database or beside it under another name, drop that one again.
+/// <summary>What SQL Server does for a backup: write one, read it back, restore it over the database or into the trial database.
 /// The server itself reads and writes the files, with its own account; a path is a path of its machine.</summary>
 public sealed class DatabaseBackup(string connectionString, int timeoutMinutes)
 {
-    private const int CannotOpenFile = 3201, InUse = 3101, InUseAlone = 5064, MayNotCreate = 262, MayNotRestore = 3110;
-    private const string CopyMark = "_trial_";
+    private const int CannotOpenFile = 3201, InUse = 3101, InUseAlone = 5064, MayNotCreate = 262, MayNotRestore = 3110, Busy = 51000;
+    // no right to make or open the trial database; no room on the drive of the server, as RESTORE and as Windows say it
+    private static readonly int[] NoTrial = [MayNotCreate, MayNotRestore, 916, 5011, 3257, 1105, 5149, Busy];
 
     private readonly string _own = new SqlConnectionStringBuilder(connectionString).InitialCatalog;
 
@@ -53,7 +54,7 @@ public sealed class DatabaseBackup(string connectionString, int timeoutMinutes)
     public Task WriteAsync(string file, CancellationToken ct)
         => OnServerAsync("BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, INIT, CHECKSUM", ct, ("@database", _own), ("@file", file));
 
-    /// <summary>Reads the whole file again. False when this login may not ask for it; a file that is damaged throws.</summary>
+    /// <summary>Reads the whole file again. False when this login may not ask for it, which needs the right to make databases; a file that is damaged throws.</summary>
     public async Task<bool> ReadBackAsync(string file, CancellationToken ct)
     {
         try
@@ -64,51 +65,85 @@ public sealed class DatabaseBackup(string connectionString, int timeoutMinutes)
         catch (SqlException ex) when (Has(ex, MayNotCreate) || Has(ex, MayNotRestore)) { return false; }   // the answer: not allowed
     }
 
-    /// <summary>A restore over a database that exists needs the role dbcreator or its owner; <c>db_owner</c> does not count, because the server reads the
-    /// members of that role in the database itself.</summary>
-    public async Task<bool> MayRestoreAsync(CancellationToken ct)
-        => await OneAsync<int>("SELECT CASE WHEN IS_SRVROLEMEMBER('dbcreator') = 1 OR IS_SRVROLEMEMBER('sysadmin') = 1 OR EXISTS"
-            + " (SELECT 1 FROM sys.databases WHERE database_id = DB_ID() AND owner_sid = SUSER_SID()) THEN 1 ELSE 0 END", ct) == 1;
-
     /// <summary>Over the own database; everybody in it is put out first.</summary>
-    public async Task RestoreAsync(string file, CancellationToken ct)
+    public Task RestoreAsync(string file, CancellationToken ct) => RestoreOverAsync(_own, "", file, ct);
+
+    private async Task RestoreOverAsync(string database, string moves, string file, CancellationToken ct)
     {
         for (var tries = 3; ; tries--)
             try
             {
                 SqlConnection.ClearAllPools();
                 await OnServerAsync($"""
-                    IF EXISTS (SELECT 1 FROM sys.databases WHERE name = @database AND state = 0) ALTER DATABASE {Quoted(_own)} SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                    RESTORE DATABASE @database FROM DISK = @file WITH REPLACE, CHECKSUM;
-                    ALTER DATABASE {Quoted(_own)} SET MULTI_USER;
-                    """, ct, ("@database", _own), ("@file", file));
+                    IF EXISTS (SELECT 1 FROM sys.databases WHERE name = @database AND state = 0) ALTER DATABASE {Quoted(database)} SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+                    RESTORE DATABASE @database FROM DISK = @file WITH REPLACE, CHECKSUM{moves};
+                    ALTER DATABASE {Quoted(database)} SET MULTI_USER;
+                    """, ct, ("@database", database), ("@file", file));
                 return;
             }
             catch (SqlException ex) when (tries > 1 && (Has(ex, InUse) || Has(ex, InUseAlone))) { await Task.Delay(TimeSpan.FromSeconds(2), ct); }   // somebody was faster
     }
 
-    /// <summary>Restores the file into a new database beside the own one and returns its name.</summary>
-    public async Task<string> RestoreCopyAsync(string file, CancellationToken ct)
+    // ---- the trial database
+
+    public string Trial => DatabaseFacts.TrialOf(_own);
+
+    /// <summary>There is no trial database this login may use, or no room for the rows.</summary>
+    public static bool IsNoTrial(SqlException ex) => NoTrial.Any(number => Has(ex, number));
+
+    /// <summary>Restores the file into the trial database, does <paramref name="work"/> with its connection string and empties it again. One at a time, also
+    /// among the processes of an update; what a cut left in it is written over.</summary>
+    /// <param name="file">of the database as it is now: its parts have the names of the own ones.</param>
+    public async Task<T> OnTrialAsync<T>(string file, Func<string, Task<T>> work, CancellationToken ct)
     {
-        var name = _own + CopyMark + Guid.NewGuid().ToString("N")[..8];
-        var (data, log) = (await OneAsync<string>("SELECT CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(4000))", ct) ?? "",
-            await OneAsync<string>("SELECT CAST(SERVERPROPERTY('InstanceDefaultLogPath') AS nvarchar(4000))", ct) ?? "");
-        var moves = (await PartsAsync(file, ct)).Select((part, place) =>
-            $"MOVE {Text(part.Name)} TO {Text((part.IsLog ? log : data) + $"{name}_{place}" + (part.IsLog ? ".ldf" : ".mdf"))}");
-        await OnServerAsync($"RESTORE DATABASE @database FROM DISK = @file WITH CHECKSUM, {string.Join(", ", moves)}", ct, ("@database", name), ("@file", file));
-        return name;
+        await using var held = await OpenAsync(_own, ct);
+        await using var hold = Command(held, $"""
+            DECLARE @got int;
+            EXEC @got = sp_getapplock N'PEMS trial', N'Exclusive', N'Session', {timeoutMinutes * 60_000};
+            IF @got < 0 THROW {Busy}, N'The trial database is in use.', 1;
+            """);
+        await hold.ExecuteNonQueryAsync(ct);
+        await OnServerAsync($"IF DB_ID(@database) IS NULL CREATE DATABASE {Quoted(Trial)}", ct, ("@database", Trial));
+        try
+        {
+            await RestoreOverAsync(Trial, await MovesAsync(ct), file, ct);
+            return await work(new SqlConnectionStringBuilder(connectionString) { InitialCatalog = Trial }.ConnectionString);
+        }
+        finally { await EmptyTrialAsync(); }
     }
 
-    /// <summary>Only a name <see cref="RestoreCopyAsync"/> gave; any other one is refused.</summary>
-    public Task DropCopyAsync(string name, CancellationToken ct)
+    /// <summary>Each part goes where SQL Server itself puts the files of this database.</summary>
+    private async Task<string> MovesAsync(CancellationToken ct)
     {
-        if (!name.StartsWith(_own + CopyMark, StringComparison.Ordinal)) throw new ArgumentException($"{name} is not a copy that was made to try something.", nameof(name));
-        SqlConnection.ClearAllPools();
-        return OnServerAsync($"""
-            IF DB_ID(@database) IS NULL RETURN;
-            IF EXISTS (SELECT 1 FROM sys.databases WHERE name = @database AND state = 0) ALTER DATABASE {Quoted(name)} SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-            DROP DATABASE {Quoted(name)};
-            """, ct, ("@database", name));
+        await using var connection = await OpenAsync(_own, ct);
+        await using var command = Command(connection, """
+            SELECT name, file_id, type, CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(4000)), CAST(SERVERPROPERTY('InstanceDefaultLogPath') AS nvarchar(4000))
+              FROM sys.database_files
+            """);
+        await using var row = await command.ExecuteReaderAsync(ct);
+        var moves = "";
+        while (await row.ReadAsync(ct))
+        {
+            var (isLog, more) = (row.GetByte(2) == 1, row.GetInt32(1) is > 2 and var id ? $"_{id}" : "");
+            moves += $", MOVE {Text(row.GetString(0))} TO {Text(row.GetString(isLog ? 4 : 3) + Trial + more + (isLog ? "_log.ldf" : ".mdf"))}";
+        }
+        return moves;
+    }
+
+    /// <summary>Not dropped: a login that only owns it could not make it again.</summary>
+    private async Task EmptyTrialAsync()
+    {
+        if (await OneAsync<int?>($"SELECT CAST(state AS int) FROM sys.databases WHERE name = {Text(Trial)}", CancellationToken.None) != 0) return;   // no restore ended in it
+        await using var connection = await OpenAsync(Trial, CancellationToken.None);
+        await using var command = Command(connection, """
+            DECLARE @sql nvarchar(max) = N'';
+            SELECT @sql += N'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(parent_object_id)) + N'.' + QUOTENAME(OBJECT_NAME(parent_object_id)) + N' DROP CONSTRAINT '
+                + QUOTENAME(name) + N';' FROM sys.foreign_keys;
+            SELECT @sql += N'DROP TABLE ' + QUOTENAME(SCHEMA_NAME(schema_id)) + N'.' + QUOTENAME(name) + N';' FROM sys.tables;
+            EXEC (@sql);
+            DBCC SHRINKDATABASE (0) WITH NO_INFOMSGS;
+            """);
+        await command.ExecuteNonQueryAsync();
     }
 
     /// <summary>Ends when the server answers, whatever state the own database is in.</summary>
@@ -125,16 +160,6 @@ public sealed class DatabaseBackup(string connectionString, int timeoutMinutes)
                 log.LogWarning(ex, "The database server does not answer yet; it is asked again.");
                 await Task.Delay(TimeSpan.FromSeconds(5), ct);
             }
-    }
-
-    private async Task<List<(string Name, bool IsLog)>> PartsAsync(string file, CancellationToken ct)
-    {
-        await using var connection = await OpenAsync("master", ct);
-        await using var command = Command(connection, "RESTORE FILELISTONLY FROM DISK = @file", ("@file", file));
-        await using var row = await command.ExecuteReaderAsync(ct);
-        var parts = new List<(string, bool)>();
-        while (await row.ReadAsync(ct)) parts.Add((row.GetString(row.GetOrdinal("LogicalName")), row.GetString(row.GetOrdinal("Type")) == "L"));
-        return parts;
     }
 
     private async Task<T?> OneAsync<T>(string sql, CancellationToken ct)

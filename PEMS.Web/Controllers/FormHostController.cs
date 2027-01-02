@@ -177,7 +177,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             ["RequestToken"] = tokens.RequestToken, ["RequestTokenName"] = tokens.FormFieldName
             ?? "__RequestVerificationToken", ["RulesJson"] = RulesOf(key, loaded, shown) }, CultureInfo.CurrentUICulture);
         ViewData["Title"] = loaded.Title ?? key;
-        ViewData["StepUp"] = stepUp;
+        if (shown.Fields.Any(f => f.Written("x") is null) && shown.ActionKey is { } action && await actions.AsksKeyAsync(action)) ViewData["StepUp"] = "first";
+        else if (stepUp) ViewData["StepUp"] = "now";
         return View("~/Views/PageHost/Index.cshtml", new RenderedPage(html, loaded.Title, []));
     }
 

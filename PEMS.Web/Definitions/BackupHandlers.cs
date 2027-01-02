@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // The page of the backups: what is there, the plan, make one now, restore one. All only for the system administrator.
 
 /// <summary><c>backups</c>: the backups of this installation, the newest first: <c>id, at, kind, by, version, size</c> (MB)<c>, state, fault, place,
-/// canRestore</c>.</summary>
+/// locked, canRestore</c>.</summary>
 public sealed class BackupsProvider(BackupStore backups) : DefinitionHandler("backups"), IGridDataProvider
 {
     private const long Mb = 1 << 20;
@@ -29,22 +29,24 @@ public sealed class BackupsProvider(BackupStore backups) : DefinitionHandler("ba
         ["by"] = backup.By, ["version"] = backup.Version, ["size"] = backup.DatabaseBytes is { } bytes ? (bytes + backup.FilesBytes) / Mb + 1 : null,
         ["state"] = backup is { State: BackupState.Broken, Fault: null } ? newestAtWork ? "AtWork" : "Cut" : backup.State.ToString(),
         ["fault"] = backup.Fault, ["place"] = backups.DatabaseFileOf(backup), ["canRestore"] = backup.State != BackupState.Broken,
+        ["locked"] = backup.Lock is not null && backups.KeyOf(backup, null) is null,
     };
 }
 
-/// <summary><c>backup-plan</c>: one row: the plan (<c>dailyAt, keepCount, keepDays</c>), the folder, whether a backup is being made, and how the last restore
-/// ended.</summary>
+/// <summary><c>backup-plan</c>: one row: the plan (<c>dailyAt, keepCount, keepDays</c>), the folder, whether the backups are encrypted (<c>encrypted</c>, in words
+/// <c>protection</c>), whether a backup is being made, and how the last restore ended.</summary>
 public sealed class BackupPlanProvider(BackupStore backups, IConfiguration settings) : DefinitionHandler("backup-plan"), IGridDataProvider
 {
     public override IReadOnlyCollection<string>? AllowedRoles => [SystemRoles.SystemAdmin];
 
     public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
-        var plan = BackupPlan.Of(settings);
+        var (plan, isEncrypted) = (BackupPlan.Of(settings), BackupPasswordSettings.Of(settings) is not null);
         var row = new Dictionary<string, object?>
         {
             ["dailyAt"] = plan.DailyAt?.ToString(BackupPlan.TimeForm, CultureInfo.InvariantCulture), ["keepCount"] = plan.KeepCount, ["keepDays"] = plan.KeepDays,
-            ["folder"] = backups.Folder ?? Said("backup.noFolder"), ["now"] = Said(backups.IsBusy ? "backup.atWork" : "backup.idle"),
+            ["folder"] = backups.Folder ?? Said("backup.noFolder"), ["encrypted"] = isEncrypted,
+            ["protection"] = Said(isEncrypted ? "backup.password.on" : "backup.password.off"), ["now"] = Said(backups.IsBusy ? "backup.atWork" : "backup.idle"),
             ["plan"] = plan.DailyAt is { } at ? Said("backup.daily", at.ToString(BackupPlan.TimeForm, CultureInfo.InvariantCulture), plan.KeepCount, plan.KeepDays)
                 : Said("backup.notDaily", plan.KeepCount, plan.KeepDays),
             ["lastRestore"] = backups.LastRestore is { } last
@@ -105,8 +107,31 @@ public sealed class BackupPlanAction(BackupStore backups, IServiceScopeFactory s
         => int.TryParse(invocation.Values.GetValueOrDefault(name), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
 }
 
-/// <summary><c>backup.restore</c>: closes the program and puts the backup <c>id</c> back (<see cref="StartWork"/> does it). Its definition asks for the
-/// security key first.</summary>
+/// <summary><c>backup.password</c>: from now on backups are encrypted with <c>password</c> (and again <c>repeat</c>), or not any more when <c>encrypted</c> is
+/// off. Backups that are there keep theirs.</summary>
+public sealed class BackupPasswordAction(BackupStore backups, IServiceScopeFactory scopes) : DefinitionHandler("backup.password"), IActionHandler
+{
+    public override IReadOnlyCollection<string>? AllowedRoles => [SystemRoles.SystemAdmin];
+
+    public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct) => Task.FromResult(Execute(invocation));
+
+    private ActionOutcome Execute(ActionInvocation invocation)
+    {
+        if (!backups.IsWhole) return ActionOutcome.Refused(DefaultTexts.Text("backup.noFolder"));
+        var isOn = invocation.Values.GetValueOrDefault("encrypted") == "true";
+        var password = invocation.Values.GetValueOrDefault("password") ?? "";
+        if (isOn && password.Length < BackupPassword.Shortest)
+            return ActionOutcome.Refused("password", DefaultTexts.Format("backup.password.short", BackupPassword.Shortest));
+        if (isOn && password != invocation.Values.GetValueOrDefault("repeat")) return ActionOutcome.Refused("repeat", DefaultTexts.Text("backup.password.differs"));
+
+        using var scope = ActionScope.Open(scopes);
+        scope.ServiceProvider.GetRequiredService<OwnSettings>().KeepNow(BackupPasswordSettings.Settings(isOn ? BackupPassword.Of(password) : null));
+        return ActionOutcome.Done();
+    }
+}
+
+/// <summary><c>backup.restore</c>: closes the program and puts the backup <c>id</c> back (<see cref="StartWork"/> does it), an encrypted one with its
+/// <c>password</c>. Its definition asks for the security key first.</summary>
 public sealed class BackupRestoreAction(BackupStore backups, IServiceScopeFactory scopes) : DefinitionHandler("backup.restore"), IActionHandler
 {
     public override IReadOnlyCollection<string>? AllowedRoles => [SystemRoles.SystemAdmin];
@@ -119,7 +144,9 @@ public sealed class BackupRestoreAction(BackupStore backups, IServiceScopeFactor
         var services = scope.ServiceProvider;
         var known = services.GetRequiredService<PEMSDbContext>().Database.GetMigrations().ToHashSet(StringComparer.Ordinal);
         if (await backups.RefusalAsync(backup, known, ct) is { } refusal) return ActionOutcome.Refused(refusal);
-        return services.GetRequiredService<ProgramStart>().AskRestore(backup.Id, invocation.UserName) ? ActionOutcome.Done()
+        var key = backups.KeyOf(backup, invocation.Values.GetValueOrDefault("password"));
+        if (backup.Lock is not null && key is null) return ActionOutcome.Refused("password", DefaultTexts.Text("backup.password.wrong"));
+        return services.GetRequiredService<ProgramStart>().AskRestore(backup.Id, invocation.UserName, key) ? ActionOutcome.Done()
             : ActionOutcome.Refused(DefaultTexts.Text("start.restoring"));
     }
 }

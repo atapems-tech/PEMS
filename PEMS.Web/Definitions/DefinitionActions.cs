@@ -30,6 +30,10 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
     public async Task<JsonObject?> ParametersAsync(string key, string appKey = "core", CancellationToken ct = default)
         => (await ResolveAsync(key, appKey, ct))?["parameters"] as JsonObject;
 
+    /// <summary>The action asks for a security key before it runs.</summary>
+    public async Task<bool> AsksKeyAsync(string key, string appKey = "core", CancellationToken ct = default)
+        => (await ResolveAsync(key, appKey, ct))?["stepUp"] is JsonObject;
+
     private Task<bool> AllowedAsync(string key, JsonObject root, IActionHandler handler, IReadOnlyCollection<string> roles, CancellationToken ct)
         => DefinitionRoles.MayAsync(access, "action", key, root, handler.AllowedRoles, roles, ct);
 

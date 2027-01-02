@@ -28,7 +28,8 @@
         "links": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/backup-plan"
+            "blocks[0].href": "/f/backup-plan",
+            "blocks[1].href": "/f/backup-password"
           }
         },
         "list": {
@@ -39,6 +40,7 @@
             "by",
             "version",
             "size",
+            "locked",
             "place",
             "fault",
             "_actions"
@@ -162,6 +164,33 @@
               "type": "text",
               "width": 150
             },
+            "locked": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Password",
+                "fa": "رمز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "locked",
+              "labels": {
+                "false": {
+                  "en": "Not needed",
+                  "fa": "لازم نیست"
+                },
+                "true": {
+                  "en": "Needed",
+                  "fa": "لازم است"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
             "place": {
               "actions": [],
               "filterable": true,
@@ -277,6 +306,7 @@
           "fieldOrder": [
             "plan",
             "folder",
+            "protection",
             "now",
             "lastRestore"
           ],
@@ -307,6 +337,13 @@
               "label": {
                 "en": "When",
                 "fa": "زمان"
+              }
+            },
+            "protection": {
+              "key": "protection",
+              "label": {
+                "en": "Password",
+                "fa": "رمز"
               }
             }
           }

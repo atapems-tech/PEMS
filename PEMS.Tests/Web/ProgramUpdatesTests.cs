@@ -24,7 +24,7 @@ public sealed class ProgramUpdatesTests : IDisposable
     private void Stands(UpdateStage stage) => States.Write(new UpdateState { File = "u.pemsupdate", From = "2027.1.0", To = "2027.2.0" }.Goes(stage, DateTime.UtcNow));
 
     private static UpdateStart StartOf(ProgramUpdates updates, ProgramStart start)
-        => new(updates, start, BackupStore.DatabaseOnly("", 1, null, NullLogger<BackupStore>.Instance), null!, null!, null!, null!, NullLogger<UpdateStart>.Instance);
+        => new(updates, start, BackupStore.DatabaseOnly("", 1, null, NullLogger<BackupStore>.Instance), null!, null!, NullLogger<UpdateStart>.Instance);
 
     [Fact]
     public async Task A_file_comes_in_pieces_and_one_that_is_sent_again_replaces_itself()

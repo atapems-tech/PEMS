@@ -37,7 +37,6 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
 
     private string Versions => Path.GetFullPath(Path.Combine(program, ".."));
     private string Coming => Path.Combine(folder!, "upload.part");
-    public string RowsFile => Path.Combine(folder!, "rows.json");
     public string TrialFile => Path.Combine(folder!, "trial.json");
     private string EndedFile => Path.Combine(folder!, "history.json");
     public string FileOf(UpdateState state) => Path.Combine(folder!, Path.GetFileName(state.File));
@@ -90,7 +89,7 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
         {
             if (Now is { IsOver: false } || !File.Exists(Coming)) return false;
             Close();   // the one before, when nobody did it yet
-            foreach (var old in new[] { TrialFile, RowsFile }) File.Delete(old);
+            File.Delete(TrialFile);
             var file = "update" + UpdateFile.Extension;
             File.Move(Coming, Path.Combine(folder!, file), overwrite: true);
             _states!.Write(new UpdateState { File = file, By = by }.Goes(UpdateStage.Uploaded, DateTime.UtcNow));

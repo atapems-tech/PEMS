@@ -27,7 +27,9 @@ public static class DatabaseChecks
         if (facts.MayOpen) checks.AddRange([Words(facts), Rights(facts, backup)]);
         if (facts.Compatibility < LowestCompatibility) checks.Add(ServerCheck.Stop(Group, "database.compatibility", facts.Compatibility, LowestCompatibility));
         checks.Add(facts.OwnsServer ? ServerCheck.Note(Group, "database.login", facts.Login) : ServerCheck.Good(Group, "database.login", facts.Login));
-        checks.Add(facts.MayCreateDatabase ? ServerCheck.Good(Group, "database.trial") : ServerCheck.Note(Group, "database.trial"));
+        if (facts.Exists)
+            checks.Add(facts.MayRestore && (facts.OwnsTrial || facts.MayCreateDatabase) ? ServerCheck.Good(Group, "database.trial")
+                : ServerCheck.Note(Group, "database.trial", facts.Login, facts.Database, DatabaseFacts.TrialOf(facts.Database)));
         return checks;
     }
 

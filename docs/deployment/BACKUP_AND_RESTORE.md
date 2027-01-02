@@ -15,7 +15,8 @@ A folder below `backups` in the data folder, named by its moment (UTC). Everythi
 
 Not in it: the seal of the licence, which belongs to the machine, and the folders `backups` and `updates`.
 
-The zip holds the secrets of the installation. Only the administrators and the account of the program may read it; keep every copy as safely.
+The zip holds the secrets of the installation. Only the administrators and the account of the program may read it; keep every copy as safely, or encrypt the
+backups with a password.
 
 **Where the database file goes.** SQL Server writes it with its own account. When `Database__BackupDirectory` is set, it goes there. Else it goes beside the
 description if SQL Server runs on this machine and may write there, else to its own backup folder. The list shows the path. To keep everything in one
@@ -26,7 +27,25 @@ icacls D:\PEMS-data\backups /grant "NT SERVICE\MSSQLSERVER:(OI)(CI)M"
 ```
 
 **When it counts as good.** SQL Server reads the file again (`RESTORE VERIFYONLY WITH CHECKSUM`), and the zip is compared with its checksum. A login without
-the right to ask for that gives the state "Not read back".
+the right to ask for that restores it into the trial database instead ([INSTALL_GUIDE.md](INSTALL_GUIDE.md), The database). Without one the state is "Not
+read back".
+
+## With a password
+
+On the page press *Password of the backups*. From the next backup on both files are encrypted, and their names end with `.enc`. The administrator needs a
+passkey for it.
+
+- **A lost password makes these backups useless.** Nobody can open them, the maker of PEMS neither. Keep it in a safe place outside this server.
+- Each backup opens with the password it was made with. A new password does not change the ones that are there, and without one they stay open.
+- Nobody has to type it for the daily backup. It is asked for at a restore.
+- The backups PEMS makes before an update and before a restore come back without it, but only on this server: their key lies beside the seal, which is in no
+  backup. Elsewhere they need the password.
+- The program has to read and delete what SQL Server wrote. When it may not, the backup fails and says so: give SQL Server the right to write into `backups`,
+  as above.
+
+How: a key of its own for each backup, AES-256 (CBC) with HMAC-SHA256 over the result. That key is kept encrypted with RSA (3072 bits, OAEP), and the private
+half of the pair with the password (PKCS #8, PBKDF2 with SHA-256, 600,000 rounds). All of it is the cryptography of .NET. The password itself is stored
+nowhere and stands in no log.
 
 ## Every day
 
@@ -44,18 +63,13 @@ the log names it.
 
 ## Restoring from the page
 
-1. Once, give the login of the program the right to restore. `db_owner` is not enough, and the page says so when it is missing:
-
-   ```sql
-   ALTER SERVER ROLE dbcreator ADD MEMBER [NT SERVICE\PEMS];
-   ```
-
-   It may then also make and drop other databases of this server. You can take it away again afterwards (`DROP MEMBER`).
+1. The login of the program must own its database; `db_owner` is not enough, and the page says so. The installer does it. By hand:
+   [INSTALL_GUIDE.md](INSTALL_GUIDE.md), The database.
 2. The administrator needs a passkey (page *Manage Passkeys*): it is asked for at the restore.
-3. On the page press *Restore* in the row, confirm, and use the passkey.
+3. On the page press *Restore* in the row, confirm, and use the passkey. An encrypted backup also asks for its password.
 
 The program then closes for everybody, makes a fresh backup of now, restores the database and the folders, and starts again. The log and the folders
-`seal`, `backups` and `updates` stay as they are, and so does the connection to the database. The page tells how it ended. If the restore fails, the fresh
+`seal`, `backups` and `updates` stay as they are, and so do the connection to the database and the password of new backups. The page tells how it ended. If the restore fails, the fresh
 backup comes back.
 
 The service of Windows, IIS and Docker start the program again by themselves. Started in a console, start it yourself.
@@ -75,7 +89,8 @@ hand and then delete `restore.json`.
 
 ## Restoring by hand
 
-Also the way without the role `dbcreator`, and the way to another server.
+Also the way for a login that does not own the database, and the way to another server. An encrypted backup does not go by hand: install the same version,
+copy its folder into `backups` of the new data folder, and restore it from the page.
 
 1. Stop the program.
 2. In SQL Server, as an administrator:

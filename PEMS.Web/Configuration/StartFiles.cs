@@ -47,8 +47,12 @@ public static class StartFiles
     private static void AddKeyRing(this IServiceCollection services, string? folder)
     {
         var keys = services.AddDataProtection();
-        if (folder is null) return;
-        keys.SetApplicationName("PEMS").PersistKeysToFileSystem(new DirectoryInfo(folder));
+        if (folder is not null) keys.PersistKeysToFileSystem(new DirectoryInfo(folder)).ForThisMachine();
+    }
+
+    public static void ForThisMachine(this IDataProtectionBuilder keys)
+    {
+        keys.SetApplicationName("PEMS");
         if (OperatingSystem.IsWindows()) keys.ProtectKeysWithDpapi(protectToLocalMachine: true);
     }
 

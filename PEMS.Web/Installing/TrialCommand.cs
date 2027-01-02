@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
@@ -46,7 +48,7 @@ public static class TrialCommand
         try
         {
             var backups = new BackupStore(StartBackup.PlacesOf(settings), new DatabaseBackup(own, minutes), logs.CreateLogger<BackupStore>());
-            return await new UpdateTrial(backups, own, minutes, logs.CreateLogger<UpdateTrial>()).RunAsync(new(
+            return await new UpdateTrial(backups, minutes, logs.CreateLogger<UpdateTrial>()).RunAsync(new(
                 async (copy, _) =>
                 {
                     settings[Connection] = copy;   // before the program is built: from here on it knows the copy only
@@ -67,9 +69,17 @@ public static class TrialCommand
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var script = UpdateRows.ScriptAfter(db, [.. await db.Database.GetAppliedMigrationsAsync(ct)]);
+        var script = ScriptAfter(db, [.. await db.Database.GetAppliedMigrationsAsync(ct)]);
         var done = await new DatabaseUpdateService(db, scope.ServiceProvider.GetRequiredService<ILogger<DatabaseUpdateService>>(), minutes).ApplyAsync("Trial", null, ct);
         return done.Succeeded ? TableFingerprints.Batches(script) : throw new InvalidOperationException(done.Message);
+    }
+
+    /// <summary>What this program changes in a database where <paramref name="applied"/> ran; empty when nothing.</summary>
+    private static string ScriptAfter(PEMSDbContext db, IReadOnlyCollection<string> applied)
+    {
+        var all = db.Database.GetMigrations().ToList();
+        var first = all.FindIndex(m => !applied.Contains(m));
+        return first < 0 ? "" : db.GetService<IMigrator>().GenerateScript(first == 0 ? Migration.InitialDatabase : all[first - 1]);
     }
 
     /// <summary>A problem that the version before told too does not hold the update back.</summary>

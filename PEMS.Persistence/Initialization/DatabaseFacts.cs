@@ -15,7 +15,9 @@ public sealed record DatabaseFacts
     private const string ServerSql = """
         SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(60)), CAST(SERVERPROPERTY('EngineEdition') AS int), CAST(SERVERPROPERTY('Edition') AS nvarchar(120)),
             CAST(SERVERPROPERTY('MachineName') AS nvarchar(128)), CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(400)), SUSER_SNAME(),
-            ISNULL(IS_SRVROLEMEMBER('sysadmin'), 0), ISNULL(HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE'), 0), SYSDATETIMEOFFSET(), DB_ID(@database)
+            ISNULL(IS_SRVROLEMEMBER('sysadmin'), 0), ISNULL(HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE'), 0), SYSDATETIMEOFFSET(), DB_ID(@database),
+            IIF(IS_SRVROLEMEMBER('sysadmin') = 1 OR IS_SRVROLEMEMBER('dbcreator') = 1 OR EXISTS (SELECT 1 FROM sys.databases WHERE name = @database AND owner_sid = SUSER_SID()), 1, 0),
+            (SELECT COUNT(*) FROM sys.databases WHERE name = @trial AND owner_sid = SUSER_SID())
         """;
     private const string DatabaseSql = """
         SELECT CAST(DATABASEPROPERTYEX(DB_NAME(), 'Collation') AS nvarchar(128)), (SELECT CAST(compatibility_level AS int) FROM sys.databases WHERE database_id = DB_ID()),
@@ -34,6 +36,14 @@ public sealed record DatabaseFacts
     public string Login { get; init; } = "";
     public bool OwnsServer { get; init; }
     public bool MayCreateDatabase { get; init; }
+    /// <summary>A restore over a database needs its owner or the role dbcreator; <c>db_owner</c> does not count, because the server reads the members of that
+    /// role in the database itself.</summary>
+    public bool MayRestore { get; init; }
+    public bool OwnsTrial { get; init; }
+
+    /// <summary>The second database of an installation. It belongs to the login of the program and holds rows only while something is tried in it. The owner of a
+    /// database may restore into it, so the login needs no right on the other ones of the server.</summary>
+    public static string TrialOf(string database) => database + "_update_trial";
     /// <summary>The clock of the database server, and the one of this machine at the same moment.</summary>
     public DateTimeOffset Now { get; init; }
     public DateTimeOffset Here { get; init; }
@@ -73,6 +83,7 @@ public sealed record DatabaseFacts
     {
         await using var command = new SqlCommand(ServerSql, connection);
         command.Parameters.AddWithValue("@database", database);
+        command.Parameters.AddWithValue("@trial", TrialOf(database));
         await using var row = await command.ExecuteReaderAsync(ct);
         await row.ReadAsync(ct);
         var engine = row.GetInt32(1);
@@ -91,6 +102,8 @@ public sealed record DatabaseFacts
             Now = row.GetDateTimeOffset(8),
             Here = DateTimeOffset.Now,
             Exists = !row.IsDBNull(9),
+            MayRestore = row.GetInt32(10) == 1,
+            OwnsTrial = row.GetInt32(11) == 1,
         };
     }
 

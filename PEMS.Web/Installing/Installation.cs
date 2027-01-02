@@ -42,7 +42,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         var before = Files().ToDictionary(f => f, f => File.Exists(f) ? File.ReadAllBytes(f) : null);
         await StepAsync("Writing the settings", WriteSettings, () => Restore(before));
         if (answers.ServiceSignsIn)
-            await StepAsync($"Letting the service into the database {answers.DatabaseName} on {answers.DatabaseServer}",
+            await StepAsync($"Giving the service the database {answers.DatabaseName} on {answers.DatabaseServer}, and a second one to try updates in",
                 () => machine.OpenDatabaseAsync(answers.ConnectionString, AccountOf(answers.Instance), ct));
         if (answers.Firewall)
             await StepAsync($"Opening the port {answers.Port} in the firewall", () => machine.OpenPortAsync(Rule, answers.Port, ct),

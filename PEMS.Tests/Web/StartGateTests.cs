@@ -54,7 +54,7 @@ public sealed class StartGateTests
         start.Opens();
         Assert.True(start.AskRestore("one", "admin"));
         Assert.False(start.AskRestore("two", "admin"));
-        Assert.Equal(("one", "admin"), await start.RestoreAsked);
+        Assert.Equal(("one", "admin", null), await start.RestoreAsked);
 
         start.Restores();
         Assert.False(start.IsReady);

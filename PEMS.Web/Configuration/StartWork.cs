@@ -58,8 +58,8 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
                 await update.SaveAsync(stoppingToken);
                 StartAgain();
             }
-            var (backup, by) = await start.RestoreAsked;
-            await RestoreAsync(backup, by);
+            var (backup, by, key) = await start.RestoreAsked;
+            await RestoreAsync(backup, by, key);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
         catch (Exception ex)
@@ -87,13 +87,13 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
 
     /// <summary>Nobody works in the program and no job runs while the database and the files change; then the process starts afresh, because settings, keys
     /// and definitions are in its memory.</summary>
-    private async Task RestoreAsync(string backup, string? by)
+    private async Task RestoreAsync(string backup, string? by, byte[]? key)
     {
         log.LogWarning("{User} restores the backup {Backup}; the program is closed until it is done.", by, backup);
         start.Restores();
         await CloseAsync();
         await services.GetRequiredService<LicenceChecker>().ExpectRestoreAsync(backup);
-        StartAgain(await services.GetRequiredService<BackupStore>().RestoreAsync(backup, by));
+        StartAgain(await services.GetRequiredService<BackupStore>().RestoreAsync(backup, by, key));
     }
 
     private async Task CloseAsync()
@@ -108,7 +108,12 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
     private void StartAgain(RestoreRecord ended)
     {
         if (ended.State == RestoreState.NeedsHelp) throw new StartStopException(StopReason.Restore, ended.Reason ?? "");
-        if (ended.State == RestoreState.Done) services.GetRequiredService<OwnSettings>().KeepConnection(DatabaseStart.Connection);
+        if (ended.State == RestoreState.Done)
+        {
+            var own = services.GetRequiredService<OwnSettings>();
+            own.KeepConnection(DatabaseStart.Connection);
+            own.KeepAsNow(BackupPasswordSettings.Names);   // the backup may know an older password, or none
+        }
         log.LogWarning("The restore of {Backup} ended: {State}. {Reason} The program starts again.", ended.Backup, ended.State, ended.Reason);
         StartAgain();
     }

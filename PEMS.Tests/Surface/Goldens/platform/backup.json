@@ -14,6 +14,21 @@
         "fa": "پشتیبان در حال ساخت است. برای دیدن آن صفحه را تازه کنید."
       }
     },
+    "/a/backup-password": {
+      "handler": "backup.password",
+      "handlerRoles": [
+        "SystemAdmin"
+      ],
+      "key": "backup-password",
+      "kind": "action",
+      "permission": "Definitions.Edit",
+      "redirect": "/p/backups",
+      "stepUp": true,
+      "success": {
+        "en": "Saved. It counts from the next backup on.",
+        "fa": "ذخیره شد و از پشتیبان بعدی به کار می‌رود."
+      }
+    },
     "/a/backup-plan": {
       "handler": "backup.plan",
       "handlerRoles": [
@@ -52,6 +67,280 @@
         "SystemAdmin"
       ],
       "serves": "grid"
+    },
+    "/f/backup-password": {
+      "fieldOrder": [
+        "encrypted",
+        "password",
+        "repeat",
+        "understood"
+      ],
+      "fields": {
+        "encrypted": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The backups that are there stay as they are: each opens with the password it was made with. You need a passkey for this.",
+            "fa": "پشتیبان‌های موجود همان‌طور می‌مانند: هر کدام با رمز زمان خودش باز می‌شود. برای این کار کلید عبور (passkey) لازم است."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Encrypt new backups with a password",
+            "fa": "رمزنگاری پشتیبان‌های تازه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "encrypted",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "password": {
+          "autoComplete": "new-password",
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "At least 12 characters. PEMS does not keep it.",
+            "fa": "دست‌کم ۱۲ نویسه. PEMS آن را نگه نمی‌دارد."
+          },
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "New password",
+            "fa": "رمز تازه"
+          },
+          "labelHidden": false,
+          "maxLength": 128,
+          "minLength": 12,
+          "multiple": false,
+          "name": "password",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.encrypted == 'true'",
+          "reveal": true,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.encrypted == 'true'"
+        },
+        "repeat": {
+          "autoComplete": "new-password",
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "The password again",
+            "fa": "تکرار رمز"
+          },
+          "labelHidden": false,
+          "maxLength": 128,
+          "multiple": false,
+          "name": "repeat",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.encrypted == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.encrypted == 'true'"
+        },
+        "understood": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "If the password is lost, these backups are useless: nobody can open them, the maker of PEMS neither.",
+            "fa": "اگر رمز گم شود، این پشتیبان‌ها به هیچ کار نمی‌آید: هیچ‌کس، حتی سازندهٔ PEMS، نمی‌تواند آن‌ها را باز کند."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I keep the password in a safe place outside this server",
+            "fa": "رمز را در جای امنی بیرون از این سرور نگه می‌دارم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "understood",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.encrypted == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.encrypted == 'true'"
+        }
+      },
+      "key": "backup-password",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/backup-password",
+      "title": {
+        "en": "Password of the backups",
+        "fa": "رمز پشتیبان‌ها"
+      }
+    },
+    "/f/backup-password/{id}": {
+      "fieldOrder": [
+        "encrypted",
+        "password",
+        "repeat",
+        "understood"
+      ],
+      "fields": {
+        "encrypted": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The backups that are there stay as they are: each opens with the password it was made with. You need a passkey for this.",
+            "fa": "پشتیبان‌های موجود همان‌طور می‌مانند: هر کدام با رمز زمان خودش باز می‌شود. برای این کار کلید عبور (passkey) لازم است."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Encrypt new backups with a password",
+            "fa": "رمزنگاری پشتیبان‌های تازه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "encrypted",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "password": {
+          "autoComplete": "new-password",
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "At least 12 characters. PEMS does not keep it.",
+            "fa": "دست‌کم ۱۲ نویسه. PEMS آن را نگه نمی‌دارد."
+          },
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "New password",
+            "fa": "رمز تازه"
+          },
+          "labelHidden": false,
+          "maxLength": 128,
+          "minLength": 12,
+          "multiple": false,
+          "name": "password",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.encrypted == 'true'",
+          "reveal": true,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.encrypted == 'true'"
+        },
+        "repeat": {
+          "autoComplete": "new-password",
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "The password again",
+            "fa": "تکرار رمز"
+          },
+          "labelHidden": false,
+          "maxLength": 128,
+          "multiple": false,
+          "name": "repeat",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.encrypted == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.encrypted == 'true'"
+        },
+        "understood": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "If the password is lost, these backups are useless: nobody can open them, the maker of PEMS neither.",
+            "fa": "اگر رمز گم شود، این پشتیبان‌ها به هیچ کار نمی‌آید: هیچ‌کس، حتی سازندهٔ PEMS، نمی‌تواند آن‌ها را باز کند."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I keep the password in a safe place outside this server",
+            "fa": "رمز را در جای امنی بیرون از این سرور نگه می‌دارم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "understood",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.encrypted == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.encrypted == 'true'"
+        }
+      },
+      "key": "backup-password",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/backup-password",
+      "title": {
+        "en": "Password of the backups",
+        "fa": "رمز پشتیبان‌ها"
+      }
     },
     "/f/backup-plan": {
       "fieldOrder": [
@@ -259,6 +548,8 @@
       "fieldOrder": [
         "at",
         "version",
+        "locked",
+        "password",
         "understood"
       ],
       "fields": {
@@ -285,6 +576,62 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "locked": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Encrypted with a password",
+            "fa": "با رمز رمزنگاری شده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "locked",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "password": {
+          "autoComplete": "off",
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The one that counted when it was made.",
+            "fa": "رمزی که هنگام گرفتن این پشتیبان به کار می‌رفت."
+          },
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "Password of this backup",
+            "fa": "رمز این پشتیبان"
+          },
+          "labelHidden": false,
+          "maxLength": 128,
+          "multiple": false,
+          "name": "password",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.locked == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.locked == 'true'"
         },
         "understood": {
           "autoFocus": false,
@@ -352,6 +699,8 @@
       "fieldOrder": [
         "at",
         "version",
+        "locked",
+        "password",
         "understood"
       ],
       "fields": {
@@ -378,6 +727,62 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "locked": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Encrypted with a password",
+            "fa": "با رمز رمزنگاری شده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "locked",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "password": {
+          "autoComplete": "off",
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The one that counted when it was made.",
+            "fa": "رمزی که هنگام گرفتن این پشتیبان به کار می‌رفت."
+          },
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "Password of this backup",
+            "fa": "رمز این پشتیبان"
+          },
+          "labelHidden": false,
+          "maxLength": 128,
+          "multiple": false,
+          "name": "password",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.locked == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.locked == 'true'"
         },
         "understood": {
           "autoFocus": false,
@@ -446,6 +851,7 @@
   "definitions": {
     "action": [
       "backup-make",
+      "backup-password",
       "backup-plan",
       "backup-restore"
     ],
@@ -453,6 +859,7 @@
       "backup-plan"
     ],
     "form": [
+      "backup-password",
       "backup-plan",
       "backup-restore"
     ]
@@ -466,6 +873,8 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -476,6 +885,8 @@
     },
     "Admin": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -486,6 +897,8 @@
     },
     "Avl.Manager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -496,6 +909,8 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -506,6 +921,8 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -516,6 +933,8 @@
     },
     "ContractManager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -526,6 +945,8 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -536,6 +957,8 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -546,6 +969,8 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -556,6 +981,8 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -566,6 +993,8 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -576,6 +1005,8 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -586,6 +1017,8 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -596,6 +1029,8 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -606,6 +1041,8 @@
     },
     "DocumentController": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -616,6 +1053,8 @@
     },
     "EngineeringManager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -626,6 +1065,8 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -636,6 +1077,8 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -646,6 +1089,8 @@
     },
     "Erm.Committee": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -656,6 +1101,8 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -666,6 +1113,8 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -676,6 +1125,8 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -686,6 +1137,8 @@
     },
     "Finance": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -696,6 +1149,8 @@
     },
     "HSE": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -706,6 +1161,8 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -716,6 +1173,8 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -726,6 +1185,8 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -736,6 +1197,8 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -746,6 +1209,8 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -756,6 +1221,8 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -766,6 +1233,8 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -776,6 +1245,8 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -786,6 +1257,8 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -796,6 +1269,8 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -806,6 +1281,8 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -816,6 +1293,8 @@
     },
     "Legal": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -826,6 +1305,8 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -836,6 +1317,8 @@
     },
     "MNT.Expert": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -846,6 +1329,8 @@
     },
     "MNT.Manager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -856,6 +1341,8 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -866,6 +1353,8 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -876,6 +1365,8 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -886,6 +1377,8 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -896,6 +1389,8 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -906,6 +1401,8 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -916,6 +1413,8 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -926,6 +1425,8 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -936,6 +1437,8 @@
     },
     "PRC.Manager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -946,6 +1449,8 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -956,6 +1461,8 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -966,6 +1473,8 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -976,6 +1485,8 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -986,6 +1497,8 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -996,6 +1509,8 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1006,6 +1521,8 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1016,6 +1533,8 @@
     },
     "QAManager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1026,6 +1545,8 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1036,6 +1557,8 @@
     },
     "Services.Analyst": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1046,6 +1569,8 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1056,6 +1581,8 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1066,6 +1593,8 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1076,6 +1605,8 @@
     },
     "Services.Manager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1086,6 +1617,8 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1096,6 +1629,8 @@
     },
     "Services.Requester": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1106,6 +1641,8 @@
     },
     "Services.Security": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1116,6 +1653,8 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1126,6 +1665,8 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1136,6 +1677,8 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1146,6 +1689,8 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1156,6 +1701,8 @@
     },
     "Supply.Committee": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1166,6 +1713,8 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1176,6 +1725,8 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1186,6 +1737,8 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1196,6 +1749,8 @@
     },
     "Supply.Manager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1206,6 +1761,8 @@
     },
     "Supply.Planner": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1216,6 +1773,8 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1226,6 +1785,8 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1236,6 +1797,8 @@
     },
     "Survey.Manager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1246,6 +1809,8 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1257,9 +1822,12 @@
     "SystemAdmin": {
       "may": {
         "/a/backup-make": true,
+        "/a/backup-password": true,
         "/a/backup-plan": true,
         "/a/backup-restore": true,
         "/d/backup-plan": true,
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1270,6 +1838,8 @@
     },
     "Viewer": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1280,6 +1850,8 @@
     },
     "WH.Manager": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,
@@ -1290,6 +1862,8 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/f/backup-password": true,
+        "/f/backup-password/{id}": true,
         "/f/backup-plan": true,
         "/f/backup-plan/{id}": true,
         "/f/backup-restore": true,

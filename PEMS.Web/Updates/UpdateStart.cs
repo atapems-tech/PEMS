@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
 using PEMS.Shared.Updates;
@@ -10,13 +8,10 @@ namespace PEMS.Web.Updates;
 
 /// <summary>What the closed program does for an update, for <see cref="StartWork"/>: the old version makes the backup and brings it back, the new one shows that
 /// it is right before anybody works in it. Between the two the updater changes the service over (PEMS.Updater).</summary>
-public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, BackupStore backups, OwnSettings own, IServiceScopeFactory scopes,
-    LicenceChecker licence, IConfiguration settings, ILogger<UpdateStart> log)
+public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, BackupStore backups, OwnSettings own, LicenceChecker licence, ILogger<UpdateStart> log)
 {
     private static readonly TimeSpan Look = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan MostWait = TimeSpan.FromMinutes(10);   // for the updater to take it over
-
-    private UpdateRows Rows => new(settings.GetConnectionString(DatabaseStart.Connection) ?? "", settings.RequiredInt("Database:MigrationCommandTimeoutMinutes"));
 
     /// <summary>Before the database is opened: an update that is under way goes on first. True when the process has to start afresh, because a backup came
     /// back.</summary>
@@ -48,11 +43,6 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
         if (updates.Now is not { Stage: UpdateStage.Tried } state) return;
         try
         {
-            if (updates.Trial?.State == TrialState.NotTried)
-            {
-                using var scope = scopes.CreateScope();
-                await Rows.KeepAsync(updates.RowsFile, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct);
-            }
             var backup = await backups.MakeAsync(BackupKind.BeforeUpdate, state.By, ct);
             updates.Goes(UpdateStage.Tried, UpdateStage.Saved, with: s => s with { Backup = backup.Id });
             log.LogWarning("{User} updates {From} to {To}; the backup is {Backup}.", state.By, state.From, state.To, backup.Id);
@@ -65,16 +55,10 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
         await TakeUpAsync(ct);
     }
 
-    /// <summary>The database is at this version: the rows are still there, and the updater says that the update is done.</summary>
+    /// <summary>The database is at this version, and the updater says that the update is done.</summary>
     public async Task ConfirmAsync(CancellationToken ct)
     {
         if (updates.Now is not { Stage: UpdateStage.Switched } state || state.To != updates.Version) return;
-        if (File.Exists(updates.RowsFile))
-        {
-            using var scope = scopes.CreateScope();
-            if (await Rows.LostAsync(updates.RowsFile, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct) is { Count: > 0 } lost)
-                throw new StartStopException(StopReason.Failed, "The update lost data: " + string.Join("; ", lost));
-        }
         start.Installed();
         await ChangeAsync(state, ct);
         if (updates.Now?.Stage != UpdateStage.Done) await Task.Delay(Timeout.Infinite, ct);   // it goes back; the updater stops this process

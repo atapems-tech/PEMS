@@ -1,5 +1,6 @@
 using System.Globalization;
 using Hangfire;
+using Microsoft.AspNetCore.DataProtection;
 using PEMS.Persistence.Recovery;
 using PEMS.Web.Checks;
 using PEMS.Web.Security;
@@ -31,7 +32,12 @@ public static class StartBackup
             [DataArchive.Logs] = folders.Logs!,
         };
         if (StartFiles.StoreOf(configuration) is var store && store != folders.Uploads) data["store"] = store;   // a path of its own: Uploads:Store
-        return BackupPlaces.DatabaseOnly(databaseFolder) with { Folder = folders.Backups, Data = data, FreeMb = MachineChecks.FreeMb, PrivateFile = PrivateFile.Create };
+        return BackupPlaces.DatabaseOnly(databaseFolder) with
+        {
+            Folder = folders.Backups, Data = data, FreeMb = MachineChecks.FreeMb, PrivateFile = PrivateFile.Create, Password = () => BackupPasswordSettings.Of(configuration),
+            // beside the seal: in no backup, and no restore changes it
+            Here = DataProtectionProvider.Create(new DirectoryInfo(Path.Combine(folders.Seal!, "backup-keys")), StartFiles.ForThisMachine).CreateProtector("Backup"),
+        };
     }
 
     /// <summary>Brings the daily job to what the plan says now.</summary>
@@ -61,6 +67,20 @@ public sealed record BackupPlan(TimeOnly? DailyAt, int KeepCount, int KeepDays)
         [At] = DailyAt?.ToString(TimeForm, CultureInfo.InvariantCulture) ?? "", [Count] = KeepCount.ToString(CultureInfo.InvariantCulture),
         [Days] = KeepDays.ToString(CultureInfo.InvariantCulture),
     };
+}
+
+/// <summary>Where <see cref="BackupPassword"/> stands among the settings of this installation. The password itself stands nowhere.</summary>
+public static class BackupPasswordSettings
+{
+    private const string Open = "Backup:OpenKey", Closed = "Backup:ClosedKey";
+    public static readonly IReadOnlyList<string> Names = [Open, Closed];
+
+    public static BackupPassword? Of(IConfiguration settings)
+        => settings[Open] is { Length: > 0 } open && settings[Closed] is { Length: > 0 } closed ? new(open, closed) : null;
+
+    /// <param name="password">null: from now on the backups are not encrypted.</param>
+    public static IReadOnlyDictionary<string, string> Settings(BackupPassword? password)
+        => new Dictionary<string, string> { [Open] = password?.OpenKey ?? "", [Closed] = password?.ClosedKey ?? "" };
 }
 
 /// <summary>One backup in the background, then the old ones go. It is not tried again by itself: the list says why it failed.</summary>

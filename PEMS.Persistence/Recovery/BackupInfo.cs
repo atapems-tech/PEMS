@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.DataProtection;
+
 namespace PEMS.Persistence.Recovery;
 
 /// <summary>Why a backup was made.</summary>
@@ -30,6 +32,8 @@ public sealed record BackupInfo
     /// <summary>The space the files take when they are back.</summary>
     public long FilesUnpacked { get; init; }
     public string? FilesHash { get; init; }
+    /// <summary>Set when both files are encrypted: each then has <see cref="BackupStore.Closed"/> after its name; sizes and checksums are those of the content.</summary>
+    public BackupLock? Lock { get; init; }
 }
 
 /// <summary>NotStarted: nothing was changed. WentBack: the state before the restore is back. NeedsHelp: that failed too.</summary>
@@ -45,8 +49,10 @@ public sealed record RestoreRecord(string Backup, string? Fresh, DateTime AtUtc,
 /// own backup folder.</param>
 /// <param name="FreeMb">The free space of the drive of a folder; null when it is not known.</param>
 /// <param name="PrivateFile">A new file that only the administrators and the account of the program may read.</param>
+/// <param name="Password">What is kept of the password of the backups now; null: they are not encrypted.</param>
+/// <param name="Here">What only this server opens.</param>
 public sealed record BackupPlaces(string? Folder, IReadOnlyDictionary<string, string> Data, string? DatabaseFolder, Func<string, long?> FreeMb,
-    Func<string, Stream> PrivateFile)
+    Func<string, Stream> PrivateFile, Func<BackupPassword?>? Password = null, IDataProtector? Here = null)
 {
     /// <summary>Only a database, in the folder a setting names or the one of the server.</summary>
     public static BackupPlaces DatabaseOnly(string? databaseFolder = null)
