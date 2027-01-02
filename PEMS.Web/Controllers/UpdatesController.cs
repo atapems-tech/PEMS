@@ -1,9 +1,5 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PEMS.Application.Interfaces;
 using PEMS.Domain.Common;
 using PEMS.Licensing.Crypto;
 using PEMS.Licensing.Formats;
@@ -17,15 +13,14 @@ using PEMS.Web.Updates;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>The page of the update, for the system administrator: send the file, see what it brings and what the trial found, begin now or at a time. The work
-/// itself goes on in the background (<see cref="UpdateWatch"/>, <see cref="UpdateStart"/>, PEMS.Updater); the page tells where it is.</summary>
+/// <summary>The page of the update, for the system administrator: send the file, see what it brings and what the trial found. The form
+/// <c>update-start</c> begins it (<see cref="UpdateBeginAction"/>); the work itself goes on in the background (<see cref="UpdateWatch"/>,
+/// <see cref="UpdateStart"/>, PEMS.Updater) and the page tells where it is.</summary>
 [Authorize(Roles = SystemRoles.SystemAdmin)]
 [Route("updates")]
-public class UpdatesController(ProgramUpdates updates, CodePages pages, UserManager<ApplicationUser> users, INotificationService notifications,
-    ILogger<UpdatesController> log) : Controller
+public class UpdatesController(ProgramUpdates updates, CodePages pages, ILogger<UpdatesController> log) : Controller
 {
     private const string Page = "updates";   // of the screen admin.updates
-    private static readonly TimeSpan Notice = TimeSpan.FromMinutes(1);   // to save what is open, also when it begins now
     private static readonly UpdateStage[] Steps = [UpdateStage.Checked, UpdateStage.Tried, UpdateStage.Saved, UpdateStage.Switched, UpdateStage.Done];
 
     [HttpGet("")]
@@ -46,23 +41,6 @@ public class UpdatesController(ProgramUpdates updates, CodePages pages, UserMana
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost("start")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Start(IFormCollection form)
-    {
-        var posted = await pages.ReadAsync(Page, form, ModelState);
-        var user = await users.GetUserAsync(User);
-        if (ModelState.IsValid && (user is null || !await users.CheckPasswordAsync(user, posted["password"] ?? "")))
-            ModelState.AddModelError("password", Said("update.wrongPassword"));
-        var at = TimeOf(posted["at"]);
-        if (at < DateTime.UtcNow) ModelState.AddModelError("at", Said("update.past"));
-        if (!ModelState.IsValid) return await ShowAsync();
-
-        var begins = at ?? DateTime.UtcNow + Notice;
-        if (updates.Plan(begins, user!.UserName)) await TellAsync(Clock.Local(begins));
-        return RedirectToAction(nameof(Index));
-    }
-
     /// <summary>Takes back the time, or gives the whole update up before it has begun.</summary>
     [HttpPost("give-up")]
     [ValidateAntiForgeryToken]
@@ -71,17 +49,6 @@ public class UpdatesController(ProgramUpdates updates, CodePages pages, UserMana
         foreach (var stage in new[] { UpdateStage.Uploaded, UpdateStage.Checked, UpdateStage.Tried })
             if (updates.Goes(stage, UpdateStage.Refused, "GivenUp")) log.LogWarning("{User} gave the update up.", User.Identity?.Name);
         return RedirectToAction(nameof(Index));
-    }
-
-    /// <summary>The time a person typed is the one of this server.</summary>
-    private static DateTime? TimeOf(string? typed)
-        => DateTime.TryParse(typed, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal | DateTimeStyles.AdjustToUniversal, out var at) ? at : null;
-
-    private async Task TellAsync(DateTime local)
-    {
-        var all = await users.Users.Where(u => u.IsActive).Select(u => u.Id).ToListAsync();
-        var (title, message) = (DefaultTexts.Text("update.notice.title"), DefaultTexts.Format("update.notice.message", local.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)));
-        await notifications.TellAsync(all, own => (title.Resolve(own), message.Resolve(own)), CultureInfo.CurrentUICulture);
     }
 
     private Task<ViewResult> ShowAsync()
@@ -131,6 +98,4 @@ public class UpdatesController(ProgramUpdates updates, CodePages pages, UserMana
                 : state.IsOver ? StepState.Rejected : state.Stage == UpdateStage.Tried ? StepState.Upcoming : StepState.Current,
         }).ToList();
     }
-
-    private static string Said(string text) => DefaultTexts.Text(text).Resolve(CultureInfo.CurrentUICulture);
 }

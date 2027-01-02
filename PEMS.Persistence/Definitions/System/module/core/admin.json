@@ -1635,6 +1635,32 @@
               }
             }
           },
+          "forms": {
+            "update-start": {
+              "columns": 1,
+              "title": { "en": "Begin the update", "fa": "آغاز به‌روزرسانی" },
+              "description": { "en": "Installs the version that was sent and tried", "fa": "نسخه‌ای را که فرستاده و آزموده شده نصب می‌کند" },
+              "submitLabel": { "en": "Update", "fa": "به‌روزرسانی" },
+              "cancelUrl": "/updates",
+              "save": {
+                "handler": "update.begin",
+                "permission": "Definitions.Edit",
+                "stepUp": { "resource": "Update", "action": "Begin" },
+                "redirect": "/updates"
+              },
+              "fields": [
+                {
+                  "name": "at",
+                  "kind": "dateTime",
+                  "label": { "en": "Begin at (optional)", "fa": "زمان آغاز (اختیاری)" },
+                  "helpText": {
+                    "en": "The time of the server. Left empty, it begins in one minute. All users are told. PEMS closes, makes a backup and opens again by itself; if the new version does not open, the one before it comes back. You need a passkey for this.",
+                    "fa": "به وقت سرور. اگر خالی بماند، یک دقیقهٔ دیگر آغاز می‌شود. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، پشتیبان می‌گیرد و خودش دوباره باز می‌شود؛ اگر نسخهٔ تازه باز نشود، نسخهٔ پیشین برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
+                  }
+                }
+              ]
+            }
+          },
           "sources": {
             "server-checks": { "description": { "en": "The checks of the server, made when they are opened", "fa": "بررسی‌های سرور، هنگام باز کردن صفحه" }, "provider": "server-checks" }
           }
@@ -2213,35 +2239,9 @@
                   },
                   {
                     "id": "start",
-                    "component": "form",
-                    "inputs": {
-                      "definition": {
-                        "id": "start",
-                        "title": { "en": "Begin the update", "fa": "آغاز به‌روزرسانی" },
-                        "titleHidden": true,
-                        "action": "/updates/start",
-                        "submitLabel": { "en": "Update", "fa": "به‌روزرسانی" },
-                        "submit": { "icon": "bi-cloud-arrow-up" },
-                        "fields": [
-                          {
-                            "name": "at",
-                            "kind": "dateTime",
-                            "label": { "en": "Begin at (optional)", "fa": "زمان آغاز (اختیاری)" },
-                            "helpText": {
-                              "en": "The time of the server. Left empty, it begins in one minute. All users are told. PEMS closes, makes a backup and opens again by itself; if the new version does not open, the one before it comes back.",
-                              "fa": "به وقت سرور. اگر خالی بماند، یک دقیقهٔ دیگر آغاز می‌شود. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، پشتیبان می‌گیرد و خودش دوباره باز می‌شود؛ اگر نسخهٔ تازه باز نشود، نسخهٔ پیشین برمی‌گردد."
-                            }
-                          },
-                          {
-                            "name": "password",
-                            "label": { "en": "Your password", "fa": "رمز شما" },
-                            "kind": "password",
-                            "required": true,
-                            "autoComplete": "current-password"
-                          }
-                        ]
-                      }
-                    },
+                    "component": "button",
+                    "settings": { "css": "my-2" },
+                    "inputs": { "label": { "en": "Begin the update", "fa": "آغاز به‌روزرسانی" }, "icon": "bi-cloud-arrow-up", "href": "/f/update-start" },
                     "visible": "params.phase == 'ready'"
                   },
                   {

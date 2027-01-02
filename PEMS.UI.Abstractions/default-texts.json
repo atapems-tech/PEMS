@@ -1317,7 +1317,7 @@
     "update.step.Switched": { "en": "Change over", "fa": "جابه‌جایی نسخه" },
     "update.step.Done": { "en": "Open again", "fa": "باز شدن دوباره" },
     "update.ownPage": { "en": "This file updates the program itself. Send it on the page \"Update of PEMS\" (/updates).", "fa": "این فایل خود برنامه را به‌روز می‌کند. آن را در صفحهٔ «به‌روزرسانی PEMS» (/updates) بفرستید." },
-    "update.wrongPassword": { "en": "This password is not right.", "fa": "این رمز درست نیست." },
+    "update.notTried": { "en": "No update is waiting to begin. Look at the page of the update.", "fa": "هیچ به‌روزرسانی‌ای آمادهٔ آغاز نیست. صفحهٔ به‌روزرسانی را ببینید." },
     "update.past": { "en": "This time has passed.", "fa": "این زمان گذشته است." },
     "update.notice.title": { "en": "PEMS will be updated", "fa": "PEMS به‌روزرسانی می‌شود" },
     "update.notice.message": { "en": "PEMS closes at {0} for an update and opens again by itself. Please save your work before.", "fa": "PEMS ساعت {0} برای به‌روزرسانی بسته می‌شود و خودش دوباره باز می‌شود. لطفاً پیش از آن کارتان را ذخیره کنید." },
