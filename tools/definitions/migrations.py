@@ -8,6 +8,12 @@ loses or rewrites data says why:
     python tools/definitions/migrations.py                     # against origin/main and the tag of the last release
     python tools/definitions/migrations.py --base origin/main
 
+Since 2027.1 a migration only adds, because the version before opens the database again on the way back (plan/adr/0018): a new column may be empty or has a
+default of the database. What was given up is taken away at the earliest one version later. One that cannot wait says it, and that version has no way back
+without a loss:
+
+    // no-way-back: SCRUM-n why                                         "noWayBack": "SCRUM-n why"
+
 A migration changes the form of the data of users and brings no records: rows are added to the tables of the product only (shipped-content.json).
 
 Two kinds: the tables (PEMS.Migrations/Migrations/*.cs) and the definitions (PEMS.Persistence/Definitions/Migrations/*.json). Guideline 01 section 3 and 05,
@@ -69,6 +75,22 @@ def table_loss(code: str) -> list[str]:
     return found
 
 
+RENAMES = re.compile(r"\bRename(?:Table|Column)\(|\bsp_rename\b", re.I)
+
+
+def closes_way_back(path: str, text: str) -> list[str]:
+    """What of a new migration the version before could not work with: it reads and writes every column it knows."""
+    if path.startswith(DEFINITIONS):
+        root = json.loads(text)
+        what, said, how = definition_loss(root), str(root.get("noWayBack", "")), '"noWayBack": "SCRUM-n why"'
+    else:
+        up = re.sub(r"^\s*//.*$", "", text.split("void Down(")[0], flags=re.M)
+        what = [w for w in table_loss(text) if w not in ("deletes rows", "updates rows without WHERE")] + (["renames a table or a column"] if RENAMES.search(up) else [])
+        said, how = " ".join(re.findall(r"//\s*no-way-back:\s*(.+)", text)), "// no-way-back: SCRUM-n why"
+    return [] if not what or APPROVED.match(said) else [
+        f"{path} {', '.join(what)}: the version before could not open the database again. Only add now and take away one version later, or say {how}"]
+
+
 def definition_loss(root: dict) -> list[str]:
     """What a migration of the definitions does to a model that has rows: the model or a field of it goes, or a field is stored in another way."""
     found = []
@@ -124,7 +146,7 @@ def problems(base: str) -> list[str]:
     platform = entities()
     for path in filter(MIGRATION.fullmatch, new.splitlines()):
         text = (ROOT / path).read_text(encoding="utf-8-sig")
-        found.update({line: line for line in not_approved(path, text) + rows_of_users(path, text, platform)})
+        found.update({line: line for line in not_approved(path, text) + closes_way_back(path, text) + rows_of_users(path, text, platform)})
     for since in filter(None, (base, last_release())):
         from_here = git("merge-base", since, "HEAD").decode().strip()
         status = git("diff", "--name-status", "--no-renames", from_here, "--", TABLES, DEFINITIONS).decode("utf-8")
@@ -136,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", default="origin/main")
     found = problems(parser.parse_args(argv).base)
-    print("\n".join(found) or "every migration is as it was, and a new one that loses data says why")
+    print("\n".join(found) or "every migration is as it was; a new one only adds, or says why not")
     return int(bool(found))
 
 

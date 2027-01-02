@@ -1,4 +1,5 @@
 @page
+@using PEMS.Licensing.Formats
 @model ReportsModel
 @{ ViewData["Title"] = "Reports"; }
 <h1>Reports of the installations</h1>
@@ -27,6 +28,52 @@
             }
             </tbody>
         </table>
+        @if (r.Report.Attempt is { } last)
+        {
+            <h3>The last one: @last.From @(last.From is null ? "" : "to") @last.To, @last.Result @last.Fault</h3>
+            <table>
+                <thead><tr><th>Check</th><th>Right</th><th>What was found</th></tr></thead>
+                <tbody>
+                @foreach (var check in last.Checks.OrderBy(c => c.State is "Stop" ? 0 : c.State is "Open" ? 1 : 2))
+                {
+                    <tr><td>@check.Key</td><td class="@(check.State is "Stop" ? "fail" : "")">@(check.State switch { "Good" => "yes", "Stop" => "no", "Open" => "not checked", _ => "note" })</td><td>@check.Found</td></tr>
+                }
+                </tbody>
+            </table>
+            @if (last.Checks.Any(c => c.State is "Stop" && c.Key is not "update.conflict"))
+            {
+                <p class="warn">A fault of the program or of a definition needs a new version (the next PATCH). What the client can repair stands in the line.</p>
+            }
+            var made = Model.DecisionsOf(r);
+            @foreach (var conflict in last.Conflicts)
+            {
+                var chosen = made.FirstOrDefault(d => d.IsFor(conflict));
+                <form method="post" asp-page-handler="Decide" class="card">
+                    <h3>@conflict.Place</h3>
+                    <p>@(chosen is null ? "Both sides changed it; nothing is chosen yet." : $"Chosen: {ReportsModel.Word(chosen.Choice)}.")</p>
+                    @if (conflict.Fields is { } fields) { <p>Different in: @string.Join(", ", fields). The values stay with the client.</p> }
+                    else
+                    {
+                        <table>
+                            <thead><tr><th>Before</th><th>The client's</th><th>Ours</th></tr></thead>
+                            <tbody><tr>@foreach (var side in new[] { conflict.Before, conflict.Client, conflict.Product }) { <td><pre>@ReportsModel.Shown(side)</pre></td> }</tr></tbody>
+                        </table>
+                        <label for="content-@conflict.Seal">Edited (only for the third choice)</label>
+                        <textarea id="content-@conflict.Seal" name="content" rows="6">@(chosen?.Content ?? ReportsModel.Shown(conflict.Product ?? conflict.Client))</textarea>
+                    }
+                    <input type="hidden" name="customerRef" value="@r.CustomerRef" /><input type="hidden" name="site" value="@r.Site" />
+                    <input type="hidden" name="place" value="@conflict.Place" /><input type="hidden" name="seal" value="@conflict.Seal" />
+                    <p>
+                        @foreach (var choice in Enum.GetValues<ConflictChoice>().Where(c => c != ConflictChoice.Edited || conflict.Fields is null))
+                        {
+                            <button type="submit" name="choice" value="@choice">Take @ReportsModel.Word(choice)</button>
+                        }
+                    </p>
+                </form>
+            }
+            @if (last.Conflicts.Count > 0) { <p>Then make the file on the page <a asp-page="/Updates">Updates</a>: the same version, with these choices inside.</p> }
+            @if (last.Applied.Count > 0) { <p>Applied there: @string.Join(", ", last.Applied.Select(d => $"{d.Place} ({ReportsModel.Word(d.Choice)})"))</p> }
+        }
         <details><summary>Changed there: @r.Report.Changed.Count definitions of the product</summary>
             <ul>@foreach (var name in r.Report.Changed) { <li>@name</li> }</ul>
         </details>
@@ -43,6 +90,22 @@
         public ReportsModel(ReportLedger reports, VendorSettings settings) => (_reports, _settings) = (reports, settings);
 
         public IReadOnlyList<SiteReport> Newest => _reports.Newest();
+        public IReadOnlyList<ConflictDecision> DecisionsOf(SiteReport of) => _reports.Decisions(of.CustomerRef, of.Site);
+
+        public static string Word(ConflictChoice choice) => choice switch { ConflictChoice.Client => "the client's", ConflictChoice.Product => "ours", _ => "the edited one" };
+
+        public static string Shown(string? json)
+            => json is null ? "(not there)" : System.Text.Json.Nodes.JsonNode.Parse(json)!.ToJsonString(new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+
+        public void OnPostDecide(string customerRef, string site, string place, string seal, ConflictChoice choice, string? content)
+        {
+            try
+            {
+                _reports.Decide(customerRef, site, new(place, seal, choice, choice == ConflictChoice.Edited ? content : null), _settings.OperatorName);
+                (Message, IsTaken) = ($"{place}: {Word(choice)}.", true);
+            }
+            catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
+        }
 
         public void OnPost(Microsoft.AspNetCore.Http.IFormFile file, string? customerRef, string? site)
         {

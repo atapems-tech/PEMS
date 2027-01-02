@@ -41,6 +41,18 @@ class MigrationsTests(unittest.TestCase):
         self.assertEqual(1, len(m.not_approved(TABLE, 'b.DropTable("Shop"); // data-loss-approved: because')))
         self.assertEqual([], m.not_approved(TABLE, '// data-loss-approved: SCRUM-1 the rows are in the archive\nb.DropTable("Shop");'))
 
+    def test_a_new_one_only_adds_or_says_that_there_is_no_way_back(self):   # SCRUM-1592
+        for code in ('b.DropColumn(name: "Size", table: "Shop");', 'b.RenameColumn(name: "A", table: "Shop", newName: "B");', 'b.Sql("EXEC sp_rename N\'a\', N\'b\'");',
+                     'b.AddColumn<int>(name: "A", type: "int", nullable: false);'):
+            self.assertEqual(1, len(m.closes_way_back(TABLE, code)), code)
+            self.assertEqual([], m.closes_way_back(TABLE, f"// no-way-back: SCRUM-1 it cannot wait, see there\n{code}"), code)
+        for code in ('b.AddColumn<int>(name: "A", nullable: false, defaultValue: 0);', 'b.CreateTable(name: "New");', 'b.DropIndex(name: "X", table: "Shop");',
+                     '} protected override void Down( b.DropColumn(name: "Size", table: "Shop");'):
+            self.assertEqual([], m.closes_way_back(TABLE, code), code)
+        gone = {"changes": [{"kind": "model", "key": "desk.task", "at": "/payload/fields/due", "remove": True}]}
+        self.assertEqual(1, len(m.closes_way_back(FILE, json.dumps(gone))))
+        self.assertEqual([], m.closes_way_back(FILE, json.dumps({**gone, "noWayBack": "SCRUM-1 it cannot wait, see there"})))
+
     def test_records_come_for_the_tables_of_the_product_only(self):   # SCRUM-1594
         tables = {"Departments": "Department", "AspNetUsers": "ApplicationUser", "Permissions": "Permission"}
         for code in ('b.InsertData(table: "Departments", columns: ["Code"], values: ["A"]);', 'b.Sql("INSERT INTO [Permissions] ([Key]) VALUES (N\'a\');");',

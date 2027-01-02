@@ -20,12 +20,46 @@ public sealed class ReportLedger
         using var c = ledger.Open();
         Ledger.Exec(c, null, """
             CREATE TABLE IF NOT EXISTS reports(customer_ref TEXT NOT NULL, site TEXT NOT NULL, content TEXT NOT NULL, PRIMARY KEY(customer_ref, site));
+            CREATE TABLE IF NOT EXISTS decisions(customer_ref TEXT NOT NULL, site TEXT NOT NULL, place TEXT NOT NULL, content TEXT NOT NULL,
+                PRIMARY KEY(customer_ref, site, place));
             """);
     }
 
     public IReadOnlyList<SiteReport> Newest()
         => _ledger.Read("SELECT customer_ref,site,content FROM reports ORDER BY customer_ref, site", r => new SiteReport(
             r.GetString(0), r.GetString(1), JsonSerializer.Deserialize<VersionReport>(r.GetString(2), LicenseJson.Options)!));
+
+    public SiteReport? Of(string customerRef, string site) => Newest().FirstOrDefault(r => r.CustomerRef == customerRef && r.Site == site);
+
+    /// <summary>What was chosen for the conflicts of the newest report of a site; a choice for another part of the client does not count any more.</summary>
+    public IReadOnlyList<ConflictDecision> Decisions(string customerRef, string site)
+    {
+        if (Of(customerRef, site)?.Report.Attempt is not { } attempt) return [];
+        var made = _ledger.Read("SELECT content,customer_ref,site FROM decisions ORDER BY place", r => (Customer: r.GetString(1), Site: r.GetString(2),
+            Decision: JsonSerializer.Deserialize<ConflictDecision>(r.GetString(0), LicenseJson.Options)!));
+        var chosen = made.Where(d => d.Customer == customerRef && d.Site == site).Select(d => d.Decision).ToList();
+        // those of the file before were applied there on the copy only, so the next file brings them again
+        return [.. chosen.Where(d => attempt.Conflicts.Any(d.IsFor)), .. attempt.Applied.Where(a => attempt.Conflicts.All(c => c.Place != a.Place))];
+    }
+
+    /// <summary>The conflicts of a site nobody chose for yet: no update file is made before.</summary>
+    public IReadOnlyList<UpdateConflict> Undecided(string customerRef, string site)
+    {
+        var made = Decisions(customerRef, site);
+        return Of(customerRef, site)?.Report.Attempt is { } attempt && attempt.Result != "Done" ? attempt.Conflicts.Where(c => !made.Any(d => d.IsFor(c))).ToList() : [];
+    }
+
+    /// <summary>Enters a choice for a conflict of the newest report.</summary>
+    public void Decide(string customerRef, string site, ConflictDecision decision, string operatorName)
+    {
+        if (Of(customerRef, site)?.Report.Attempt?.Conflicts.Any(decision.IsFor) != true) throw new InvalidOperationException("The newest report of this site has no such conflict.");
+        if (decision.Choice == ConflictChoice.Edited)
+            try { using var _ = JsonDocument.Parse(decision.Content!); }
+            catch (JsonException e) { throw new InvalidOperationException($"The edited part is not right: {e.Message}"); }
+        _ledger.Record(operatorName, "decide", customerRef, $"site={site};place={decision.Place};choice={decision.Choice}", _time.GetUtcNow(),
+            (c, t) => Ledger.Exec(c, t, "INSERT OR REPLACE INTO decisions(customer_ref,site,place,content) VALUES($c,$s,$p,$d)",
+                ("$c", customerRef), ("$s", site), ("$p", decision.Place), ("$d", JsonSerializer.Serialize(decision, LicenseJson.Options))));
+    }
 
     /// <summary>Enters a report and says what is new by it. Whose it is says its licence; for one without a licence the operator does.</summary>
     public string TakeIn(string text, string? customerRef, string? site, string operatorName)
@@ -40,10 +74,12 @@ public sealed class ReportLedger
             throw new InvalidOperationException("A newer report of this site is here already.");
 
         var modules = string.Join(", ", report.Modules.Select(m => $"{m.Name} {m.Version}"));
-        _clients.Deploy(new Deployment(customer, place, report.InstallId ?? before?.InstallId, report.Product, modules, Since(report, before)), operatorName);
+        var runs = report.Attempt?.Result != ReportedAttempt.NotInstalled;   // of an installation that stopped nothing runs
+        if (runs) _clients.Deploy(new Deployment(customer, place, report.InstallId ?? before?.InstallId, report.Product, modules, Since(report, before)), operatorName);
         _ledger.Record(operatorName, "report", customer, $"site={place};created={Ledger.Iso(report.CreatedUtc)};version={report.Product}", _time.GetUtcNow(),
             (c, t) => Ledger.Exec(c, t, "INSERT OR REPLACE INTO reports(customer_ref,site,content) VALUES($c,$s,$r)",
                 ("$c", customer), ("$s", place), ("$r", JsonSerializer.Serialize(report, LicenseJson.Options))));
+        if (!runs) return $"{customer}, {place}: the installation of {report.Product} stopped; what it says stands below.";
         var told = Results(customer, report, operatorName);
         return $"{customer}, {place}: {Difference(before, report.Product, modules)} {told} delivered files have a new result.";
     }

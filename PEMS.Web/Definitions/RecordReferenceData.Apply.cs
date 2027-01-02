@@ -39,6 +39,9 @@ public static partial class RecordReferenceDataApplier
             .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordModel!))
             .ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
         var run = new SeedRun(db, registry, services.GetService<IRichTextSanitizerService>(), problems, services.GetService<ShipDecisions>());
+        // the samples lie in files for all modules; those of a module this installation does not have are not for it
+        foreach (var sample in lists.Where(l => l.Target.Sample).ToList())
+            if (await registry.GetAsync(sample.Target.RecordModel!, ct) is null) lists.Remove(sample);
         foreach (var (definition, recordModelKey) in await TargetsFirstAsync(registry, lists.Select(l => (l.Definition, l.Target.RecordModel!)).ToList(), ct))
             await ApplyListAsync(run, definition, recordModelKey, ct);
 

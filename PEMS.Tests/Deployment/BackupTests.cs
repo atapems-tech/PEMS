@@ -35,6 +35,15 @@ public sealed class BackupTests : IDisposable
         Assert.Equal("older-way-back", Gone(1, 30, Now.AddDays(-199), all));
     }
 
+    [Fact]
+    public void What_was_made_for_a_way_back_stays_as_long_as_it_is_offered()   // SCRUM-1594
+    {
+        BackupInfo[] all = [Made("new", 0), Made("before", 2, BackupKind.BeforeUpdate), Made("of-the-way-back", 1, BackupKind.BeforeWayBack), Made("older", 5, BackupKind.BeforeUpdate)];
+        string Gone(int hours) => string.Join(",", BackupRetention.TooMany(all, 1, 0, Now, Now, TimeSpan.FromHours(hours)).Select(b => b.Id));
+        Assert.Equal("older", Gone(72));
+        Assert.Equal("before,of-the-way-back,older", string.Join(",", Gone(0).Split(',').Order()));
+    }
+
     private string Put(string path, string text)
     {
         var full = Path.Combine(_root, path);

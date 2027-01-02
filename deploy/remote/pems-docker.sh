@@ -5,7 +5,8 @@
 #   adopt-env                           ONE-TIME: create the VM-local env file (mode 600) from the running pems-web container
 #   prepare-volumes [--keys-dir DIR]    create the missing volumes (filestore, DataProtection keys, seal); seed keys from DIR (never overwrites)
 #   build <pkgdir> <releaseId> <commit> build the release image OFFLINE from the extracted package (no registry access)
-#   deploy <releaseId>                  preflight -> keep current as rollback target -> recreate pems-web -> health -> auto-rollback on failure
+#   trial <releaseId>                   the new image tries itself on a copy of the database: every check, and the report for the supplier in the logs volume
+#   deploy <releaseId> [--despite-trial] preflight -> trial -> keep current as rollback target -> recreate pems-web -> health -> auto-rollback on failure
 #   rollback                            recreate pems-web from the recorded previous image (database is NOT reverted)
 #   status | smoke | verify-runtime      state / health+Caddy checks / proof inside the release image: OCR, DataProtection decrypt, machine of the licence
 #   export-cipher                       save the stored provider credential ciphertext (mode 600) for verify-runtime (never printed)
@@ -227,10 +228,23 @@ DEPLOYED_AT=%s
   log "ROLLBACK FAILED - manual intervention required"; return 1
 }
 
+# The program of the new image looks at everything it needs and tries its changes on a copy of the database; the running one is not touched.
+# 0 = right (or no copy can be made here, which is told), 1 = something is not right.
+cmd_trial() {
+  local rel=${1:-} rc=0; [ -f "$STATE_DIR/releases/$rel.env" ] || die "release $rel was not built (run build first)"
+  . "$STATE_DIR/releases/$rel.env"
+  echo "== trial of $IMAGE_TAG on a copy of the database"
+  PEMS_WEB_IMAGE="$IMAGE_TAG" PEMS_WEB_ENV_FILE="$ENV_FILE" d compose -p "$PROJECT" -f "$COMPOSE_FILE" run --rm --no-deps -T pems-web trial --result - --report /app/logs \
+    | sed -E 's/(Password|Pwd)=[^;" ]*/\1=<redacted>/Ig' || rc=$?
+  case $rc in 0) log "trial passed";; 3) log "WARNING: no copy can be made here, so the release goes on untried"; rc=0;; *) log "trial: NOT right (code $rc), the lines and the report above say why";; esac
+  return $rc
+}
+
 cmd_deploy() {
   local rel=${1:-}; [ -f "$STATE_DIR/releases/$rel.env" ] || die "release $rel was not built (run build first)"
   . "$STATE_DIR/releases/$rel.env"
   cmd_preflight || die "preflight failed - nothing was changed"
+  if [ "${2:-}" = "--despite-trial" ]; then log "the trial is left out, as asked"; else cmd_trial "$rel" || die "trial failed - nothing was changed"; fi
   local was_state img_tag img_id managed
   was_state=$(container_state "$WEB")
   if [ "$was_state" != "absent" ]; then
@@ -363,6 +377,7 @@ case "${1:-}" in
   adopt-env)       cmd_adopt_env;;
   prepare-volumes) shift; cmd_prepare_volumes "$@";;
   build)           shift; cmd_build "$@";;
+  trial)           shift; cmd_trial "$@";;
   deploy)          shift; cmd_deploy "$@";;
   rollback)        do_rollback;;
   reapply)         shift; cmd_reapply "$@";;
@@ -373,7 +388,7 @@ case "${1:-}" in
   verify-runtime)  cmd_verify_runtime;;
   db-backup)       cmd_db_backup;;
   db-apply)        shift; cmd_db_apply "$@";;
-  *) echo "usage: pems-docker.sh {preflight|adopt-env|prepare-volumes|build|deploy|rollback|reapply|boot-check|status|smoke|export-cipher|verify-runtime|db-backup|db-apply}"; exit 2;;
+  *) echo "usage: pems-docker.sh {preflight|adopt-env|prepare-volumes|build|trial|deploy|rollback|reapply|boot-check|status|smoke|export-cipher|verify-runtime|db-backup|db-apply}"; exit 2;;
 esac
 }
 

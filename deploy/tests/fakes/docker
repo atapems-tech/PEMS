@@ -22,6 +22,8 @@ case "${1:-}" in
       -p)   # compose -p P -f F up -d --no-deps --no-build --force-recreate pems-web
         [ "${PEMS_WEB_IMAGE:-}" ] || { echo "PEMS_WEB_IMAGE missing" >&2; exit 1; }
         id=$(image_of "$PEMS_WEB_IMAGE"); [ -n "$id" ] || { echo "image $PEMS_WEB_IMAGE not found" >&2; exit 1; }
+        case " $* " in *" run --rm "*)   # the trial of a new image; the file trial_code says how it ends
+          rc=$(cat "$S/trial_code" 2>/dev/null || echo 0); [ "$rc" = 0 ] && echo "[Good] Definitions: installed" || echo "[Stop] Definitions: not right"; exit "$rc";; esac
         cur=$(cget pems-web)
         if [ -n "$cur" ] && [ -z "$(field "$cur" 5)" ]; then echo "container name pems-web already in use by a non-compose container" >&2; exit 1; fi
         tag=$PEMS_WEB_IMAGE; case "$tag" in sha256:*) tag=$(awk -v i="$tag" '$2==i{print $1; exit}' "$S/images");; esac

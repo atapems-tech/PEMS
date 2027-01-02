@@ -34,7 +34,7 @@ public sealed class UpdateFileTests : IDisposable
     public void The_new_folder_is_the_target_byte_by_byte()
     {
         var (file, old, made) = (_made.File("one"), _made.Installed("2027.1.0"), Path.Combine(_made.Dir, "made"));
-        Assert.Null(UpdateFile.Check(file, old, _made.Key.Trust));
+        Assert.Empty(UpdateFile.Check(file, old, _made.Key.Trust));
         Assert.Null(UpdateFile.Unpack(file, old, made, _made.Key.Trust));
         var target = _made.Installed("2027.2.0");
         Assert.Equal(Directory.GetFiles(target, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(target, f), ProductFolder.HashOf),
@@ -46,14 +46,14 @@ public sealed class UpdateFileTests : IDisposable
     {
         var (file, old) = (_made.File("one"), _made.Installed("2027.1.0"));
         Assert.Equal(UpdateProblem.List, UpdateFile.Read(file, TestSigningKey.Nobody).Refusal!.Problem);
-        Assert.Equal(UpdateProblem.OtherOrigin, UpdateFile.Check(file, _made.Installed("2027.2.0"), _made.Key.Trust)!.Problem);
+        Assert.Equal(UpdateProblem.OtherOrigin, Assert.Single(UpdateFile.Check(file, _made.Installed("2027.2.0"), _made.Key.Trust)).Problem);
 
         File.AppendAllText(Path.Combine(old, "wwwroot/site.css"), "!");
-        Assert.Equal(new UpdateRefusal(UpdateProblem.FileMissing, "wwwroot/site.css"), UpdateFile.Check(file, old, _made.Key.Trust));
+        Assert.Equal(new UpdateRefusal(UpdateProblem.FileMissing, "wwwroot/site.css"), Assert.Single(UpdateFile.Check(file, old, _made.Key.Trust)));
         File.WriteAllText(Path.Combine(old, "wwwroot/site.css"), "the same");
 
         using (var zip = ZipFile.Open(file, ZipArchiveMode.Update)) zip.CreateEntry("files/more.dll");
-        Assert.Equal(new UpdateRefusal(UpdateProblem.NotListed, "files/more.dll"), UpdateFile.Check(file, old, _made.Key.Trust));
+        Assert.Equal(new UpdateRefusal(UpdateProblem.NotListed, "files/more.dll"), Assert.Single(UpdateFile.Check(file, old, _made.Key.Trust)));
         using (var zip = ZipFile.Open(file, ZipArchiveMode.Update))
         {
             zip.GetEntry("files/more.dll")!.Delete();
@@ -61,8 +61,8 @@ public sealed class UpdateFileTests : IDisposable
             using var changed = new StreamWriter(zip.CreateEntry("files/new.dll").Open());
             changed.Write("cames");
         }
-        Assert.Equal(new UpdateRefusal(UpdateProblem.FileChanged, "new.dll"), UpdateFile.Check(file, old, _made.Key.Trust));
+        Assert.Equal(new UpdateRefusal(UpdateProblem.FileChanged, "new.dll"), Assert.Single(UpdateFile.Check(file, old, _made.Key.Trust)));
         File.WriteAllText(file, "no zip");
-        Assert.Equal(UpdateProblem.NotAFile, UpdateFile.Check(file, old, _made.Key.Trust)!.Problem);
+        Assert.Equal(UpdateProblem.NotAFile, Assert.Single(UpdateFile.Check(file, old, _made.Key.Trust)).Problem);
     }
 }

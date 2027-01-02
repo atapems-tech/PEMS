@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using PEMS.Application.Checks;
 using PEMS.Licensing.Formats;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
@@ -25,7 +27,7 @@ public sealed class ProgramUpdatesTests : IDisposable
     private void Stands(UpdateStage stage) => States.Write(new UpdateState { File = "u.pemsupdate", From = "2027.1.0", To = "2027.2.0" }.Goes(stage, DateTime.UtcNow));
 
     private static UpdateStart StartOf(ProgramUpdates updates, ProgramStart start)
-        => new(updates, start, BackupStore.DatabaseOnly("", 1, null, NullLogger<BackupStore>.Instance), null!, null!, NullLogger<UpdateStart>.Instance);
+        => new(updates, start, BackupStore.DatabaseOnly("", 1, null, NullLogger<BackupStore>.Instance), null!, null!, null!, new(), NullLogger<UpdateStart>.Instance);
 
     [Fact]
     public async Task A_file_comes_in_pieces_and_one_that_is_sent_again_replaces_itself()
@@ -79,7 +81,7 @@ public sealed class ProgramUpdatesTests : IDisposable
         Directory.CreateDirectory(updates.Program);
         File.WriteAllText(Path.Combine(_root, "program", InstalledNames.Record), "");
         var licence = new PEMS.Licensing.LicenseManager(new(false, "", 24, 24, 5, 30, 24, "", "", ""), null!, null!, null!, null!);
-        async Task<string> Page() => CodePagesRig.Html(await CodePagesRig.In(culture, () => new PEMS.Web.Controllers.UpdatesController(updates, licence, CodePagesRig.Pages(),
+        async Task<string> Page() => CodePagesRig.Html(await CodePagesRig.In(culture, () => new PEMS.Web.Controllers.UpdatesController(updates, new WayBackOffer(updates, null!, new ConfigurationBuilder().Build(), null!), licence, CodePagesRig.Pages(),
             NullLogger<PEMS.Web.Controllers.UpdatesController>.Instance) { ControllerContext = new() { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() } }.Index()));
 
         var begun = DateTime.UtcNow.AddMinutes(-10);
@@ -88,7 +90,7 @@ public sealed class ProgramUpdatesTests : IDisposable
         States.Write(state);
         Assert.Contains(culture == "en" ? "1:05 minutes so far" : "تاکنون ۱:۰۵ دقیقه", await Page());
 
-        File.WriteAllText(updates.TrialFile, System.Text.Json.JsonSerializer.Serialize(new TrialResult(TrialState.Passed, DefaultTexts.Text("update.trial.passed"), [], 548, 24752), PemsJson.Options));
+        File.WriteAllText(updates.TrialFile, System.Text.Json.JsonSerializer.Serialize(TrialResult.Of([], 548, 24752), PemsJson.Options));
         States.Write((state.Goes(UpdateStage.Tried, begun.AddMinutes(2)) with { StartAtUtc = begun.AddMinutes(3) }).Goes(UpdateStage.Saved, begun.AddMinutes(4)).Goes(end, begun.AddMinutes(3).AddSeconds(245)));
         var page = await Page();
         Assert.All(new[] { closed, compared, "20270102-060624291", "2027.2.0" }, text => Assert.Contains(text, page));
@@ -101,8 +103,57 @@ public sealed class ProgramUpdatesTests : IDisposable
     [InlineData("2028.1.0", "2027.2.0", "2027.2.0", "StepFirst", "2027.2.0")]
     public void A_way_that_is_not_supported_is_refused_with_the_version_that_comes_first(string to, string from, string? oldest, string? fault, string? detail)
     {
-        var way = UpdateWatch.Way(new ProductList { Kind = PackageKind.Update, Product = to, OldestOrigin = oldest, From = new ListOrigin(from, "hash") }, "2027.1.0");
+        var way = UpdateChecks.WayOf(new ProductList { Kind = PackageKind.Update, Product = to, OldestOrigin = oldest, From = new ListOrigin(from, "hash") }, "2027.1.0");
         Assert.Equal((fault, detail), (way?.Fault, way?.Detail));
+    }
+
+    [Fact]   // SCRUM-1592
+    public void The_way_back_is_offered_for_its_hours_and_is_planned_once()
+    {
+        var updates = Of("2027.2.0");
+        Directory.CreateDirectory(updates.FolderOf("2027.1.0"));
+        Directory.CreateDirectory(_root + "/updates");
+        File.WriteAllText(Path.Combine(_root, "program", InstalledNames.Record), "");
+        WayBackOffer Offer(int hours) => new(updates, null!, new ConfigurationBuilder().AddInMemoryCollection([new(WayBackOffer.Hours, hours.ToString())]).Build(), null!);
+        Assert.Null(Offer(72).Now());
+
+        Stands(UpdateStage.Done);
+        updates.Keep([UpdateCheck.Good("before", "2027.1.0")]);
+        updates.KeepBefore(updates.Now!);
+        Assert.Equal(("2027.1.0", true), (Offer(72).Now()!.Value.Before.Version, Offer(72).Now()!.Value.Before.IsLossless));
+        Assert.Null(Offer(0).Now());
+
+        Assert.True(updates.GoesBack(updates.Before!, DateTime.UtcNow, "admin"));
+        Assert.Equal((UpdateStage.Tried, "2027.1.0", new WayBack(null)), (updates.Now!.Stage, updates.Now.To, updates.Now.Back));
+        Assert.False(updates.GoesBack(updates.Before!, DateTime.UtcNow, "admin"));
+        Assert.Null(Offer(72).Now());
+
+        Assert.True(updates.Goes(UpdateStage.Tried, UpdateStage.Done));
+        updates.Close();
+        Assert.Equal(("BackNothing", ""), (updates.Ended[0].Word, updates.Ended[0].Sha256));
+        updates.KeepBefore(updates.Now!);
+        Assert.Null(updates.Before);
+    }
+
+    [Fact]
+    public void A_way_back_that_was_not_proved_brings_the_backup()   // SCRUM-1592
+    {
+        var updates = Of("2027.2.0");
+        States.Write(new UpdateState { File = "u", From = "2027.1.0", To = "2027.2.0", Backup = "b1" }.Goes(UpdateStage.Done, DateTime.UtcNow));
+        updates.Keep([UpdateCheck.Note("before", "2027.1.0", "why")]);
+        updates.KeepBefore(updates.Now!);
+        Assert.True(updates.GoesBack(updates.Before!, DateTime.UtcNow, null));
+        Assert.Equal(new WayBack("b1"), updates.Now!.Back);
+    }
+
+    [Fact]
+    public void Every_check_has_a_name_a_text_and_says_what_to_do()   // SCRUM-1594
+    {
+        foreach (var check in new[] { "room", "updater", "since", "jobs", "people", "time", "backup", "database", "tables", "rows", "definitions", "conflict", "misfit" })
+        {
+            var line = UpdateCheck.Stop(check, "a", "b", "c");
+            Assert.All(new[] { line.Name, line.Found, line.ToDo }, text => Assert.All(DefaultTexts.Languages, l => Assert.DoesNotContain("environment.", DefaultTexts.In(text!, l))));
+        }
     }
 
     [Fact]

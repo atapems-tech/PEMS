@@ -1,4 +1,5 @@
 @page
+@using PEMS.Licensing.Formats
 @model UpdatesModel
 @{ ViewData["Title"] = "Updates"; }
 <h1>Make an update file</h1>
@@ -46,6 +47,12 @@ else
     <form method="post" class="card">
         <h2>3. Sign and download</h2>
         <p>One file for the client, who uploads it in PEMS. It is entered as a delivery on the page Clients.</p>
+        @if (Model.Undecided > 0) { <p class="fail">@Model.Undecided conflicts of the last report wait for a choice: <a asp-page="/Reports">Reports</a>.</p> }
+        @if (Model.Decisions.Count > 0)
+        {
+            <p>For this installation only, because it brings the choices of its report:</p>
+            <ul>@foreach (var d in Model.Decisions) { <li>@d.Place: @(d.Choice switch { ConflictChoice.Client => "the client's", ConflictChoice.Product => "ours", _ => "edited" })</li> }</ul>
+        }
         <input type="hidden" name="site" value="@Model.Site" />
         <input type="hidden" name="to" value="@Model.To" />
         <partial name="_SigningKey" />
@@ -54,7 +61,7 @@ else
     </form>
 }
 @functions {
-    public class UpdatesModel(UpdateBuilder updates, ClientLedger clients, SigningKey signing, VendorSettings settings) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    public class UpdatesModel(UpdateBuilder updates, ClientLedger clients, ReportLedger reports, SigningKey signing, VendorSettings settings) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
         [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public string? Site { get; set; }
         [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public string? To { get; set; }
@@ -63,6 +70,8 @@ else
         public IReadOnlyList<string> Targets { get; private set; } = [];
         public UpdatePlan? Plan { get; private set; }
         public string? Message { get; private set; }
+        public IReadOnlyList<ConflictDecision> Decisions { get; private set; } = [];
+        public int Undecided { get; private set; }
 
         public static string KeyOf(Deployment d) => $"{d.CustomerRef}/{d.Site}";
 
@@ -75,8 +84,9 @@ else
             {
                 Show();
                 if (Plan is null) return;
+                if (Undecided > 0) throw new InvalidOperationException("First choose for each conflict of the last report, on the page Reports.");
                 file = updates.Build(Chosen!.CustomerRef, Chosen.Version, To!, signing.Use(keyId, passphrase), System.IO.Path.Combine(settings.DataDirectory, "updates"),
-                    settings.OperatorName, free);
+                    settings.OperatorName, free, Decisions);
             });
             return file is null ? Page() : PhysicalFile(System.IO.Path.GetFullPath(file), "application/octet-stream", System.IO.Path.GetFileName(file));
         }
@@ -90,6 +100,7 @@ else
             Targets = updates.Targets(Chosen.Version);
             if (To is null || !Targets.Contains(To)) To = Targets.FirstOrDefault();
             if (To is not null) Plan = updates.Plan(Chosen.Version, To);
+            (Decisions, Undecided) = (reports.Decisions(Chosen.CustomerRef, Chosen.Site), reports.Undecided(Chosen.CustomerRef, Chosen.Site).Count);
         }
 
         private void Try(Action run)

@@ -2,6 +2,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging.Abstractions;
+using PEMS.Application.Checks;
 using PEMS.Persistence.Recovery;
 using PEMS.Tests.TestSupport;
 
@@ -92,14 +93,14 @@ public sealed class BackupSqlTests : IDisposable
         await using var sql = await DisposableSqlDatabase.CreateAsync();
         await sql.ScalarIntAsync("CREATE TABLE dbo.TrialProbe (Id int PRIMARY KEY, Name nvarchar(20)); INSERT dbo.TrialProbe VALUES (1, N'a'), (2, N'b'); SELECT COUNT(*) FROM dbo.TrialProbe");
         var trial = new UpdateTrial(Store(sql, Directory.CreateDirectory(Path.Combine(_root, "uploads")).FullName, password: BackupPassword.Of("one long password")), 10, NullLogger<UpdateTrial>.Instance);
-        TrialSteps Steps(string statement, string? problem = null) => new(async (copy, ct) =>
+        TrialSteps Steps(string statement, string? problem = null, Func<CancellationToken, Task<(string, string?)>>? before = null) => new(async (copy, ct) =>
         {
             await using var connection = new Microsoft.Data.SqlClient.SqlConnection(copy);
             await connection.OpenAsync(ct);
             await using var command = new Microsoft.Data.SqlClient.SqlCommand(statement, connection);
             await command.ExecuteNonQueryAsync(ct);
             return [statement];
-        }, _ => Task.FromResult(problem));
+        }, _ => Task.FromResult<IReadOnlyList<ServerCheck>>([problem is null ? UpdateCheck.Good(UpdateTrial.Definitions) : UpdateCheck.Stop(UpdateTrial.Definitions, problem)]), before);
 
         // what a cut leaves: a trial database whose restore never ended
         var cut = PEMS.Persistence.Initialization.DatabaseFacts.TrialOf(sql.Name);
@@ -109,9 +110,14 @@ public sealed class BackupSqlTests : IDisposable
         var good = await trial.RunAsync(Steps("UPDATE dbo.TrialProbe SET Name = N'c'"), "tester", default);
         Assert.Equal((TrialState.Passed, true), (good.State, good.Rows >= 2));
         var lost = await trial.RunAsync(Steps("WITH one AS (SELECT TOP (1) * FROM dbo.TrialProbe) DELETE one"), "tester", default);
-        Assert.Equal((TrialState.Refused, "dbo.TrialProbe: 2 rows before, 1 now"), (lost.State, Assert.Single(lost.Lines)));
+        Assert.Equal(TrialState.Refused, lost.State);
+        Assert.Contains("dbo.TrialProbe: 2 rows before, 1 now", PEMS.UI.Abstractions.DefaultTexts.In(Assert.Single(lost.Checks, c => c.State == CheckState.Stop).Found, "en"));
         Assert.Equal(TrialState.Refused, (await trial.RunAsync(Steps("SELECT 1", "a problem"), "tester", default)).State);
-        Assert.Equal(TrialState.Refused, (await trial.RunAsync(Steps("SELECT 1 FROM dbo.Nothing"), "tester", default)).State);
+        var stopped = await trial.RunAsync(Steps("SELECT 1 FROM dbo.Nothing", before: _ => Task.FromResult(("1", (string?)null))), "tester", default);
+        Assert.Equal((TrialState.Refused, 3), (stopped.State, stopped.Checks.Count(c => c.State == CheckState.Open)));   // the rest says why it was not looked at
+        // SCRUM-1592: the version before opens the copy, or says why not; that alone stops no update
+        var back = await trial.RunAsync(Steps("SELECT 1", before: _ => Task.FromResult(("1", (string?)"no"))), "tester", default);
+        Assert.Equal((TrialState.Passed, CheckState.Note), (back.State, back.Checks.Single(c => c.Key == UpdateTrial.WayBackKey).State));
 
         Assert.Equal(2, await sql.ScalarIntAsync("SELECT COUNT(*) FROM dbo.TrialProbe WHERE Name IN (N'a', N'b')"));
         Assert.Equal(0, await sql.ScalarIntAsync($"SELECT COUNT(*) FROM [{cut}].sys.tables"));

@@ -170,6 +170,13 @@ new_sandbox; run build "$PKG" 20260101000006-ffffffff abc; run deploy 2026010100
 check "unprepared environment is refused and the live container is untouched" "[ $RC -ne 0 ] && grep -q '^pems-web|pems-web:0fc34ab|' '$FAKE_STATE/containers'"
 prepare_ready; run deploy 20991231235959-notbuilt; check "a release that was never built is refused" "[ $RC -ne 0 ] && grep -q 'was not built' '$SB/out.txt'"
 
+echo "== deploy: the trial on a copy of the database comes first"
+prepare_ready; run build "$PKG" 20260101000007-abababab abc; echo 1 > "$FAKE_STATE/trial_code"; run deploy 20260101000007-abababab
+check "a release whose trial finds a fault is refused and the live container is untouched" "[ $RC -ne 0 ] && grep -q 'trial failed - nothing was changed' '$SB/out.txt' && grep -q '^pems-web|pems-web:0fc34ab|' '$FAKE_STATE/containers'"
+run deploy 20260101000007-abababab --despite-trial; check "it can be deployed when that is said" "[ $RC -eq 0 ] && grep -q 'left out, as asked' '$SB/out.txt'"
+prepare_ready; run build "$PKG" 20260101000008-cdcdcdcd abc; echo 3 > "$FAKE_STATE/trial_code"; run deploy 20260101000008-cdcdcdcd
+check "where no copy can be made the release goes on and says it" "[ $RC -eq 0 ] && grep -q 'goes on untried' '$SB/out.txt'"
+
 echo "== database operations are explicit and guarded"
 prepare_ready; echo "select 1" > "$SB/m.sql"
 run db-apply "$SB/m.sql"; check "db-apply refuses without --confirm-reviewed" "[ $RC -ne 0 ] && grep -q 'confirm-reviewed' '$SB/out.txt'"

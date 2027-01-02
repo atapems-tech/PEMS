@@ -2416,15 +2416,18 @@
                   {
                     "id": "checks",
                     "component": "table",
-                    "view": {
-                      "id": "update-checks",
-                      "title": { "en": "Everything that has to be right", "fa": "همهٔ آنچه باید درست باشد" },
-                      "columns": [
-                        { "key": "name", "header": { "en": "Check", "fa": "بررسی" } },
-                        { "key": "state", "header": { "en": "Right", "fa": "درست" } },
-                        { "key": "found", "header": { "en": "What was found", "fa": "آنچه دیده شد" } },
-                        { "key": "toDo", "header": { "en": "What to do", "fa": "چه باید کرد" } }
-                      ]
+                    "inputs": {
+                      "view": {
+                        "id": "update-checks",
+                        "title": { "en": "Everything that has to be right", "fa": "همهٔ آنچه باید درست باشد" },
+                        "columns": [
+                          { "key": "name", "header": { "en": "Check", "fa": "بررسی" } },
+                          { "key": "state", "header": { "en": "Right", "fa": "درست" } },
+                          { "key": "found", "header": { "en": "What was found", "fa": "آنچه دیده شد" } },
+                          { "key": "toDo", "header": { "en": "What to do", "fa": "چه باید کرد" } }
+                        ]
+                      },
+                      "rows": []
                     },
                     "bindings": { "fill": { "source": "/d/update-checks", "into": "rows", "top": 200 } },
                     "visible": "params.checks != ''"
@@ -2457,10 +2460,11 @@
                   {
                     "id": "supplier",
                     "component": "action-button",
-                    "settings": {},
-                    "action": "version-report",
-                    "label": { "en": "Report for the supplier", "fa": "گزارش برای فروشنده" },
-                    "icon": "bi-file-earmark-arrow-down",
+                    "inputs": {
+                      "action": "version-report",
+                      "label": { "en": "Report for the supplier", "fa": "گزارش برای فروشنده" },
+                      "icon": "bi-file-earmark-arrow-down"
+                    },
                     "visible": "params.checks != ''"
                   },
                   {
@@ -2520,7 +2524,7 @@
                   {
                     "id": "back-start",
                     "component": "button",
-                    "settings": { "css": "my-2", "tone": "outline-secondary" },
+                    "settings": { "css": "my-2", "tone": "neutral" },
                     "inputs": { "label": { "en": "Back to the version before", "fa": "بازگشت به نسخهٔ پیشین" }, "icon": "bi-arrow-counterclockwise", "href": "/f/update-back" },
                     "visible": "params.back != ''"
                   },

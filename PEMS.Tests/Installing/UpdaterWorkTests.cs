@@ -72,9 +72,46 @@ public sealed class UpdaterWorkTests : IDisposable
         Assert.Equal(New, _server.Version);
 
         await TurnAsync();
-        Assert.Equal([Old, New], Directory.EnumerateFileSystemEntries(_program.Versions).Select(Path.GetFileName).Order());
+        Assert.Equal([Old, New, "before.txt"], Directory.EnumerateFileSystemEntries(_program.Versions).Select(Path.GetFileName).Order());
         Assert.Equal(Path.Combine(Of(New), "PEMS.Updater.exe"), _server.Programs["PEMS-Updater"]);
         Assert.Equal("PEMS " + New, _server.Listed);
+    }
+
+    private async Task UpdatedAsync()
+    {
+        await TurnAsync();
+        Saved();
+        for (var turn = 0; turn < 3; turn++) await TurnAsync();
+    }
+
+    private void Back(string to) => _states.Write(new UpdateState { File = "", From = New, To = to, Back = new WayBack(null) }.Goes(UpdateStage.Saved, DateTime.UtcNow));
+
+    [Fact]
+    public async Task The_way_back_leads_to_the_version_before_and_to_no_other()   // SCRUM-1592
+    {
+        await UpdatedAsync();
+        Back("2026.1.0");
+        Assert.Equal((UpdateStage.Refused, "NoBefore"), ((await TurnAsync()).Stage, _states.Read()!.Fault));
+
+        Back(Old);
+        Assert.Equal(UpdateStage.Switched, (await TurnAsync()).Stage);
+        Assert.Equal((UpdateStage.Done, Old), ((await TurnAsync()).Stage, _server.Version));
+        await TurnAsync();
+        Assert.Equal([Old], Directory.EnumerateFileSystemEntries(_program.Versions).Select(Path.GetFileName));
+        Assert.Equal(Path.Combine(Of(Old), "PEMS.Updater.exe"), _server.Programs["PEMS-Updater"]);
+
+        _states.Write(new UpdateState { File = "u.pemsupdate", Stage = UpdateStage.Checked });   // and the next update
+        await UpdatedAsync();
+        Assert.Equal((UpdateStage.Done, New), (_states.Read()!.Stage, _server.Version));
+    }
+
+    [Fact]
+    public async Task A_folder_of_before_that_was_changed_is_not_opened()   // SCRUM-1592
+    {
+        await UpdatedAsync();
+        File.WriteAllText(Path.Combine(Of(Old), "old.dll"), "other");
+        Back(Old);
+        Assert.Equal((UpdateStage.Refused, New), ((await TurnAsync()).Stage, _server.Version));
     }
 
     [Fact]
