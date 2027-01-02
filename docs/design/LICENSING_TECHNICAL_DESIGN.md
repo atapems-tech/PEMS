@@ -171,7 +171,7 @@ Consequences, stated plainly so #99's requirement ("copying a disk to other hard
 | Observation | Meaning | Action |
 |---|---|---|
 | all equal, chain head equal | normal | continue |
-| the seal says that the own page restores a backup | the way back of the program itself (backup page; an update that goes back) | the seal of now goes into the restored database, no alarm; the next write of the seal ends it |
+| the seal says that the own page restores a backup | the way back of the program itself (the page of the backups) | the seal of now goes into the restored database, no alarm; the next write of the seal ends it |
 | one store lags by exactly 1 | interrupted two-phase write | repair from the greater store, record `seal_repair` |
 | any store lower than another by 2 or more, or `audit_head` not on the other store's chain | **restore suspected** (DB restored from backup, file restored, or one store copied) | event `restore_suspected`, state `RestoreSuspected` (7.2), re-activation required |
 | a store missing or unreadable | tamper or new volume | same as above |
