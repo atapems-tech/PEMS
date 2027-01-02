@@ -1,5 +1,6 @@
 extern alias VendorTool;
 using PEMS.Licensing.Formats;
+using PEMS.Tests.Licensing;
 using VendorTool::PemsVendorTool.Core;
 
 namespace PEMS.Tests.TestSupport;
