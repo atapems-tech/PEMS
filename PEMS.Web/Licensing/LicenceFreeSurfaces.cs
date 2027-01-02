@@ -8,7 +8,7 @@ public static class LicenceFreeSurfaces
     private static readonly string[] Always =
     [
         "/Account", "/WebAuthn",                      // the sign-in, with a password or a passkey
-        "/p/license", "/f/license-upload", "/a/license-upload", "/d/license-status",
+        "/p/license", "/f/license-upload", "/a/license-upload",
         "/setup",                                     // the first administrator; afterwards it only leads home
         "/AccountRecovery", "/break-glass",           // an administrator who cannot sign in cannot repair the licence either
         "/p/help", "/p/help-article-view", "/d/help-articles-grid", "/d/help-categories", "/d/help-article-related", "/d/help-article-row", "/x/help-context",

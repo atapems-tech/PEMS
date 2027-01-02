@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-635 (and the generic inputs of SCRUM-640): an operation takes an uploaded file as bytes (checked by the upload guard with the profile the action names) and returns a file to download; the licence page is built from them.</summary>
+/// <summary>SCRUM-635 (and the generic inputs of SCRUM-640): an operation takes an uploaded file as bytes (checked by the upload guard with the profile the action names) and the licence page is built from them.</summary>
 public sealed class LicenceDefinitionsTests
 {
     private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
@@ -31,9 +31,8 @@ public sealed class LicenceDefinitionsTests
     private sealed class Licences : ILicencePageService
     {
         public byte[]? Applied;
-        public Task<List<LicenceStatusRowDto>> StatusAsync(CancellationToken ct = default) => Task.FromResult(new List<LicenceStatusRowDto> { new() { State = "Active" } });
-        public Task<LicenceFileResult> CreateRequestAsync(string requestType, string customerRef, string? orderRef, string? reason, CancellationToken ct = default)
-            => Task.FromResult(string.IsNullOrWhiteSpace(customerRef) ? new LicenceFileResult { Success = false, Error = "Lic_Err_RequestFields" } : new LicenceFileResult { Success = true, Bytes = [1, 2, 3], FileName = "r.pemsreq" });
+        public Task<LicenceStatusDto> StatusAsync(CancellationToken ct = default) => Task.FromResult(new LicenceStatusDto { State = "Active" });
+        public Task<string> KeyAsync(CancellationToken ct = default) => Task.FromResult("the.key");
         public Task<LicenceApplyResult> ApplyAsync(byte[] file, CancellationToken ct = default) { Applied = file; return Task.FromResult(new LicenceApplyResult(true, "Lic_Applied")); }
     }
 
@@ -70,16 +69,16 @@ public sealed class LicenceDefinitionsTests
     }
 
     [Fact]
-    public async Task A_result_with_bytes_is_a_download_and_a_refusal_is_a_message()
+    public async Task The_page_shows_the_state_and_the_key_to_an_administrator_only()
     {
-        var (scopes, _, _) = Setup();
-        var ops = new OperationInvokeAction(scopes, Operations);
-        var file = await ops.ExecuteAsync(Run("license-request", null, ("requestType", "activation"), ("customerRef", "C-1")), CancellationToken.None);
-        Assert.True(file.Ok);
-        Assert.Equal("r.pemsreq", file.File!.FileName);
-        var refused = await ops.ExecuteAsync(Run("license-request", null, ("requestType", "activation"), ("customerRef", "")), CancellationToken.None);
-        Assert.False(refused.Ok);
-        Assert.Null(refused.File);
+        var reader = new OperationReader(Setup().Scopes, Operations);
+        Task<IReadOnlyList<IDictionary<string, object?>>?> Read(string source, string[] roles)
+            => reader.ReadAsync(((JsonObject)ShippedDefinitions.Load("data-source", source)!["payload"]!["parameters"]!)
+                .ToDictionary(p => p.Key, p => (string?)p.Value), "en", roles, "someone", CancellationToken.None);
+
+        Assert.Equal("Active", (await Read("license-status", Admin))!.Single()["state"]);
+        Assert.Equal("the.key", (await Read("license-key", Admin))!.Single()["value"]);   // the input of a value to copy
+        Assert.Null(await Read("license-key", ["Member"]));
     }
 
     [Fact]
@@ -87,7 +86,6 @@ public sealed class LicenceDefinitionsTests
     {
         var invoke = new OperationInvokeAction(null!, Operations);
         Assert.Empty(invoke.ValidateParameters(Params("license-upload")));
-        Assert.Empty(invoke.ValidateParameters(Params("license-request")));
         Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"service":"Licence","action":"Apply","args":{"file":"file:file"}}""")!), e => e.Pointer == "/upload");
     }
 }

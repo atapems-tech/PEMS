@@ -27,7 +27,7 @@ public class SurfaceAndPackageTests
     private static LicenseStatus Status(LicenseState state) =>
         new(state, new[] { "x" }, null, null, null, null, null, null, null, null);
 
-    private static FirstRun NoFirstRun() => new(new DataFolders(null), new Microsoft.Extensions.Hosting.Internal.HostingEnvironment { ContentRootPath = Path.GetTempPath() },
+    internal static FirstRun NoFirstRun() => new(new DataFolders(null), new Microsoft.Extensions.Hosting.Internal.HostingEnvironment { ContentRootPath = Path.GetTempPath() },
         new LicensingSettings(true, "auto", 6, 24, 5, 30, 72, "", "1.0.0", "2026-10-31"), Microsoft.Extensions.Logging.Abstractions.NullLogger<FirstRun>.Instance);
 
     private static async Task<DefaultHttpContext> Run(LicenseState state, string method, string path, string accept = "text/html", string? role = null)

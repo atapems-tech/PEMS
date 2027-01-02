@@ -327,9 +327,10 @@ Why Ed25519: short keys and signatures, deterministic signing (no per-signature 
 
 Everything below is browser UI (C9); the CLI is optional.
 
-- **Licence page** (always-free surface): state, expiry (Jalali and Gregorian per product defaults), `fp_hash` short form, request type buttons (Request activation, Renew, Refresh, Request transfer, Restore after backup), download `.pemsreq`, upload `.pemslic` or `.pemslic.zip`, result with the distinct reason code translated through localization keys, restart handling after a successful upload.
-- **Upload pipeline:** size and type check; parse; verify signature; check nonce / request_hash against a **pending request** stored in the DB (so a licence for an old request cannot be replayed); check install match; fingerprint tolerance; `supersedes`; write seal; append event; apply state; schedule the automatic restart (customer need, Lessons 8).
-- **First run** (#109, #169): a fresh install with no ready DB shows the licence page first (in-memory rate limiting, no DB dependency), then administrator creation, then database preparation. First-run pages are reachable only from the server itself or with a one-time token shown by the graphical installer, never by reading a console log. The seal must therefore be creatable **before** the database exists: S-FILE is written first and S-DB is written when the database is ready (the two-phase order of 4.4 is reversed only for this step, and the check treats "S-DB not yet created" as normal until setup completes).
+- **Licence page** (`core.license`, always free, for a system administrator): the state in words with the reason, the last day, the days left, the end of the updates, the number of the installation and of the machine; the **key of this installation** as text with "Copy" and "Download"; the button "Upload the licence file" (`.pemslic`, or a `.zip`). Nobody is asked anything before the key is shown. It is the request of 5.2 on one line, it stays the same until a licence for it is installed, and the program works out by itself what it asks for (first licence, renewal, another server, after a restore). Customer and order are filled in on the vendor's side.
+- **One way for everything:** copy the key, send it, upload the file. A renewal, another plan and another server go the same way. After the upload the program is open at once.
+- **Upload pipeline:** size and type check; parse; verify signature; check nonce / request_hash against a **pending request** stored in the DB (so a licence for an old request cannot be replayed); check install match; fingerprint tolerance; `supersedes`; write seal; append event; apply state; the next request finds the program open, without a restart.
+- **First run** (#109, #169): the step "Licence" shows the same key and the same upload button. It can be left for later, and the key stays the same.
 - **EULA step:** the legally approved EULA (#120) is shown at install; acceptance is recorded in the seal (`eula` field) and sent in every request.
 
 ## 7. Verification points and failure behaviour (#103, #110)
@@ -633,10 +634,9 @@ Deviations from the sections above, all small: the install-seal pending-request 
 1. TPM-backed install key and TPM NV counter (design 4.3, 4.4); today the Windows key is a non-exportable CNG software key and the Linux key a mode-0600 file.
 2. Calibration of signal weights and the 0.60 threshold on real hardware, and the per-hypervisor clone matrix (Q2, 3.5).
 3. Docker deployment contract in `docker-compose.yml` and `env/docker.env` (host machine-id bind mount, seal volume), design 3.4.
-4. The licence step of the first run (#109) is a link to the licence page, which needs a signed-in system administrator.
-5. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
-6. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
-7. Signing-key ceremony and the real public key in `trusted-keys.json` (#107); development / CI licences (Q11).
-8. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.
-9. Revocation list (#117) and code protection (#118) stay on Hold; package allowlist scan as a release step (#119) needs the release workflow (#7). Today a unit test checks that the product does not reference the vendor tool, has no signing code, no bypass symbol and no committed private key.
-10. A graphical launcher for the vendor tool.
+4. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
+5. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
+6. Signing-key ceremony and the real public key in `trusted-keys.json` (#107); development / CI licences (Q11).
+7. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.
+8. Revocation list (#117) and code protection (#118) stay on Hold; package allowlist scan as a release step (#119) needs the release workflow (#7). Today a unit test checks that the product does not reference the vendor tool, has no signing code, no bypass symbol and no committed private key.
+9. A graphical launcher for the vendor tool.

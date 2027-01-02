@@ -1,32 +1,28 @@
+using System.Globalization;
 using PEMS.Application.Interfaces;
+using PEMS.Domain.Common;
 using PEMS.Licensing;
-using PEMS.Licensing.Formats;
+using PEMS.Licensing.Evaluation;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Services;
 
 public sealed class LicencePageService(LicenseManager manager, LicenceChecker licence) : ILicencePageService
 {
-    public async Task<List<LicenceStatusRowDto>> StatusAsync(CancellationToken ct = default)
+    public async Task<LicenceStatusDto> StatusAsync(CancellationToken ct = default)
     {
         var s = await manager.InspectAsync(ct);
-        return [new LicenceStatusRowDto
+        return new LicenceStatusDto
         {
-            State = s.State.ToString(), Reasons = string.Join(", ", s.Reasons), LicenceId = s.LicenceId, LicenceType = s.LicenceType, Edition = s.Edition,
-                ExpiresUtc = s.ExpiresUtc?.UtcDateTime, DaysLeft = s.DaysLeft,
-            UpdatesUntil = s.UpdatesUntil?.UtcDateTime, InstallId = s.InstallId, FingerprintShort = s.FingerprintShort, Enforce = manager.Settings.Enforce
-        }];
+            State = (manager.Settings.Enforce ? s.State : LicenseState.NotEnforced).ToString(), Reasons = Words(s.Reasons),
+            LicenceType = s.LicenceType, Edition = s.Edition,
+            LastDay = LastDay(s.ExpiresUtc), DaysLeft = s.DaysLeft, UpdatesUntil = LastDay(s.UpdatesUntil),
+            Installation = s.InstallId, Machine = s.FingerprintShort,
+        };
     }
 
-    public async Task<LicenceFileResult> CreateRequestAsync(string requestType, string customerRef, string? orderRef, string? reason,
-        CancellationToken ct = default)
-    {
-        if (!RequestTypes.All.Contains(requestType) || string.IsNullOrWhiteSpace(customerRef))
-            return new LicenceFileResult { Success = false, Error = "Lic_Err_RequestFields" };
-        var built = await manager.CreateRequestAsync(requestType, customerRef.Trim(), (orderRef ?? "").Trim(), reason, ct);
-        return new LicenceFileResult { Success = true, Bytes = System.Text.Encoding.UTF8.GetBytes(built.FileText),
-            FileName = $"pems-{requestType}-{built.Pending.Nonce[..8]}.pemsreq" };
-    }
+    public async Task<string> KeyAsync(CancellationToken ct = default) => (await manager.CurrentRequestAsync(ct)).Key;
 
     public async Task<LicenceApplyResult> ApplyAsync(byte[] file, CancellationToken ct = default)
     {
@@ -34,4 +30,10 @@ public sealed class LicencePageService(LicenseManager manager, LicenceChecker li
         var outcome = await licence.ApplyAsync(file, ct);
         return outcome.Applied ? new LicenceApplyResult(true, "Lic_Applied") : new LicenceApplyResult(false, "Lic_Fail_" + outcome.Failure);
     }
+
+    /// <summary>A licence ends with the first moment after its last day.</summary>
+    private static DateTime? LastDay(DateTimeOffset? end) => end is { } e ? Clock.Local(e.UtcDateTime.AddSeconds(-1)).Date : null;
+
+    private static string Words(IEnumerable<string> reasons)
+        => string.Join(" ", reasons.Select(r => DefaultTexts.Text("licence.reason." + r).Resolve(CultureInfo.CurrentUICulture)));
 }

@@ -4463,84 +4463,102 @@
       },
       "core.license": {
         "title": { "en": "Licence", "fa": "مجوز" },
-        "description": { "en": "Licence status, request file and licence upload (page definition)", "fa": "وضعیت مجوز، فایل درخواست و بارگذاری مجوز (تعریف صفحه)" },
+        "description": { "en": "State of the licence, key of this installation and upload of the licence file", "fa": "وضعیت مجوز، کلید این نصب و بارگذاری فایل مجوز" },
         "payload": {
           "screen": { "module": "core", "slug": "license" },
-          "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.license", "icon": "bi-key" },
+          "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.license", "icon": "bi-key", "permission": "core.database-update-run.read" },
           "pages": {
             "license": {
-              "buttons": [
-                { "key": "request", "label": { "en": "Download a request file", "fa": "دریافت فایل درخواست" }, "url": "/f/license-request" },
-                { "key": "upload", "label": { "en": "Upload a licence", "fa": "بارگذاری مجوز" }, "url": "/f/license-upload" }
-              ],
-              "buttonsWidth": 320,
-              "width": 160,
-              "columns": [
-                { "key": "state", "header": { "en": "State", "fa": "وضعیت" }, "sortable": false, "filterable": false },
-                { "key": "reasons", "width": 260, "header": { "en": "Reasons", "fa": "دلایل" }, "sortable": false, "filterable": false },
-                { "key": "licenceType", "width": 120, "header": { "en": "Type", "fa": "نوع" }, "sortable": false, "filterable": false },
-                { "key": "edition", "width": 120, "header": { "en": "Edition", "fa": "نسخه" }, "sortable": false, "filterable": false },
-                { "key": "expiresUtc", "header": { "en": "Expires (UTC)", "fa": "انقضا (UTC)" }, "sortable": false, "filterable": false, "type": "datetime" },
-                { "key": "daysLeft", "width": 110, "header": { "en": "Days left", "fa": "روز باقی‌مانده" }, "sortable": false, "filterable": false, "type": "number" },
-                {
-                  "key": "updatesUntil",
-                  "width": 170,
-                  "header": { "en": "Updates until (UTC)", "fa": "به‌روزرسانی تا (UTC)" },
-                  "sortable": false,
-                  "filterable": false,
-                  "type": "datetime"
-                },
-                { "key": "installId", "width": 260, "header": { "en": "Install id", "fa": "شناسه‌ی نصب" }, "sortable": false, "filterable": false },
-                { "key": "fingerprintShort", "width": 140, "header": { "en": "Fingerprint", "fa": "اثر انگشت" }, "sortable": false, "filterable": false },
-                { "key": "enforce", "width": 110, "header": { "en": "Enforced", "fa": "اعمال‌شده" }, "sortable": false, "filterable": false, "type": "bool" }
-              ],
-              "args": { "url": "/d/license-status", "viewsKey": null },
-              "layout": "list-page"
+              "layout": "detail-page",
+              "permission": "core.database-update-run.read",
+              "parts": {
+                "header": [{ "id": "actions", "blocks": [{ "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }] }],
+                "content": [
+                  {
+                    "id": "status",
+                    "record": "/d/license-status",
+                    "card": { "title": { "en": "State", "fa": "وضعیت" } },
+                    "inputId": "license-status",
+                    "settings": { "variant": "minimal" },
+                    "bindings": { "record": { "source": "/d/license-status", "first": true } },
+                    "fields": [
+                      {
+                        "key": "state",
+                        "label": { "en": "Licence", "fa": "مجوز" },
+                        "type": "badge",
+                        "labels": {
+                          "NotEnforced": { "en": "Not checked here", "fa": "اینجا بررسی نمی‌شود" },
+                          "Active": { "en": "Valid", "fa": "معتبر" },
+                          "ActiveWarning": { "en": "Valid, needs attention", "fa": "معتبر، نیازمند توجه" },
+                          "Restricted": { "en": "Read only", "fa": "فقط خواندن" },
+                          "ActivationRequired": { "en": "Not active yet", "fa": "هنوز فعال نیست" }
+                        }
+                      },
+                      { "key": "reasons", "label": { "en": "Why", "fa": "دلیل" }, "wide": true },
+                      {
+                        "key": "licenceType",
+                        "label": { "en": "Kind", "fa": "نوع" },
+                        "labels": {
+                          "lifetime": { "en": "Without an end", "fa": "بدون پایان" },
+                          "term": { "en": "For a term", "fa": "مدت‌دار" },
+                          "trial": { "en": "Trial", "fa": "آزمایشی" },
+                          "demo": { "en": "Demonstration", "fa": "نمایشی" }
+                        }
+                      },
+                      { "key": "edition", "label": { "en": "Edition", "fa": "نسخه" } },
+                      { "key": "lastDay", "label": { "en": "Last day", "fa": "آخرین روز" }, "type": "date" },
+                      { "key": "daysLeft", "label": { "en": "Days left", "fa": "روز باقی‌مانده" }, "type": "number" },
+                      { "key": "updatesUntil", "label": { "en": "Updates until", "fa": "به‌روزرسانی تا" }, "type": "date" },
+                      { "key": "installation", "label": { "en": "Number of this installation", "fa": "شناسه‌ی این نصب" }, "mono": true },
+                      { "key": "machine", "label": { "en": "Number of this machine", "fa": "شناسه‌ی این دستگاه" }, "mono": true }
+                    ]
+                  },
+                  {
+                    "id": "next",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "license-next",
+                      "blocks": [
+                        { "level": 2, "text": { "en": "Key of this installation", "fa": "کلید این نصب" } },
+                        {
+                          "text": {
+                            "en": "Copy the key, send it to your supplier, and upload the licence file you get back. A renewal, another plan and another server go the same way.",
+                            "fa": "کلید را کپی کنید، برای فروشنده بفرستید و فایل مجوزی را که می‌گیرید بارگذاری کنید. تمدید، تغییر طرح و جابه‌جایی به سرور دیگر هم به همین روش است."
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "key",
+                    "component": "secret-reveal",
+                    "settings": { "compact": true },
+                    "download": "pems-key.pemsreq",
+                    "bindings": { "fill": { "source": "/d/license-key", "into": "items", "top": 1 } }
+                  },
+                  {
+                    "id": "upload",
+                    "component": "button",
+                    "label": { "en": "Upload the licence file", "fa": "بارگذاری فایل مجوز" },
+                    "icon": "bi-upload",
+                    "href": "/f/license-upload"
+                  }
+                ]
+              }
             }
           },
           "forms": {
-            "license-request": {
-              "title": { "en": "Licence request file", "fa": "فایل درخواست مجوز" },
-              "submitLabel": { "en": "Download the request", "fa": "دریافت درخواست" },
-              "name": { "en": "Licence request", "fa": "درخواست مجوز" },
-              "description": { "en": "Download a signed licence request file", "fa": "دریافت فایل امضاشده‌ی درخواست مجوز" },
-              "save": {
-                "title": { "en": "Create the licence request file", "fa": "ایجاد فایل درخواست مجوز" },
-                "description": { "en": "Downloads the signed request file", "fa": "فایل امضاشده‌ی درخواست را دریافت می‌کند" },
-                "handler": "operation.invoke",
-                "service": "Licence",
-                "action": "CreateRequest",
-                "args": { "requestType": "field:requestType", "customerRef": "field:customerRef", "orderRef": "field:orderRef", "reason": "field:reason" }
-              },
-              "fields": [
-                {
-                  "name": "requestType",
-                  "kind": "select",
-                  "label": { "en": "Request type", "fa": "نوع درخواست" },
-                  "required": true,
-                  "options": [
-                    { "value": "activation", "label": { "en": "Activation", "fa": "فعال‌سازی" } },
-                    { "value": "renewal", "label": { "en": "Renewal", "fa": "تمدید" } },
-                    { "value": "refresh", "label": { "en": "Refresh", "fa": "تازه‌سازی" } },
-                    { "value": "transfer", "label": { "en": "Transfer", "fa": "انتقال" } },
-                    { "value": "restore", "label": { "en": "Restore", "fa": "بازیابی" } }
-                  ]
-                },
-                { "name": "customerRef", "label": { "en": "Customer reference", "fa": "مرجع مشتری" }, "required": true, "maxLength": 64, "kind": null },
-                { "name": "orderRef", "label": { "en": "Order reference", "fa": "مرجع سفارش" }, "maxLength": 64, "kind": null },
-                { "name": "reason", "maxLength": 500, "kind": null }
-              ]
-            },
             "license-upload": {
               "columns": 1,
+              "openIn": "dialog",
               "title": { "en": "Upload a licence (.pemslic or .zip)", "fa": "بارگذاری مجوز (‎.pemslic یا ‎.zip)" },
               "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
               "name": { "en": "Licence upload", "fa": "بارگذاری مجوز" },
               "description": { "en": "Upload a licence file", "fa": "بارگذاری فایل مجوز" },
               "save": {
                 "title": { "en": "Apply a licence file", "fa": "اعمال فایل مجوز" },
-                "description": { "en": "Verifies and activates the uploaded licence", "fa": "مجوز بارگذاری‌شده را تأیید و فعال می‌کند" },
-                "redirect": "/p/license",
+                "description": { "en": "Checks the uploaded licence and opens the program", "fa": "مجوز بارگذاری‌شده را بررسی و سامانه را باز می‌کند" },
+                "redirect": "/",
                 "handler": "operation.invoke",
                 "service": "Licence",
                 "action": "Apply",
@@ -4557,6 +4575,13 @@
               "provider": "operation",
               "service": "Licence",
               "action": "Status"
+            },
+            "license-key": {
+              "title": { "en": "Key of this installation", "fa": "کلید این نصب" },
+              "description": { "en": "The text the supplier makes the licence for", "fa": "متنی که فروشنده مجوز را برای آن می‌سازد" },
+              "provider": "operation",
+              "service": "Licence",
+              "action": "Key"
             }
           }
         }

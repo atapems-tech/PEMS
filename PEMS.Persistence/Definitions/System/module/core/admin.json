@@ -2003,17 +2003,24 @@
                     "settings": { "css": "subtitle" },
                     "inputs": {
                       "text": {
-                        "en": "Make a request file on the licence page, send it to your supplier and upload the licence you get back. The program opens at once. This can wait: the other steps work without a licence. Open the address of the program to come back here.",
-                        "fa": "در صفحه‌ی مجوز فایل درخواست بسازید، آن را برای فروشنده بفرستید و مجوزی را که می‌گیرید بارگذاری کنید؛ سامانه همان لحظه باز می‌شود. این کار می‌تواند بماند: مرحله‌های دیگر بدون مجوز هم کار می‌کنند. برای برگشتن به اینجا نشانی سامانه را باز کنید."
+                        "en": "Copy the key of this installation, send it to your supplier, and upload the licence file you get back. The program opens at once. This can wait: the other steps work without a licence, and the key stays the same.",
+                        "fa": "کلید این نصب را کپی کنید، برای فروشنده بفرستید و فایل مجوزی را که می‌گیرید بارگذاری کنید؛ سامانه همان لحظه باز می‌شود. این کار می‌تواند بماند: مرحله‌های دیگر بدون مجوز هم کار می‌کنند و کلید همان می‌ماند."
                       }
                     },
                     "visible": "params.licensed != 'yes'"
                   },
                   {
-                    "id": "open",
+                    "id": "key",
+                    "component": "secret-reveal",
+                    "settings": { "compact": true },
+                    "inputs": { "download": "pems-key.pemsreq", "items": [] },
+                    "visible": "params.licensed != 'yes'"
+                  },
+                  {
+                    "id": "upload",
                     "component": "button",
                     "settings": { "css": "w-100 mb-3" },
-                    "inputs": { "label": { "en": "Open the licence page", "fa": "باز کردن صفحه‌ی مجوز" }, "href": "/p/license" },
+                    "inputs": { "label": { "en": "Upload the licence file", "fa": "بارگذاری فایل مجوز" }, "href": "/f/license-upload" },
                     "visible": "params.licensed != 'yes'"
                   },
                   {
