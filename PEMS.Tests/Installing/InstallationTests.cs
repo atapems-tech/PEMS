@@ -26,6 +26,8 @@ public sealed class InstallationTests : IDisposable
         File.WriteAllText(Path.Combine(Source, "PEMS.Web.exe"), "new");
         File.WriteAllText(Path.Combine(Source, "PEMS.Updater.exe"), "new");
         File.WriteAllText(Path.Combine(Source, "env", "production.env"), "A=1");
+        Directory.CreateDirectory(Path.Combine(Source, "wwwroot", "agreement"));
+        File.WriteAllText(Path.Combine(Source, "wwwroot", "agreement", "agreement.en.txt"), "PEMS\r\n\r\nVersion 1.0, 2 January 2027\r\n");
     }
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
@@ -58,6 +60,8 @@ public sealed class InstallationTests : IDisposable
         public bool IsStopped(string name) => false;
         public void Protect(string folder, IReadOnlyList<string> accounts, bool readers = false) => Rights[folder] = accounts;
         public bool Allow(string folder, string account) => true;
+        public Dictionary<string, string> Keys { get; } = new();
+        public void LetUseLicenceKey(string instance, string account) => Keys[instance] = account;
         public Task OpenDatabaseAsync(string connectionString, string account, CancellationToken ct) { Databases.Add(account); return Task.CompletedTask; }
         public Task OpenPortAsync(string rule, int port, CancellationToken ct) { Ports.Add(rule); return Task.CompletedTask; }
         public Task ClosePortAsync(string rule) { Ports.Remove(rule); return Task.CompletedTask; }
@@ -85,12 +89,38 @@ public sealed class InstallationTests : IDisposable
         Assert.Equal(("production", Data, "PEMS"), (_machine.Services["PEMS"]["PEMS_ENV"], _machine.Services["PEMS"]["Data__Directory"], _machine.Services["PEMS"]["PEMS_INSTANCE"]));
         Assert.Equal(["PEMS", "PEMS-Updater"], _machine.Services.Keys.Order());
         Assert.Equal([@"NT SERVICE\PEMS"], _machine.Rights[Data]);
+        Assert.Equal(@"NT SERVICE\PEMS", _machine.Keys["PEMS"]);   // the service may make no machine key itself
         Assert.Empty(_machine.Databases);   // an account of SQL Server was given
         var kept = Kept();
         Assert.Equal(Secret, new SqlConnectionStringBuilder(kept["ConnectionStrings:PEMSConnection"]).Password);
         using var certificate = X509CertificateLoader.LoadPkcs12FromFile(kept["Kestrel:Certificates:Default:Path"], kept["Kestrel:Certificates:Default:Password"]);
         Assert.True(certificate.MatchesHostname("pems.example.com"));
         Assert.DoesNotContain(Secret, _screen.ToString() + File.ReadAllText(Path.Combine(Programs, "installation.env")) + File.ReadAllText(Path.Combine(Data, "settings", "installation.env")));
+    }
+
+    [Fact]   // SCRUM-404
+    public async Task A_first_installation_needs_the_agreement_and_keeps_which_one_was_accepted_and_when()
+    {
+        Assert.Contains("Install__Agreement", Assert.Single(Answers().Wrong(first: true)));
+        Assert.Contains("Install__Agreement", Assert.Single(Answers(("Install:Agreement", "yes")).Wrong(first: true)));
+        var answers = Answers(("Install:Agreement", "accepted"));
+        Assert.Empty(answers.Wrong(first: true));
+
+        await Of(answers).InstallAsync(default);
+
+        var kept = new Microsoft.Extensions.Configuration.ConfigurationManager();
+        foreach (var (key, value) in Kept()) kept[key] = value;
+        Assert.Matches(@"^(Version|نسخه‌ی) 1\.0, ", Agreement.Line(kept));
+        Assert.Null(Agreement.Line(new Microsoft.Extensions.Configuration.ConfigurationManager()));
+    }
+
+    [Theory]
+    [InlineData("en", "Version ")]
+    [InlineData("fa", "نسخه‌ی ")]
+    public void Both_shipped_texts_of_the_agreement_have_the_same_version(string language, string version)   // the note of an installation takes it from the English one
+    {
+        var text = File.ReadAllText(Path.Combine(PEMS.Tests.TestSupport.SupportedReleases.RepoRoot(), "PEMS.Web", "wwwroot", "agreement", $"agreement.{language}.txt"));
+        Assert.Contains(version + (language == "fa" ? "۱٫۰" : "1.0"), text);
     }
 
     [Fact]

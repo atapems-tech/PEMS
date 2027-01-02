@@ -43,6 +43,7 @@
             "value": "ForgotPassword"
           },
           { "slug": "setup-code", "title": { "en": "Setup code", "fa": "کد راه‌اندازی" }, "value": "SetupCode" },
+          { "slug": "licence", "title": { "en": "Licence file", "fa": "فایل مجوز" }, "value": "Licence" },
           { "slug": "unknown", "title": { "en": "Unknown", "fa": "نامشخص" }, "value": "Unknown" }
         ]
       },
@@ -61,6 +62,7 @@
         "maxLength": 64,
         "choices": [
           { "slug": "invalid-code", "title": { "en": "The code is not valid", "fa": "کد معتبر نیست" }, "value": "InvalidCode" },
+          { "slug": "licence-refused", "title": { "en": "The licence file was refused", "fa": "فایل مجوز پذیرفته نشد" }, "value": "LicenceRefused" },
           { "slug": "self-reset-not-allowed", "title": { "en": "No one resets the own account", "fa": "بازنشانی حساب خود مجاز نیست" }, "value": "SelfResetNotAllowed" },
           { "slug": "target-not-admin", "title": { "en": "The account is not an administrator", "fa": "حساب هدف مدیر نیست" }, "value": "TargetNotAdmin" },
           { "slug": "actor-not-admin", "title": { "en": "The person is not an administrator", "fa": "انجام‌دهنده مدیر نیست" }, "value": "ActorNotAdmin" },

@@ -1,4 +1,7 @@
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using PEMS.Licensing.Formats;
 
 namespace PEMS.Licensing.Crypto;
@@ -93,7 +96,27 @@ public sealed class CngInstallKeyStore(string instance) : IInstallKeyStore
             KeyCreationOptions = CngKeyCreationOptions.MachineKey,
             ExportPolicy = CngExportPolicies.None,
         };
-        return new EcdsaSigner(new ECDsaCng(CngKey.Create(CngAlgorithm.ECDsaP256, KeyName, parameters)), "cng-machine");
+        try { return new EcdsaSigner(new ECDsaCng(CngKey.Create(CngAlgorithm.ECDsaP256, KeyName, parameters)), "cng-machine"); }
+        catch (CryptographicException ex)
+        {
+            throw new InvalidOperationException($"The account {Environment.UserName} could not make the key of this installation ({KeyName}): {ex.Message} "
+                + "Windows lets an administrator make it: repair the installation with its installer.", ex);
+        }
+    }
+
+    /// <summary>The key is there, and the account of the service may sign with it, not change or delete it. Only an administrator may do both, so the installer
+    /// does it before the first start.</summary>
+    [SupportedOSPlatform("windows")]
+    public void LetIn(string account)
+    {
+        const CngPropertyOptions accessList = (CngPropertyOptions)4;   // DACL_SECURITY_INFORMATION
+        Create().Dispose();
+        var service = new NTAccount(account).Translate(typeof(SecurityIdentifier));
+        var rights = new RawSecurityDescriptor($"D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GR;;;{service})");   // Windows, administrators, the service
+        var bytes = new byte[rights.BinaryLength];
+        rights.GetBinaryForm(bytes, 0);
+        using var key = CngKey.Open(KeyName, CngProvider.MicrosoftSoftwareKeyStorageProvider, CngKeyOpenOptions.MachineKey);
+        key.SetProperty(new CngProperty("Security Descr", bytes, accessList));
     }
 }
 

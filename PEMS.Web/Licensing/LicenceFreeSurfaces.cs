@@ -9,7 +9,7 @@ public static class LicenceFreeSurfaces
     [
         "/Account", "/WebAuthn",                      // the sign-in, with a password or a passkey
         "/p/license", "/f/license-upload", "/a/license-upload",
-        "/setup",                                     // the first administrator; afterwards it only leads home
+        "/setup",                                     // licence and first administrator; not found afterwards
         "/AccountRecovery", "/break-glass",           // an administrator who cannot sign in cannot repair the licence either
         "/p/help", "/p/help-article-view", "/d/help-articles-grid", "/d/help-categories", "/d/help-article-related", "/d/help-article-row", "/x/help-context",
         "/Culture", "/health",

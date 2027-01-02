@@ -14,11 +14,11 @@ namespace PEMS.Tests.Deployment;
 /// </summary>
 public sealed class DefinitionPackagesTests : IDisposable
 {
-    private readonly TestUpdateKey _key = new();
+    private readonly TestSigningKey _key = new();
 
     public void Dispose() => _key.Dispose();
 
-    private static DefinitionPackages Service(UpdateKeys? trust = null) => new(null!, null!, trust ?? TestUpdateKey.Nobody);   // reading needs neither the definitions nor the database
+    private static DefinitionPackages Service(TrustedKeySet? trust = null) => new(null!, null!, trust ?? TestSigningKey.Nobody);   // reading needs neither the definitions nor the database
 
     private static readonly DefinitionPackageItem[] Items =
     [

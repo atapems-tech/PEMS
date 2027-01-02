@@ -15,7 +15,8 @@ public sealed class UpdateTestCommandTests : IDisposable
     {
         Assert.Equal(0, UpdateTestCommand.Run(["keys", _folder], TextWriter.Null));
         var trusted = File.ReadAllText(Path.Combine(_folder, TrustedKeySet.DeveloperFile));
-        Assert.Contains("\"dev-update-", trusted);
+        Assert.Contains("\"dev-test\"", trusted);
+        Assert.NotNull(Assert.Single(new VendorKeyStore(_folder).List()));   // the pages of a vendor tool with this folder sign licences with the same key
         Assert.Equal(0, UpdateTestCommand.Run(["keys", _folder], TextWriter.Null));
         Assert.Equal(trusted, File.ReadAllText(Path.Combine(_folder, TrustedKeySet.DeveloperFile)));
         Assert.Equal(1, UpdateTestCommand.Run([], TextWriter.Null));

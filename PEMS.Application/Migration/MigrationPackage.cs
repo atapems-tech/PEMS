@@ -55,7 +55,7 @@ public static class MigrationPackage
 
     /// <summary>Reads and verifies a package: the zip shape, the list, its signature, the checksum of every file, and no file the list does not name. Only a
     /// package of definitions may be unsigned. Throws <see cref="PackageRefusedException"/> for anything wrong.</summary>
-    public static PackageContent Read(byte[] package, UpdateKeys trust)
+    public static PackageContent Read(byte[] package, TrustedKeySet trust)
     {
         var entries = Unzip(package);
         var signed = entries.Remove(ProductListFile.Signed, out var envelope);

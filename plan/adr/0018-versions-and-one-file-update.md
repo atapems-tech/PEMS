@@ -18,7 +18,7 @@ We build a version **once**, at its release, and keep it unchanged in the **libr
 
 ```text
  our side                                                 client, no internet
- tag vYYYY.M.PATCH -> one build -> version + signed list  installer -> setup code -> administrator -> licence
+ tag vYYYY.M.PATCH -> one build -> version + signed list  installer -> licence file + administrator, one page
                          |                                      |
                          v                                      v
                       library --- origin + target ---> update file -> upload in the admin area
@@ -53,7 +53,7 @@ We build a version **once**, at its release, and keep it unchanged in the **libr
 - The signature covers the whole list, never single files. A file that is missing, changed or not listed refuses the whole.
 - **The update file** `pems-<from>-<to>.pemsupdate` is a zip: the list of the target with `from`, and below `files/` only the files that are new or changed, whole. The list names **all** files of the target, so the new folder is checked completely.
 - A package that only brings rows or definitions is the same zip without program files.
-- Update key and licence key are two keys in two lists of trusted keys; each has its own prefix, so neither can stand in for the other. The trusted keys have names: an update signed with the old key may bring a new one.
+- One key of the supplier signs licences, versions, updates and packages (SCRUM-1596; until 2 January 2027 there were two). Each kind of file has its own prefix in what is signed, so none stands in for another. The trusted keys have names: an update signed with the old key may bring a new one.
 - An older version than the installed one is refused; only the way back goes back.
 
 ### Folders

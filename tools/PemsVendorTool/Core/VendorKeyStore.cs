@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Signers;
@@ -10,11 +11,8 @@ namespace PemsVendorTool.Core;
 
 public sealed record VendorKeyInfo(string KeyId, string PublicKey, DateTimeOffset CreatedUtc);
 
-/// <summary>What a key may sign. It is sealed into the key file, so a key of one kind never opens as the other.</summary>
-public enum KeyPurpose { Licence, Update }
-
 /// <summary>
-/// Offline vendor signing keys (design 9.1, rule 10). The private key is stored only encrypted with a passphrase
+/// The offline signing key of the supplier, one for licences, versions, updates and packages (design 9.1, rule 10); an older one stays beside it. The private key is stored only encrypted with a passphrase
 /// (PBKDF2-HMAC-SHA256, AES-256-GCM) on the owner computer; it is decrypted into memory per signing session and never exported.
 /// The key procedure itself (custody, backup, rotation, compromise plan) is plan row #107.
 /// </summary>
@@ -35,17 +33,9 @@ public sealed class VendorKeyStore
                 .Select(k => new VendorKeyInfo(k.KeyId, k.PublicKey, k.CreatedUtc))
                 .OrderBy(k => k.KeyId, StringComparer.Ordinal).ToList();
 
-    /// <summary>A new licence key in the store.</summary>
-    public VendorKeyInfo Generate(string keyId, string passphrase, DateTimeOffset now) => Make(KeyPurpose.Licence, PathOf(keyId), keyId, passphrase, now);
-
-    /// <summary>A new update key as <c>update-key-&lt;id&gt;.json</c> in a folder the owner names, for example on a stick.</summary>
-    public static VendorKeyInfo MakeUpdateKey(string folder, string keyId, string passphrase, DateTimeOffset now)
-        => Make(KeyPurpose.Update, UpdateKeyFile(folder, keyId), keyId, passphrase, now);
-
-    public static string UpdateKeyFile(string folder, string keyId) => Path.GetFullPath(Path.Combine(folder, $"update-key-{keyId}.json"));
-
-    private static VendorKeyInfo Make(KeyPurpose purpose, string path, string keyId, string passphrase, DateTimeOffset now)
+    public VendorKeyInfo Generate(string keyId, string passphrase, DateTimeOffset now)
     {
+        var path = PathOf(keyId);
         if (passphrase.Length < 12) throw new ArgumentException("The passphrase must be at least 12 characters.", nameof(passphrase));
         if (keyId.Length == 0 || keyId.Any(c => !(char.IsLetterOrDigit(c) || c == '-'))) throw new ArgumentException("Key id may contain letters, digits and '-'.", nameof(keyId));
         if (File.Exists(path)) throw new InvalidOperationException("A key with this id already exists.");
@@ -59,10 +49,10 @@ public sealed class VendorKeyStore
         var cipher = new byte[privateKey.Length];
         var tag = new byte[16];
         using (var aes = new AesGcm(Derive(passphrase, salt), 16))
-            aes.Encrypt(nonce, privateKey, cipher, tag, Sealed(purpose, keyId));
+            aes.Encrypt(nonce, privateKey, cipher, tag, Encoding.UTF8.GetBytes(keyId));
         CryptographicOperations.ZeroMemory(privateKey);
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        Directory.CreateDirectory(_directory);
         var file = new KeyFile(keyId, publicKey, now, Pbkdf2Iterations, Base64Url.Encode(salt), Base64Url.Encode(nonce), Base64Url.Encode(cipher), Base64Url.Encode(tag));
         File.WriteAllText(path, JsonSerializer.Serialize(file, Json));
         if (!OperatingSystem.IsWindows())
@@ -72,10 +62,10 @@ public sealed class VendorKeyStore
 
     /// <summary>Decrypts the private key for one signing session. Throws <see cref="CryptographicException"/> on a wrong passphrase.</summary>
     public VendorSigner Unlock(string keyId, string passphrase)
-        => File.Exists(PathOf(keyId)) ? UnlockFile(PathOf(keyId), passphrase, KeyPurpose.Licence) : throw new FileNotFoundException("Unknown key id.", keyId);
+        => File.Exists(PathOf(keyId)) ? UnlockFile(PathOf(keyId), passphrase) : throw new FileNotFoundException("Unknown key id.", keyId);
 
     /// <summary>The same for a key file at any place, for example on a stick.</summary>
-    public static VendorSigner UnlockFile(string path, string passphrase, KeyPurpose purpose)
+    public static VendorSigner UnlockFile(string path, string passphrase)
     {
         var k = JsonSerializer.Deserialize<KeyFile>(File.ReadAllText(path), Json)!;
         var cipher = Base64Url.Decode(k.Cipher);
@@ -83,11 +73,11 @@ public sealed class VendorKeyStore
         try
         {
             using var aes = new AesGcm(Derive(passphrase, Base64Url.Decode(k.Salt), k.Iterations), 16);
-            aes.Decrypt(Base64Url.Decode(k.Nonce), cipher, Base64Url.Decode(k.Tag), plain, Sealed(purpose, k.KeyId));
+            aes.Decrypt(Base64Url.Decode(k.Nonce), cipher, Base64Url.Decode(k.Tag), plain, Encoding.UTF8.GetBytes(k.KeyId));
         }
         catch (AuthenticationTagMismatchException)
         {
-            throw new CryptographicException($"Wrong passphrase, damaged file, or not the {purpose.ToString().ToLowerInvariant()} key.");
+            throw new CryptographicException("Wrong passphrase or damaged key file.");
         }
         return new VendorSigner(k.KeyId, k.PublicKey, plain);
     }
@@ -96,16 +86,9 @@ public sealed class VendorKeyStore
     public string ExportTrustedKeys()
         => JsonSerializer.Serialize(new { keys = List().Select(k => new { key_id = k.KeyId, public_key = k.PublicKey }) }, Json);
 
-    /// <summary>The line of an update key for <c>keys</c> of <c>trusted-update-keys.json</c>.</summary>
-    public static string PublicLine(TrustedKey key) => JsonSerializer.Serialize(new { key_id = key.KeyId, public_key = key.PublicKey });
-
     public TrustedKeySet ToTrustedKeySet() => new(List().Select(k => new TrustedKey(k.KeyId, k.PublicKey)));
 
     private string PathOf(string keyId) => Path.Combine(_directory, $"vendor-key-{keyId}.json");
-
-    // The words the cipher is bound to: the name, for an update key with its purpose.
-    private static byte[] Sealed(KeyPurpose purpose, string keyId)
-        => System.Text.Encoding.UTF8.GetBytes(purpose == KeyPurpose.Licence ? keyId : $"update-key:{keyId}");
 
     private static byte[] Derive(string passphrase, byte[] salt, int iterations = Pbkdf2Iterations)
         => Rfc2898DeriveBytes.Pbkdf2(passphrase, salt, iterations, HashAlgorithmName.SHA256, 32);

@@ -12,6 +12,8 @@ public sealed record LicenceStatusDto
     public DateTime? UpdatesUntil { get; init; }
     public string? Installation { get; init; }
     public string? Machine { get; init; }
+    /// <summary>The version of the licence agreement and the day it was accepted in the installer.</summary>
+    public string? Agreement { get; init; }
 }
 
 public sealed record LicenceApplyResult(bool Success, string? Error);

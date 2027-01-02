@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using PEMS.Application.Checks;
+using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Initialization;
@@ -91,7 +92,7 @@ public sealed class DatabaseStart(IServiceScopeFactory scopes, IConfiguration co
         await using (await StartLock.AcquireAsync(ConnectionString, wait, log, ct))
             await report.RunAsync("accounts", async () =>
             {
-                if (await IdentitySeeder.SeedAsync(services)) OpenSetup();
+                if (await IdentitySeeder.SeedAsync(services)) await OpenSetupAsync(services, ct);
                 else setup.Closes();
                 await DevAdminPasswordReset.ResetIfRequestedAsync(services, environment, log);
             });
@@ -105,12 +106,12 @@ public sealed class DatabaseStart(IServiceScopeFactory scopes, IConfiguration co
         return await RecordSchemaApplier.StartAsync(services, log, ct);
     }
 
-    private void OpenSetup()
+    private async Task OpenSetupAsync(IServiceProvider services, CancellationToken ct)
     {
-        try { setup.Opens(); }
+        try { setup.Opens(setup.ByLicence ? await services.GetRequiredService<ILicencePageService>().KeyAsync(ct) : null); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new StartStopException(StopReason.Folders, $"The setup code could not be written to {setup.FilePath}: {ex.Message}");
+            throw new StartStopException(StopReason.Folders, $"The file {setup.FilePath} could not be written: {ex.Message}");
         }
     }
 }

@@ -1,11 +1,10 @@
-using PEMS.Licensing;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
 using PEMS.Web.Configuration;
 
 namespace PEMS.Web.Security;
 
-public enum FirstRunStep { Administrator, Licence, Settings, Finish }
+public enum FirstRunStep { Administrator, Settings, Finish }
 
 /// <summary>How far the setup of a new installation is. It begins when the setup page made the administrator and stands in one small file, so it goes on where
 /// it stopped, also after a new start. Without the file there is nothing to do: an installation that is in use never sees it.</summary>
@@ -15,16 +14,15 @@ public sealed class FirstRun
     private readonly ILogger<FirstRun> _log;
     private volatile string? _now;
 
-    public FirstRun(DataFolders folders, IHostEnvironment environment, LicensingSettings licensing, ILogger<FirstRun> log)
+    public FirstRun(DataFolders folders, IHostEnvironment environment, ILogger<FirstRun> log)
     {
         _file = Path.Combine(folders.Settings ?? Path.Combine(environment.ContentRootPath, "App_Data"), "first-run.txt");
         _log = log;
-        Steps = Enum.GetValues<FirstRunStep>()
-            .Where(s => s switch { FirstRunStep.Licence => licensing.Enforce, FirstRunStep.Settings => folders.Root is not null, _ => true }).ToList();
+        Steps = Enum.GetValues<FirstRunStep>().Where(s => s != FirstRunStep.Settings || folders.Root is not null).ToList();
         if (File.Exists(_file)) _now = File.ReadAllText(_file).Trim();
     }
 
-    /// <summary>The steps of this installation: the licence only where it is checked, the settings only where there is a data folder to keep them.</summary>
+    /// <summary>The steps of this installation: the settings only where there is a data folder to keep them.</summary>
     public IReadOnlyList<FirstRunStep> Steps { get; }
 
     /// <summary>The step an administrator does next; null when the setup is done.</summary>

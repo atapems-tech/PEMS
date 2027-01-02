@@ -48,14 +48,13 @@ else
         <p>One file for the client, who uploads it in PEMS. It is entered as a delivery on the page Clients.</p>
         <input type="hidden" name="site" value="@Model.Site" />
         <input type="hidden" name="to" value="@Model.To" />
-        <label for="keyFile">File of the update key</label><input id="keyFile" name="keyFile" required size="60" />
-        <label for="passphrase">Passphrase of the update key</label><input id="passphrase" name="passphrase" type="password" required autocomplete="off" />
+        <partial name="_SigningKey" />
         <p><label><input type="checkbox" name="free" value="true" /> Security repair: also for a client whose updates have ended</label></p>
         <p><button type="submit">Sign and download</button></p>
     </form>
 }
 @functions {
-    public class UpdatesModel(UpdateBuilder updates, ClientLedger clients, VendorSettings settings) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    public class UpdatesModel(UpdateBuilder updates, ClientLedger clients, SigningKey signing, VendorSettings settings) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
         [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public string? Site { get; set; }
         [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public string? To { get; set; }
@@ -69,15 +68,15 @@ else
 
         public void OnGet() => Try(Show);
 
-        public Microsoft.AspNetCore.Mvc.IActionResult OnPost(string keyFile, string? passphrase, bool free)
+        public Microsoft.AspNetCore.Mvc.IActionResult OnPost(string? keyId, string? passphrase, bool free)
         {
             string? file = null;
             Try(() =>
             {
                 Show();
                 if (Plan is null) return;
-                using var signer = VendorKeyStore.UnlockFile(keyFile.Trim(), passphrase ?? "", KeyPurpose.Update);
-                file = updates.Build(Chosen!.CustomerRef, Chosen.Version, To!, signer, System.IO.Path.Combine(settings.DataDirectory, "updates"), settings.OperatorName, free);
+                file = updates.Build(Chosen!.CustomerRef, Chosen.Version, To!, signing.Use(keyId, passphrase), System.IO.Path.Combine(settings.DataDirectory, "updates"),
+                    settings.OperatorName, free);
             });
             return file is null ? Page() : PhysicalFile(System.IO.Path.GetFullPath(file), "application/octet-stream", System.IO.Path.GetFileName(file));
         }

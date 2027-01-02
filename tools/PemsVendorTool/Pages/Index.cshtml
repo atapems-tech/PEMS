@@ -7,12 +7,12 @@
     var licences = Ledger.Licences();
 }
 <h1>PEMS vendor tool</h1>
-<p>Operator: <strong>@Settings.OperatorName</strong>. Runs on this owner computer only; the signing key is stored encrypted and unlocked per issue with a passphrase.</p>
+<p>Operator: <strong>@Settings.OperatorName</strong>. Runs on this owner computer only; the signing key is stored encrypted, and its passphrase is asked once per session.</p>
 <div class="card">
     <p>Customers: @Ledger.Customers().Count &middot; Licences issued: @licences.Count &middot; Active: @licences.Count(l => l.Status == "active") &middot; Keys: @Keys.List().Count</p>
     <p>Audit chain: @(Ledger.VerifyAuditChain() ? "intact" : "BROKEN - investigate before issuing")</p>
 </div>
 <ol>
-    <li><a asp-page="/Keys">Make the two keys</a> (once, by the steps of docs/process/KEY_MANAGEMENT.md).</li>
+    <li><a asp-page="/Keys">Make the signing key</a> (once, by the steps of docs/process/KEY_MANAGEMENT.md).</li>
     <li>Check who asks, then <a asp-page="/Issue">paste the key of the installation and download its licence file</a>. A lost file is given again there.</li>
 </ol>

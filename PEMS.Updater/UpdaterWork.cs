@@ -8,7 +8,7 @@ namespace PEMS.Updater;
 /// <summary>The part of an update that only the updater can do (plan/adr/0018): it makes the folder of the new version, points the service to it, waits for the
 /// answer and points back. It believes only what a trusted key signed: the state names a file and a stage, the versions come from the list in its own copy of
 /// that file, and the version that runs from the service. Every stage is taken up where a cut left it.</summary>
-public sealed class UpdaterWork(ProgramFolder folder, string instance, int port, UpdateStateFile states, IServices services, ILocalProgram program, UpdateKeys keys, ILogger log)
+public sealed class UpdaterWork(ProgramFolder folder, string instance, int port, UpdateStateFile states, IServices services, ILocalProgram program, TrustedKeySet keys, ILogger log)
 {
     private const int Ends = 10;   // looks at a service that stopped, longer than Windows needs to start it again
 

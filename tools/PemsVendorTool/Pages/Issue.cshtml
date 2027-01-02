@@ -75,13 +75,11 @@
                 <label><input type="checkbox" name="Form.Deployment" value="@kind" checked="@Model.Form.Deployment.Contains(kind)" /> @title</label>
             }
         </fieldset>
-        <label asp-for="Form.KeyId">Signing key</label>
-        <select asp-for="Form.KeyId">@foreach (var k in Model.Keys.List()) { <option value="@k.KeyId">@k.KeyId</option> }</select>
     </details>
     <h2>Sign</h2>
     <label asp-for="Form.Note">Note @(report.HasWarnings ? "(say why the warnings are all right)" : "(optional)")</label>
     <input asp-for="Form.Note" maxlength="500" required="@report.HasWarnings" />
-    <label for="passphrase">Passphrase of the key (not stored)</label><input id="passphrase" name="passphrase" type="password" required autocomplete="off" />
+    <partial name="_SigningKey" />
     <p><button type="submit">Make the licence and download it</button></p>
 </form>
 @functions {
@@ -93,7 +91,7 @@
         private readonly Ledger _ledger;
         private readonly ClientLedger _clients;
         private readonly TimeProvider _time;
-        public VendorKeyStore Keys { get; }
+        private readonly SigningKey _signing;
         public IReadOnlyList<CustomerRow> Customers => _ledger.Customers();
         [Microsoft.AspNetCore.Mvc.BindProperty] public LicenceForm Form { get; set; } = new();
         public ValidationReport? Report { get; private set; }
@@ -102,8 +100,8 @@
         public string? RequestText { get; private set; }
         public string? Error { get; private set; }
 
-        public IssueModel(VendorKeyStore keys, RequestValidator validator, LicenseIssuer issuer, VendorSettings settings, Ledger ledger, ClientLedger clients, TimeProvider time)
-            => (Keys, _validator, _issuer, _settings, _ledger, _clients, _time) = (keys, validator, issuer, settings, ledger, clients, time);
+        public IssueModel(SigningKey signing, RequestValidator validator, LicenseIssuer issuer, VendorSettings settings, Ledger ledger, ClientLedger clients, TimeProvider time)
+            => (_signing, _validator, _issuer, _settings, _ledger, _clients, _time) = (signing, validator, issuer, settings, ledger, clients, time);
 
         public async Task OnPostValidateAsync(string? key, Microsoft.AspNetCore.Http.IFormFile? file)
         {
@@ -115,13 +113,13 @@
                 Form = LicenceForm.For(request, Last, _clients.Deployments().FirstOrDefault(d => d.InstallId is { } id && id == Last?.InstallId)?.Site);
         }
 
-        public Microsoft.AspNetCore.Mvc.IActionResult OnPostIssue(string requestText, string passphrase)
+        public Microsoft.AspNetCore.Mvc.IActionResult OnPostIssue(string requestText, string? keyId, string? passphrase)
         {
             try
             {
                 var now = _time.GetUtcNow();
                 var options = Form.ToOptions(now);
-                using var signer = Keys.Unlock(Form.KeyId ?? "", passphrase);
+                var signer = _signing.Use(keyId, passphrase);
                 if (!string.IsNullOrWhiteSpace(Form.NewClient))
                     (Form.CustomerRef, Form.NewClient) = (_ledger.ClientNamed(Form.NewClient, _settings.OperatorName, now).CustomerRef, null);
                 var result = _issuer.Issue(requestText, options with { CustomerRef = Form.CustomerRef }, signer, _settings.OperatorName);
@@ -134,10 +132,7 @@
                 }
                 Error = result.Error;
             }
-            catch (Exception ex) when (ex is FormatException or System.Security.Cryptography.CryptographicException or FileNotFoundException)
-            {
-                Error = ex switch { FormatException => ex.Message, FileNotFoundException => "Make a licence key on the page Keys first.", _ => "Wrong passphrase." };
-            }
+            catch (Exception ex) when (ex is FormatException || Fault.IsTold(ex)) { Error = ex.Message; }
             Check(requestText);
             if (Given is not null) Error = null;   // the button was pressed twice
             ModelState.Clear();                    // show the form as it stands now

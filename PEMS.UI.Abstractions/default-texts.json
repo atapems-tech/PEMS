@@ -1349,6 +1349,7 @@
     "install.programPlace": { "en": "Program folder: {0}", "fa": "پوشهٔ برنامه: {0}" },
     "install.dataPlace": { "en": "Data folder, take it into your backup: {0}", "fa": "پوشهٔ داده، آن را در پشتیبان‌گیری خود بگنجانید: {0}" },
     "install.databasePlace": { "en": "Database: {0} on {1}", "fa": "پایگاه داده: {0} روی {1}" },
+    "install.key": { "en": "Send this licence key to your supplier; {0} takes the licence file you get back. {1}", "fa": "این کلید مجوز را برای فروشنده بفرستید؛ فایل مجوزی را که می‌گیرید در {0} بدهید. {1}" },
     "install.code": { "en": "Setup code for {0}: {1}", "fa": "کد راه‌اندازی برای {0}: {1}" },
     "install.log": { "en": "The log of this work: {0}", "fa": "گزارش (log) این کار: {0}" },
     "install.stopped": { "en": "It stopped here. {0}", "fa": "کار در اینجا متوقف شد. {0}" },
@@ -1525,6 +1526,7 @@
       "en": "The installed licence cannot be read. Upload the licence file again.",
       "fa": "مجوز نصب‌شده خوانده نمی‌شود. فایل مجوز را دوباره بارگذاری کنید."
     },
+    "licence.agreement": { "en": "Version {0}, accepted on {1}", "fa": "نسخه‌ی {0}، پذیرفته در {1}" },
     "licence.ends.title": { "en": "The licence of PEMS ends soon", "fa": "مجوز PEMS رو به پایان است" },
     "licence.ends.message": {
       "en": "Days left: {0}. Open the page Licence, copy the key, send it to your supplier and upload the file you get back.",
@@ -1604,12 +1606,8 @@
       "fa": "این سامانه هنوز مدیری ندارد. برای ساختن آن، نشانی سامانه را در مرورگر باز کنید."
     },
     "setup.code.wrong": { "en": "This is not the setup code.", "fa": "کد راه‌اندازی درست نیست." },
-    "setup.code.wait": {
-      "en": "Too many wrong codes. Wait ten minutes, then try again.",
-      "fa": "کد چند بار نادرست وارد شد. ده دقیقه صبر کنید و دوباره امتحان کنید."
-    },
+    "setup.wait": { "en": "Too many wrong attempts. Wait ten minutes, then try again.", "fa": "تلاش‌های نادرست زیاد بود. ده دقیقه صبر کنید و دوباره امتحان کنید." },
     "setup.step.Administrator": { "en": "Administrator", "fa": "مدیر" },
-    "setup.step.Licence": { "en": "Licence", "fa": "مجوز" },
     "setup.step.Settings": { "en": "General settings", "fa": "تنظیمات عمومی" },
     "setup.address.wrong": {
       "en": "Enter an address without a path, such as https://pems.example.com.",
@@ -5304,6 +5302,7 @@
       "fa": "درخواست از صفحه‌ی فراموشی گذرواژه"
     },
     "recovery.method.SetupCode": { "en": "setup code", "fa": "کد راه‌اندازی" },
+    "recovery.method.Licence": { "en": "licence file", "fa": "فایل مجوز" },
     "recovery.accountTitle": { "en": "Recovery of an administrator account", "fa": "بازیابی حساب مدیر" },
     "recovery.helpTitle": { "en": "Help with a forgotten password", "fa": "درخواست کمک برای گذرواژه" },
     "recovery.helpAsked": {

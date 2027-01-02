@@ -1,86 +1,57 @@
 @page
 @model KeysModel
-@{ ViewData["Title"] = "Keys"; }
-<h1>Signing keys</h1>
-<p>Offline mode: the private key is created here, stored only encrypted on this computer and never shown or exported. Procedure (custody, two backups, rotation, compromise plan): docs/process/KEY_MANAGEMENT.md (plan row #107).</p>
+@{ ViewData["Title"] = "Signing key"; }
+<h1>The signing key</h1>
+<p>One key signs licences, versions, updates and packages. It is made here, kept only on this computer, locked with its passphrase, and never shown.
+    How it is kept and replaced: docs/process/KEY_MANAGEMENT.md.</p>
 @if (Model.Message is not null) { <p class="warn">@Model.Message</p> }
-<table>
-    <thead><tr><th>Key id</th><th>Public key (safe to share)</th><th>Created (UTC)</th></tr></thead>
-    <tbody>@foreach (var k in Model.Keys.List()) { <tr><td>@k.KeyId</td><td><code>@k.PublicKey</code></td><td>@k.CreatedUtc.ToString("u")</td></tr> }</tbody>
-</table>
+@if (Model.Keys.List() is { Count: > 0 } keys)
+{
+    <table>
+        <thead><tr><th>Name</th><th>Public part (no secret)</th><th>Made (UTC)</th></tr></thead>
+        <tbody>@foreach (var k in keys) { <tr><td>@k.KeyId</td><td><code>@k.PublicKey</code></td><td>@k.CreatedUtc.ToString("u")</td></tr> }</tbody>
+    </table>
+    <div class="card">
+        <h2>For the program (trusted-keys.json)</h2>
+        <p>Only this public content goes into PEMS.Licensing/Crypto/trusted-keys.json. A developer's own key (<code>dev-…</code>) goes into development-keys.json beside it, which is never committed.</p>
+        <pre><code>@Model.Keys.ExportTrustedKeys()</code></pre>
+    </div>
+}
+@if (Model.Signing.Open is { } open)
+{
+    <form method="post" asp-page-handler="Forget" class="card">
+        <p>The key <strong>@open</strong> is open. It is forgotten after @((int)SigningKey.Rest.TotalMinutes) minutes without a signature.</p>
+        <p><button type="submit">Forget it now</button></p>
+    </form>
+}
 <form method="post" asp-page-handler="Generate" class="card">
-    <h2>Generate a licence key</h2>
-    <label for="keyId">Key id (letters, digits, '-')</label>
+    <h2>@(Model.Keys.List().Count == 0 ? "Make the signing key" : "Replace the signing key")</h2>
+    <label for="keyId">Name (letters, digits, '-'), for example with the year</label>
     <input id="keyId" name="keyId" required pattern="[A-Za-z0-9-]+" />
     <label for="passphrase">Passphrase (at least 12 characters; not stored)</label>
     <input id="passphrase" name="passphrase" type="password" required minlength="12" autocomplete="new-password" />
-    <p><button type="submit">Generate</button></p>
+    <p><button type="submit">Make the key</button></p>
 </form>
-<div class="card">
-    <h2>Public keys for the product (trusted-keys.json)</h2>
-    <p>Commit only this public content to PEMS.Licensing/Crypto/trusted-keys.json. A developer's own key (<code>dev-…</code>) goes into development-keys.json beside it, which is never committed.</p>
-    <pre><code>@Model.Keys.ExportTrustedKeys()</code></pre>
-</div>
-<h1>Update keys</h1>
-<p>An update key signs versions and packages and no licence; a licence key signs licences and no version. The file is written where you say, encrypted with the passphrase.</p>
-<form method="post" asp-page-handler="Update" class="card">
-    <h2>Make the update key</h2>
-    <label for="updateKeyId">Key id (letters, digits, '-')</label>
-    <input id="updateKeyId" name="keyId" required pattern="[A-Za-z0-9-]+" />
-    <label for="folder">Folder for the key file, for example on a stick</label>
-    <input id="folder" name="folder" required size="60" value="@System.IO.Path.GetFullPath(System.IO.Path.Combine(Model.DataDirectory, "keys"))" />
-    <label for="updatePassphrase">Passphrase (at least 12 characters; not stored)</label>
-    <input id="updatePassphrase" name="passphrase" type="password" required minlength="12" autocomplete="new-password" />
-    <p><button type="submit">Make the update key</button></p>
-</form>
-<div class="card">
-    <h2>Public lines for the product (trusted-update-keys.json)</h2>
-    @if (Model.UpdateKeys.Count == 0) { <p>No update key yet.</p> }
-    else
-    {
-        <p>Each line goes into <code>keys</code> of PEMS.Licensing/Crypto/trusted-update-keys.json. Only these lines are public.</p>
-        <pre><code>@string.Join(",\n", Model.UpdateKeys.Select(VendorKeyStore.PublicLine))</code></pre>
-    }
-</div>
 @functions {
-    public class KeysModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    public class KeysModel(VendorKeyStore keys, SigningKey signing, Ledger ledger, VendorSettings settings, TimeProvider time) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
-        public VendorKeyStore Keys { get; }
-        private readonly Ledger _ledger;
-        private readonly VersionLedger _versions;
-        private readonly VendorSettings _settings;
-        private readonly TimeProvider _time;
+        public VendorKeyStore Keys => keys;
+        public SigningKey Signing => signing;
         public string? Message { get; private set; }
-        public string DataDirectory => _settings.DataDirectory;
-        public IReadOnlyCollection<PEMS.Licensing.Crypto.TrustedKey> UpdateKeys => _versions.Keys().Keys;
-
-        public KeysModel(VendorKeyStore keys, Ledger ledger, VersionLedger versions, VendorSettings settings, TimeProvider time)
-        {
-            Keys = keys; _ledger = ledger; _versions = versions; _settings = settings; _time = time;
-        }
 
         public void OnPostGenerate(string keyId, string passphrase)
         {
             try
             {
-                var now = _time.GetUtcNow();
-                var info = Keys.Generate(keyId, passphrase, now);
-                _ledger.Record(_settings.OperatorName, "key_generate", info.KeyId, "public=" + info.PublicKey, now);
-                Message = "Key generated. Make the two encrypted backups now, as the procedure requires.";
+                var now = time.GetUtcNow();
+                var info = keys.Generate(keyId, passphrase, now);
+                ledger.Record(settings.OperatorName, "key_generate", info.KeyId, "public=" + info.PublicKey, now);
+                signing.Forget();
+                Message = "The key is made. Make the two copies now, as the procedure says.";
             }
             catch (Exception ex) when (Fault.IsTold(ex)) { Message = ex.Message; }
         }
 
-        public void OnPostUpdate(string keyId, string folder, string passphrase)
-        {
-            try
-            {
-                if (UpdateKeys.Any(k => k.KeyId == keyId)) throw new InvalidOperationException("An update key with this id already exists.");
-                var info = VendorKeyStore.MakeUpdateKey(folder, keyId, passphrase, _time.GetUtcNow());
-                _versions.Know(info.KeyId, info.PublicKey, _settings.OperatorName, info.CreatedUtc);
-                Message = $"The update key is made: {VendorKeyStore.UpdateKeyFile(folder, keyId)}. Make the two encrypted backups now, as the procedure requires.";
-            }
-            catch (Exception ex) when (Fault.IsTold(ex)) { Message = ex.Message; }
-        }
+        public void OnPostForget() => signing.Forget();
     }
 }

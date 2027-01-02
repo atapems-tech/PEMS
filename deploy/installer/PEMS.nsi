@@ -1,6 +1,7 @@
 ﻿; The installer of PEMS: pages in Persian and English, and the files of the program. Everything that is more than asking and copying is done by the program
 ; itself (PEMS.Web.exe check, install, repair, remove), which is tested with the rest of the code. Made by Build-Installer.ps1, which gives the values:
-;   VERSION (1.2.3), FILEVERSION (1.2.3.0), PROGRAM (the folder of the finished program), OUTFILE, SIGNED (1 when the list of files is signed)
+;   VERSION (1.2.3), FILEVERSION (1.2.3.0), PROGRAM (the folder of the finished program), OUTFILE, SIGNED (1 when the list of files is signed),
+;   AGREEMENTS (the folder with the agreement in both languages as UTF-16, which an installer reads with every letter)
 ; Silent: PEMS-Setup-1.2.3.exe /S /ANSWERS=C:\answers.env [/INSTANCE=PEMS] [/D=D:\PEMS]     /D comes last and has no quotes
 ; Without /INSTANCE a server that has installations is asked which one is meant, or how the next one is called
 Unicode true
@@ -36,6 +37,8 @@ Var Asks            ; yes when the page of the installations is shown
 Var Test            ; checked for an installation that is for tests only
 Var Proposed        ; the name the port and the database were proposed for
 Var Unpacked
+Var Read            ; yes when the agreement was shown to its end
+Var Accepted        ; the tick below it
 Var Given           ; the answers file of a silent installation
 Var Answers
 Var DataFolder
@@ -66,9 +69,7 @@ Var C7
 
 Page custom ChoicePage ChoiceLeave
 
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipInRepair
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE Propose
-!insertmacro MUI_PAGE_LICENSE "$(Agreement)"
+Page custom AgreementPage AgreementLeave
 
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipInRepair
 !define MUI_PAGE_HEADER_TEXT "$(ProgramFolderTitle)"
@@ -106,6 +107,28 @@ Page custom EndPage EndLeave
   nsExec::ExecToStack '"$PLUGINSDIR\program\PEMS.Web.exe" ${ARGUMENTS}'
 !macroend
 
+; A text of many lines that are broken at the edge; it is $C1
+!macro TextBox HEIGHT
+  nsDialogs::CreateControl EDIT ${DEFAULT_STYLES}|${WS_TABSTOP}|${WS_VSCROLL}|${ES_MULTILINE}|${ES_READONLY}|${ES_AUTOVSCROLL} ${__NSD_Text_EXSTYLE} 0 0 100% ${HEIGHT} ""
+  Pop $C1
+!macroend
+!define TEXTBOX "!insertmacro TextBox"
+
+; Puts the rest of the open file $R0, which is UTF-16, into $C1 and shows its beginning; a whole text is longer than a variable
+Function ShowFile
+  ${Do}
+    ClearErrors
+    FileReadUTF16LE $R0 $0
+    ${If} ${Errors}
+      ${ExitDo}
+    ${EndIf}
+    SendMessage $C1 ${EM_REPLACESEL} 0 "STR:$0"
+  ${Loop}
+  FileClose $R0
+  SendMessage $C1 ${EM_SETSEL} 0 0
+  SendMessage $C1 ${EM_SCROLLCARET} 0 0
+FunctionEnd
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP|MB_OK "PEMS needs a 64-bit Windows." /SD IDOK
@@ -116,6 +139,7 @@ Function .onInit
   SetShellVarContext all
   InitPluginsDir
   StrCpy $Answers "$PLUGINSDIR\answers.env"
+  StrCpy $Accepted ${BST_UNCHECKED}
 
   ${GetParameters} $R0
   ClearErrors
@@ -255,6 +279,71 @@ Function ChoiceLeave
   ${EndIf}
 FunctionEnd
 
+; ---------- the agreement, only at a first installation: to its end, then the tick, then Next
+Function AgreementPage
+  Call SkipInRepair
+  !insertmacro MUI_HEADER_TEXT "$(AgreementTitle)" "$(AgreementText)"
+  nsDialogs::Create 1018
+  Pop $0
+  nsDialogs::SetRTL $(^RTL)
+  ${TEXTBOX} 110u
+  File "/oname=$PLUGINSDIR\agreement.en.txt" "${AGREEMENTS}\agreement.en.txt"
+  File "/oname=$PLUGINSDIR\agreement.fa.txt" "${AGREEMENTS}\agreement.fa.txt"
+  FileOpen $R0 "$PLUGINSDIR\agreement.$(LanguageCode).txt" r
+  Call ShowFile
+  ${NSD_CreateCheckBox} 0 114u 100% 12u "$(AgreementAccept)"
+  Pop $C2
+  ${NSD_SetState} $C2 $Accepted
+  ${NSD_OnClick} $C2 AgreementTick
+  ${NSD_CreateLabel} 0 128u 100% 11u "$(AgreementHint)"
+  Pop $C3
+  ${If} $Read == "yes"
+    ShowWindow $C3 ${SW_HIDE}
+  ${Else}
+    EnableWindow $C2 0
+    ${NSD_CreateTimer} AgreementScrolled 200
+  ${EndIf}
+  Call AgreementNext
+  nsDialogs::Show
+FunctionEnd
+
+; Mouse, keyboard and bar all move the bar, so its place says whether the end was seen; a text that fits as a whole was seen
+Function AgreementScrolled
+  System::Call '*(i 28, i 7, i, i, i, i, i) p .r1'   ; SCROLLINFO with range, page and place
+  System::Call 'user32::GetScrollInfo(p $C1, i 1, p r1)'
+  System::Call '*$1(i, i, i, i .r2, i .r3, i .r4, i)'
+  System::Free $1
+  IntOp $4 $4 + $3
+  ${If} $4 > $2
+  ${OrIf} $2 == 0
+    ${NSD_KillTimer} AgreementScrolled
+    StrCpy $Read "yes"
+    EnableWindow $C2 1
+    ShowWindow $C3 ${SW_HIDE}
+  ${EndIf}
+FunctionEnd
+
+Function AgreementTick
+  Pop $0
+  ${NSD_GetState} $C2 $Accepted
+  Call AgreementNext
+FunctionEnd
+
+Function AgreementNext
+  GetDlgItem $0 $HWNDPARENT 1
+  EnableWindow $0 0
+  ${If} $Accepted == ${BST_CHECKED}
+    EnableWindow $0 1
+  ${EndIf}
+FunctionEnd
+
+Function AgreementLeave
+  ${If} $Accepted != ${BST_CHECKED}
+    Abort
+  ${EndIf}
+  Call Propose
+FunctionEnd
+
 ; The port and the database that go with the name, from the program; what was changed on the pages stays as long as the name does
 Function Propose
   Call Unpack
@@ -309,6 +398,9 @@ FunctionEnd
 Function WriteAnswers
   FileOpen $R0 "$Answers" w
   FileWriteUTF16LE /BOM $R0 "Install__Instance=$Instance$\r$\n"
+  ${If} $Accepted == ${BST_CHECKED}
+    FileWriteUTF16LE $R0 "Install__Agreement=accepted$\r$\n"
+  ${EndIf}
   ${If} $Test == ${BST_CHECKED}
     FileWriteUTF16LE $R0 "Install__Test=yes$\r$\n"
   ${EndIf}
@@ -531,7 +623,8 @@ Function WorkShown
   SendMessage $0 0x40A 1 40       ; PBM_SETMARQUEE
 FunctionEnd
 
-; ---------- the end: the report of the program, after an installation also the setup code, which only this page and a file of the server show
+; ---------- the end: the report of the program, after an installation also the licence key to send to the supplier; a program that checks no licence has a
+; setup code in its place, which only this page and a file of the server show
 Function EndPage
   StrCpy $Address ""
   StrCpy $Said ""
@@ -545,12 +638,18 @@ Function EndPage
     !insertmacro MUI_HEADER_TEXT "$(StoppedTitle)" "$(StoppedText)"
   ${Else}
     !insertmacro MUI_HEADER_TEXT "$(ReadyTitle)" "$Address"
-    ClearErrors
-    FileOpen $R1 "$DataFolder\secrets\setup-code.txt" r
-    ${IfNot} ${Errors}
-    ${AndIf} $Kind == "install"
-      FileRead $R1 $Said
-      FileClose $R1
+    ${If} $Kind == "install"
+      StrCpy $Said "$(KeyText)"
+      ClearErrors
+      FileOpen $R1 "$DataFolder\secrets\licence-key.txt" r
+      ${If} ${Errors}
+        StrCpy $Said "$(CodeText)"
+        ClearErrors
+        FileOpen $R1 "$DataFolder\secrets\setup-code.txt" r
+      ${EndIf}
+      ${If} ${Errors}
+        StrCpy $Said ""
+      ${EndIf}
     ${EndIf}
   ${EndIf}
   nsDialogs::Create 1018
@@ -560,28 +659,32 @@ Function EndPage
   ${If} $Said != ""
     StrCpy $0 72u
   ${EndIf}
-  ; a text of many lines that are broken at the edge
-  nsDialogs::CreateControl EDIT ${DEFAULT_STYLES}|${WS_VSCROLL}|${ES_MULTILINE}|${ES_READONLY}|${ES_AUTOVSCROLL} ${__NSD_Text_EXSTYLE} 0 0 100% $0 ""
-  Pop $C1
+  ${TEXTBOX} $0
   ${If} $R0 == ""
     ${NSD_SetText} $C1 "$(Failed)"
   ${Else}
+    Call ShowFile
+  ${EndIf}
+  ${If} $Said != ""
+    ${NSD_CreateLabel} 0 76u 100% 26u "$Said"
+    Pop $0
+    ${NSD_CreateText} 0 104u 76% 13u ""
+    Pop $C3
+    SendMessage $C3 ${EM_LIMITTEXT} 0 0
     ${Do}
       ClearErrors
-      FileReadUTF16LE $R0 $0
+      FileRead $R1 $0
       ${If} ${Errors}
         ${ExitDo}
       ${EndIf}
-      SendMessage $C1 ${EM_REPLACESEL} 0 "STR:$0"   ; a whole report is longer than a variable
+      ${TrimNewLines} "$0" $0
+      SendMessage $C3 ${EM_REPLACESEL} 0 "STR:$0"   ; a key is longer than a variable
     ${Loop}
-    FileClose $R0
-  ${EndIf}
-  ${If} $Said != ""
-    ${NSD_CreateLabel} 0 76u 100% 26u "$(ReadyText)"
+    FileClose $R1
+    SendMessage $C3 ${EM_SETREADONLY} 1 0
+    ${NSD_CreateButton} 78% 103u 22% 15u "$(CopyButton)"
     Pop $0
-    ${NSD_CreateText} 0 103u 100% 13u "$Said"
-    Pop $0
-    SendMessage $0 ${EM_SETREADONLY} 1 0
+    ${NSD_OnClick} $0 CopyKey
   ${EndIf}
   StrCpy $C2 ""
   ${If} $Address != ""
@@ -590,6 +693,13 @@ Function EndPage
     ${NSD_Check} $C2
   ${EndIf}
   nsDialogs::Show
+FunctionEnd
+
+Function CopyKey
+  Pop $0
+  SendMessage $C3 ${EM_SETSEL} 0 -1
+  SendMessage $C3 ${WM_COPY} 0 0
+  ${NSD_SetText} $0 "$(Copied)"
 FunctionEnd
 
 Function EndLeave

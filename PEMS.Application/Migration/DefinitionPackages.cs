@@ -40,7 +40,7 @@ public sealed record DefinitionPackageFile(PackageContent? Package, IReadOnlyLis
 {
     public bool Ok => Problem is null;
 
-    /// <summary>True for a package signed with a trusted update key of the vendor (a signature that does not match is refused when the file is read).</summary>
+    /// <summary>True for a package signed with a trusted signing key of the supplier (a signature that does not match is refused when the file is read).</summary>
     public bool IsOfVendor => Ok && Package is { IsSigned: true };
 
     public static DefinitionPackageFile Refused(PackageText problem) => new(null, [], problem);
@@ -65,7 +65,7 @@ public interface IDefinitionPackages
     /// <paramref name="fileStem"/><c>.pems-definitions.zip</c>.</summary>
     Task<DefinitionPackageDownload> ExportAsync(IReadOnlyList<DefinitionVersionRef> versions, string fileStem, CancellationToken ct = default);
 
-    /// <summary>Reads and verifies a package file: a migrator package of any kind (signature against the update keys of the product, unless it is an unsigned
+    /// <summary>Reads and verifies a package file: a migrator package of any kind (signature against the keys the product trusts, unless it is an unsigned
     /// definitions package, and the checksum of every file), or a <c>pems.definitions/1</c> JSON file.</summary>
     DefinitionPackageFile Read(byte[] package);
 

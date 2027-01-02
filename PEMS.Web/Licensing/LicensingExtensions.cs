@@ -30,7 +30,7 @@ public static class LicensingExtensions
             configuration[Installation.InstanceVariable] ?? InstallAnswers.DefaultInstance);
 
         services.AddSingleton(settings);
-        services.AddSingleton(TrustedKeySet.OfThisBuild());
+        services.AddSingleton(TrustedKeySet.OfThisBuild);
         services.AddSingleton<LicenseStateHolder>();
 
         var directory = settings.ResolveSealDirectory();

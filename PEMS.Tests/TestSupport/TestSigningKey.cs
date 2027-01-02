@@ -7,20 +7,20 @@ using VendorTool::PemsVendorTool.Core;
 
 namespace PEMS.Tests.TestSupport;
 
-/// <summary>A throw-away update key, made in memory, and the product keys that trust it.</summary>
-public sealed class TestUpdateKey : IDisposable
+/// <summary>A throw-away signing key of the supplier, made in memory, and the product keys that trust it.</summary>
+public sealed class TestSigningKey : IDisposable
 {
-    public const string KeyId = "update-test";
-    public static readonly UpdateKeys Nobody = new([]);
+    public const string KeyId = "vendor-test";
+    public static readonly TrustedKeySet Nobody = new([]);
 
     public VendorSigner Signer { get; }
-    public UpdateKeys Trust { get; }
+    public TrustedKeySet Trust { get; }
 
-    public TestUpdateKey()
+    public TestSigningKey()
     {
         var key = new Ed25519PrivateKeyParameters(new SecureRandom());
         Signer = new VendorSigner(KeyId, Base64Url.Encode(key.GeneratePublicKey().GetEncoded()), key.GetEncoded());
-        Trust = new UpdateKeys([new TrustedKey(KeyId, Signer.PublicKey)]);
+        Trust = new TrustedKeySet([new TrustedKey(KeyId, Signer.PublicKey)]);
     }
 
     public byte[] Sign(byte[] package) => ListSigner.SignPackage(package, Signer);

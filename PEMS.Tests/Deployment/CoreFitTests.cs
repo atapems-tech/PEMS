@@ -73,7 +73,7 @@ public sealed class CoreFitTests
     {
         DefinitionPackageItem Shop(string from) => new("module", "shop", "core", """{"en":"Shop","fa":"فروشگاه"}""", null,
             $$$$"""{"module":{"slug":"shop"},"release":{"version":"1.2.0","fits":{"from":"{{{{from}}}}"},"changes":{"en":"New.","fa":"تازه."}}}""", "h", 1);
-        using var key = new TestUpdateKey();
+        using var key = new TestSigningKey();
         var desk = (await HeldMemberWorld.ShippedAsync()).New();
         var packages = new DefinitionPackages(desk.Definitions, desk.Db, key.Trust);
         DefinitionPackageFile Read(string from) => packages.Read(MigrationPackage.Build(new ProductList
