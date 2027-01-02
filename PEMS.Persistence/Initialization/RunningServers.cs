@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 
 namespace PEMS.Persistence.Initialization;
@@ -5,7 +6,7 @@ namespace PEMS.Persistence.Initialization;
 /// <summary>The programs that work with a database now: each writes its name there with its background service, twice a minute (the table of Hangfire). One
 /// installation has one database, so another name is told to the administrator.</summary>
 /// <param name="own">The machine and the installation of this program.</param>
-public sealed class RunningServers(string connectionString, string own)
+public sealed partial class RunningServers(string connectionString, string own)
 {
     private const int SilentAfterSeconds = 90;
 
@@ -23,9 +24,13 @@ public sealed class RunningServers(string connectionString, string own)
             command.Parameters.AddWithValue("@since", -SilentAfterSeconds);
             await using var row = await command.ExecuteReaderAsync(ct);
             var names = new List<string>();
-            while (await row.ReadAsync(ct)) names.Add(row.GetString(0).Split(':')[0]);   // name:process:number
+            while (await row.ReadAsync(ct)) names.Add(AfterName().Replace(row.GetString(0), ""));
             return names.Where(n => !n.Equals(own, StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).Order().ToList();
         }
         catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException) { return []; }
     }
+
+    /// <summary>Hangfire adds the process and a number of its own to the name, which it writes in small letters: "name:17:0f8c…".</summary>
+    [GeneratedRegex(@"(:\d+)?:[^:]+$")]
+    private static partial Regex AfterName();
 }

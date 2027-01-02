@@ -17,9 +17,9 @@ public sealed class RunningServersSqlTests
         await sql.ScalarIntAsync("""
             CREATE TABLE HangFire.Server (Id nvarchar(200) NOT NULL, LastHeartbeat datetime NOT NULL);
             INSERT HangFire.Server VALUES ('one/pems:17:a', GETUTCDATE()), ('one/test:18:b', GETUTCDATE()), ('one/test:18:c', GETUTCDATE()),
-                ('two/pems:19:d', DATEADD(minute, -10, GETUTCDATE()));
+                ('one/a:b:20:e', GETUTCDATE()), ('two/pems:19:d', DATEADD(minute, -10, GETUTCDATE()));
             SELECT COUNT(*) FROM HangFire.Server
             """);
-        Assert.Equal(["one/test"], await servers.OthersAsync(default));
+        Assert.Equal(["one/a:b", "one/test"], await servers.OthersAsync(default));
     }
 }
