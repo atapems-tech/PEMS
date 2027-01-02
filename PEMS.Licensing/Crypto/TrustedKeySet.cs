@@ -39,14 +39,23 @@ public sealed class TrustedKeySet
 
     /// <summary>The keys this program accepts a licence of: <see cref="LoadEmbedded"/>, and in a development build also the developer's own key, whose name
     /// begins with <c>dev-</c> (docs/guidelines/05).</summary>
-    public static TrustedKeySet OfThisBuild()
+    public static TrustedKeySet OfThisBuild() => new(EmbeddedKeys("trusted-keys.json").Concat(OfDeveloper(forUpdates: false)));
+
+    /// <summary>What the name of a developer's own key begins with; the longer one signs versions, the other one licences.</summary>
+    private const string Developer = "dev-";
+    public const string DeveloperUpdates = Developer + "update-";
+#if DEVELOPMENT_KEY
+    public const string DeveloperFile = "development-keys.json";
+#endif
+
+    internal static IEnumerable<TrustedKey> OfDeveloper(bool forUpdates)
     {
 #if DEVELOPMENT_KEY
-        const string own = "development-keys.json";
-        if (typeof(TrustedKeySet).Assembly.GetManifestResourceInfo("PEMS.Licensing." + own) is not null)
-            return new(EmbeddedKeys("trusted-keys.json").Concat(EmbeddedKeys(own).Where(k => k.KeyId.StartsWith("dev-", StringComparison.Ordinal))));
+        if (typeof(TrustedKeySet).Assembly.GetManifestResourceInfo("PEMS.Licensing." + DeveloperFile) is not null)
+            return EmbeddedKeys(DeveloperFile).Where(k => k.KeyId.StartsWith(Developer, StringComparison.Ordinal)
+                && k.KeyId.StartsWith(DeveloperUpdates, StringComparison.Ordinal) == forUpdates);
 #endif
-        return LoadEmbedded();
+        return [];
     }
 
     internal static IReadOnlyList<TrustedKey> EmbeddedKeys(string name)
@@ -65,8 +74,8 @@ public sealed class UpdateKeys(IEnumerable<TrustedKey> keys)
 {
     private readonly TrustedKeySet _keys = new(keys);
 
-    /// <summary>The update keys compiled into this assembly (empty until the owner makes the first one).</summary>
-    public static UpdateKeys Embedded { get; } = new(TrustedKeySet.EmbeddedKeys("trusted-update-keys.json"));
+    /// <summary>The update keys compiled into this assembly (empty until the owner makes the first one); in a development build also the developer's own.</summary>
+    public static UpdateKeys Embedded { get; } = new(TrustedKeySet.EmbeddedKeys("trusted-update-keys.json").Concat(TrustedKeySet.OfDeveloper(forUpdates: true)));
 
     public IReadOnlyCollection<TrustedKey> Keys => _keys.Keys;
 

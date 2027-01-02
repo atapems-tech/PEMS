@@ -22,6 +22,7 @@ if (!bool.TryParse(Required("VendorTool:Mode"), out var mode) || !mode)
     throw new InvalidOperationException("VendorTool__Mode must be true. This tool only runs on an owner computer (design 9.1).");
 
 if (args is [SignCommand.Name, ..]) return SignCommand.Run(args[1..], SignCommand.AskPassphrase, Console.Out);
+if (args is [UpdateTestCommand.Name, ..]) return UpdateTestCommand.Run(args[1..], Console.Out);
 
 var data = Required("VendorTool:DataDirectory");
 var settings = new VendorSettings(
