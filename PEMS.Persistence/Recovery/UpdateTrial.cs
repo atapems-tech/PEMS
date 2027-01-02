@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Checks;
+using PEMS.Licensing.Formats;
 using PEMS.Persistence.Initialization;
 
 namespace PEMS.Persistence.Recovery;
@@ -12,6 +13,10 @@ public enum TrialState { Passed, Refused }
 /// <param name="Tables">How many tables were compared, with <paramref name="Rows"/> rows.</param>
 public sealed record TrialResult(TrialState State, IReadOnlyList<ServerCheck> Checks, int Tables = 0, long Rows = 0)
 {
+    /// <summary>What both sides changed and nobody chose yet, and the choices of the file that were applied.</summary>
+    public IReadOnlyList<UpdateConflict>? Conflicts { get; init; }
+    public IReadOnlyList<ConflictDecision>? Applied { get; init; }
+
     public static TrialResult Of(IReadOnlyList<ServerCheck> checks, int tables = 0, long rows = 0)
         => new(checks.Any(c => c.State is CheckState.Stop or CheckState.Open) ? TrialState.Refused : TrialState.Passed, checks, tables, rows);
 }
@@ -32,6 +37,9 @@ public sealed class UpdateTrial(BackupStore backups, int timeoutMinutes, ILogger
 
     /// <summary>The line of the definitions, which <see cref="TrialSteps.Content"/> writes.</summary>
     public const string Definitions = "definitions";
+
+    /// <summary>The line that says whether there is a database to try in at all.</summary>
+    public const string CopyKey = UpdateCheck.Group + "." + Copy;
 
     /// <summary>The line that says whether the way back loses nothing.</summary>
     public const string WayBackKey = UpdateCheck.Group + "." + Before;

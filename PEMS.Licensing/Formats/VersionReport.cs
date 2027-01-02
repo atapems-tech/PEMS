@@ -23,6 +23,9 @@ public sealed record VersionReport
 
     /// <summary>The newest first.</summary>
     public IReadOnlyList<ReportedUpdate> Updates { get; init; } = [];
+
+    /// <summary>The last update, or the installation, with everything that was looked at; null when there was none.</summary>
+    public ReportedAttempt? Attempt { get; init; }
     public required string InstallPub { get; init; }
     public string? InstallId { get; init; }
     public string? LicenceId { get; init; }
@@ -46,7 +49,7 @@ public static class VersionReportFile
         VersionReport? report;
         try { report = LicenseJson.FromBytes<VersionReport>(parsed.Value!.PayloadBytes); }
         catch (JsonException) { report = null; }
-        if (report is not { Modules: not null, Changed: not null, Updates: not null, InstallPub: not null } || !ProductListFile.IsVersion(report.Product))
+        if (report is not { Modules: not null, Changed: not null, Updates: not null, InstallPub: not null } || report.Attempt is not (null or { Checks: not null, Conflicts: not null, Applied: not null }) || !ProductListFile.IsVersion(report.Product))
             return LicenseResult<VersionReport>.Fail(LicenseFailure.BadEncoding, "payload");
         var file = parsed.Value!;
         return file.Envelope.Signature.Alg == FileFormats.AlgInstall && InstallKeyVerifier.Verify(report.InstallPub, file.SignedMessage, file.SignatureBytes)

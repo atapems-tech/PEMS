@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using PEMS.Licensing.Formats;
 
 namespace PEMS.Application.Definitions;
 
@@ -307,7 +308,12 @@ public enum RowAction
     Retire,
 }
 
-public sealed record RowPlan(string Key, RowAction Action, IReadOnlyList<string> ChangedFields);
+/// <param name="Seal">Set when the product changed a row the customer changed too, or brings one the customer made: the fingerprint of the customer's.</param>
+public sealed record RowPlan(string Key, RowAction Action, IReadOnlyList<string> ChangedFields, string? Seal = null)
+{
+    /// <summary>The conflict of this row; null when only one side changed it.</summary>
+    public UpdateConflict? ConflictIn(string list) => Seal is null ? null : new($"reference-data/{list}#{Key}", Seal, null, null, null, ChangedFields);
+}
 
 public static class ReferenceDataSync
 {
@@ -341,7 +347,10 @@ public static class ReferenceDataSync
 
             var customerOwns = r.Owner == DataOwners.Application || !r.IsShipped;
             var edited = r.ShippedHash is null || Fingerprint(r.Values) != r.ShippedHash;
-            plan.Add(new RowPlan(s.Key, customerOwns || edited ? RowAction.UpstreamChanged : RowAction.Update, differences));
+            // the product's row is another one than it wrote last, or a new one of a list it keeps here
+            var isBoth = r.IsShipped ? r.Owner != DataOwners.Application && Fingerprint(s.Values) != r.ShippedHash : written?.Count > 0;
+            plan.Add(!customerOwns && !edited ? new RowPlan(s.Key, RowAction.Update, differences)
+                : new RowPlan(s.Key, RowAction.UpstreamChanged, differences, isBoth ? Fingerprint(r.Values) : null));
         }
 
         foreach (var r in current.Values.Where(r => !shippedKeys.Contains(r.Key) && r.IsShipped && r.IsActive && r.Owner == DataOwners.Platform))

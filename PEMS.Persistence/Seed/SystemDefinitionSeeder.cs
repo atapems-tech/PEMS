@@ -33,7 +33,8 @@ public static class SystemDefinitionSeeder
         if (db is not null && await ConversionStep.RunAsync(db, steps, log, ct)) await shipper.ReadReferencesAsync(ct);
         var migrations = DefinitionMigrations.Of(root);
         if (db is not null) package = await DefinitionMigrations.PackageAsync(db, migrations, package, log, ct);
-        var result = await shipper.ShipAsync(package, "system", ct);
+        var decisions = services.GetService<ShipDecisions>();
+        var result = await shipper.ShipAsync(package, "system", ct, decisions);
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, "
             + "{Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
@@ -47,6 +48,8 @@ public static class SystemDefinitionSeeder
         foreach (var member in moved.Carried) log?.LogInformation("Customized definition carried to its new place: {Member}.", member);
         foreach (var member in moved.Left)
             log?.LogWarning("Customized definition not carried, the product's is served: {Member} The customized version stays in the history.", member);
+        decisions?.Tell([.. result.Behind ?? [], .. moved.Left], result.KeptMembers ?? []);
+        foreach (var conflict in decisions?.Open ?? []) log?.LogWarning("Changed here and by the product, the customer's stays: {Place}.", conflict.Place);
         var kept = new List<string>();
         var archived = await shipper.ArchiveUnshippedAsync(package, ct, kept);
         if (archived > 0) log?.LogInformation("Definitions no longer shipped archived: {Count}.", archived);

@@ -5,7 +5,8 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>What <see cref="DefinitionMembers.Upgrade"/> made: the container to publish, and the members that stay the customer's (by kind and key; the
 /// head as its definition's kind and key).</summary>
-public sealed record MemberUpgrade(string PayloadJson, IReadOnlyList<string> Kept);
+/// <param name="IsDecided">A choice was made for a place both sides changed, so this is the answer also when it is what the customer has already.</param>
+public sealed record MemberUpgrade(string PayloadJson, IReadOnlyList<string> Kept, bool IsDecided = false);
 
 /// <summary>One definition that differs between two payloads of a row, by kind and key: <c>Before</c> null when it is added, <c>After</c> null when it is
 /// removed.</summary>
@@ -93,10 +94,9 @@ public static class DefinitionMembers
             var value = mine.GetValueOrDefault(unit)?.DeepClone();
             if (unit.IsHead)
             {
-                var was = kind == DefinitionSections.Module ? shippedBefore : null;
-                // a module that is only switched off still gets the product's settings
+                // a field only the product changed is the product's: a module that is only switched off still gets its settings
                 var pieces = Pieces(shippedBefore, published, shippedNow);
-                TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));
+                TakeHead(kind, result, published, name => shippedBefore is not null && JsonNode.DeepEquals(published[name], shippedBefore[name]));
                 if (pieces is not null) result[SharedPieces.Section] = pieces;
                 if (additions && shippedBefore is not null)
                     TakeAdditions(kind, result, shippedBefore, shippedNow);

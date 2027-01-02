@@ -50,4 +50,7 @@ public sealed record ProductList
     /// <summary>The definitions a package brings, as <c>kind/key</c>.</summary>
     public IReadOnlyList<string> Definitions { get; init; } = [];
     public IReadOnlyList<PackageDataSet> DataSets { get; init; } = [];
+
+    /// <summary>Of an update file made for one installation: what was chosen for the places the client and the product both changed.</summary>
+    public IReadOnlyList<ConflictDecision>? Decisions { get; init; }
 }

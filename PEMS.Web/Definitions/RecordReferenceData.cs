@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Domain.Entities;
+using PEMS.Licensing.Formats;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Initialization;
@@ -45,7 +46,7 @@ public static partial class RecordReferenceDataApplier
 
     private static async Task StepAsync(PEMSDbContext db, RecordModel type, string key, string list, RowPlan step, ShippedRow? row,
         IReadOnlyDictionary<string, string?> defaults, SeedOptions options,
-        Dictionary<string, PEMS.Domain.Entities.ReferenceDataRowState> states, List<string> problems, CancellationToken ct)
+        Dictionary<string, PEMS.Domain.Entities.ReferenceDataRowState> states, List<string> problems, ShipDecisions? decisions, CancellationToken ct)
     {
         switch (step.Action)
         {
@@ -59,6 +60,10 @@ public static partial class RecordReferenceDataApplier
                 break;
             case RowAction.Unchanged:
                 if (!states.ContainsKey(step.Key)) ReferenceDataApplier.Remember(db, states, list, row!);
+                break;
+            case RowAction.UpstreamChanged when step.ConflictIn(list) is { } conflict && decisions?.For(conflict) is { } decision:
+                if (decision.Choice == ConflictChoice.Product) await UpdateAsync(db, type, key, row!.Key, row.Values, ct);
+                ReferenceDataApplier.Settle(db, states, list, row!, decision.Choice);
                 break;
             case RowAction.UpstreamChanged:
                 problems.Add(InstallNote.Kept($"reference-data {list}: row {step.Key} was changed by the customer and is kept "

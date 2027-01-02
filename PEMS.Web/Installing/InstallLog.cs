@@ -53,6 +53,8 @@ public sealed class InstallLog(TextWriter screen, IEnumerable<string> secrets, s
         return file;
     }
 
-    private string In(TranslatableText told, string language)
-        => _secrets.Aggregate(DefaultTexts.In(told, language), (line, secret) => line.Replace(secret, "***", StringComparison.Ordinal));
+    /// <summary>The line without the secrets of the answers.</summary>
+    public string Without(string line) => _secrets.Aggregate(line, (text, secret) => text.Replace(secret, "***", StringComparison.Ordinal));
+
+    private string In(TranslatableText told, string language) => Without(DefaultTexts.In(told, language));
 }

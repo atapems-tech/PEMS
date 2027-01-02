@@ -72,11 +72,11 @@ public static class ReferenceDataCatalog
     /// Returns what was not applied.</summary>
     public static async Task<IReadOnlyList<string>> ApplyStoredAsync(IServiceProvider services, string list, CancellationToken ct = default)
     {
-        var db = services.GetRequiredService<PEMSDbContext>();
+        var (db, decisions) = (services.GetRequiredService<PEMSDbContext>(), services.GetService<ShipDecisions>());
         var published = services.GetService<IDefinitionStore>() is { } store
             ? Effective(await store.ListPublishedAsync(Folder, "core", ct)).FirstOrDefault(d => d.Key == list) : null;
-        if (published is null) return Kept(list, await ApplyAsync(db, list, ct));
-        try { return Kept(list, await ApplyPayloadAsync(db, list, published.PayloadJson, ct)); }
+        if (published is null) return Kept(list, await ApplyPayloadAsync(db, list, LoadPayload(list), ct, decisions));
+        try { return Kept(list, await ApplyPayloadAsync(db, list, published.PayloadJson, ct, decisions)); }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException or InvalidCastException
             or OverflowException or DbUpdateException or DbException)
         {
@@ -112,13 +112,14 @@ public static class ReferenceDataCatalog
         => ApplyPayloadAsync(db, list, LoadPayload(list), ct);
 
     /// <summary>The list names its table; a customized copy from before an input of it takes what the shipped list says.</summary>
-    private static Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct)
+    private static Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct,
+        ShipDecisions? decisions = null)
     {
         ReferenceTable? today = Shipped.Value.FirstOrDefault(s => s.Key == list).Value;
         var table = ReferenceTable.Of(payload) ?? today
             ?? throw new ArgumentException($"The reference data list '{list}' names no table.", nameof(list));
         var links = table.Links.ToDictionary(l => l.Key, l => l.Value.Through is null && today?.Links.GetValueOrDefault(l.Key) is { } link
             ? l.Value with { Through = link.Through } : l.Value);
-        return new ReferenceDataApplier(db).ApplyAsync(list, payload, table with { Links = links }, ct);
+        return new ReferenceDataApplier(db, decisions).ApplyAsync(list, payload, table with { Links = links }, ct);
     }
 }

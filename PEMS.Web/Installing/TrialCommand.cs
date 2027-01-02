@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using PEMS.Application.Checks;
+using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
@@ -15,18 +16,20 @@ using PEMS.Shared.Updates;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Configuration;
 using PEMS.Web.Definitions;
+using PEMS.Web.Updates;
 
 namespace PEMS.Web.Installing;
 
 /// <summary><c>PEMS.Web.exe trial [--by user] [--before folder] --result file</c>: the program of a new version tries itself on a copy of the database the settings name (<see
 /// cref="UpdateTrial"/>); only it holds its migrations. No page is served and no job runs. The result is a file of json. Ends with 0 when one was written,
 /// whatever it says. With <c>trial --open --result file</c> it is the version before, asked by the new one in <c>--before</c>: whether it opens the copy as the
-/// update left it; the result then is the reason why not, or an empty file.</summary>
+/// update left it; the result then is the reason why not, or an empty file. <c>--result -</c> writes the checks to the screen, and <c>--report folder</c> the
+/// report for the supplier; then it ends with 1 when the update is refused and with 3 when it cannot be tried here. Docker asks so before a new image.</summary>
 public static class TrialCommand
 {
     private const string Name = "trial", Connection = "ConnectionStrings:" + DatabaseStart.Connection;
-    private const string By = "--by", Before = "--before", Result = "--result", Open = "--open";
-    private const int Good = 0, NotUnderstood = 2;
+    private const string By = "--by", Before = "--before", Result = "--result", Open = "--open", Report = "--report", Screen = "-";
+    private const int Good = 0, Refused = 1, NotUnderstood = 2, NoTrial = 3;
 
     public static bool Knows(string[] args) => args is [Name, ..];
 
@@ -44,12 +47,27 @@ public static class TrialCommand
             await File.WriteAllTextAsync(file, await OpensAsync(builder, ct), ct);
             return Good;
         }
-        var result = await TryAsync(builder, Said(By), Said(Before), ct);
+        var (result, report) = await TryAsync(builder, Said(By), Said(Before), file == Screen, ct);
+        if (file == Screen) return await ShowAsync(result, report, Said(Report));
         await File.WriteAllTextAsync(file, JsonSerializer.Serialize(result, PemsJson.Options), ct);
         return Good;
     }
 
-    private static async Task<TrialResult> TryAsync(WebApplicationBuilder builder, string? by, string? before, CancellationToken ct)
+    /// <summary>For a person or a script, without a page: each line of the checks, and the report for the supplier in the folder that was named.</summary>
+    private static async Task<int> ShowAsync(TrialResult result, (string Name, string Text)? report, string? folder)
+    {
+        foreach (var check in result.Checks)
+            await Console.Out.WriteLineAsync($"[{check.State}] {(check.Name is null ? check.Key : DefaultTexts.In(check.Name, "en"))}: {DefaultTexts.In(check.Found, "en")}");
+        if (report is var (name, text) && folder is not null)
+        {
+            await File.WriteAllTextAsync(Path.Combine(folder, name), text);
+            await Console.Out.WriteLineAsync($"Report: {Path.Combine(folder, name)}");
+        }
+        return result.State == TrialState.Passed ? Good : result.Checks.Any(c => c.Key == UpdateTrial.CopyKey && c.State == CheckState.Stop) ? NoTrial : Refused;
+    }
+
+    private static async Task<(TrialResult Result, (string Name, string Text)? Report)> TryAsync(WebApplicationBuilder builder, string? by, string? before, bool isReported,
+        CancellationToken ct)
     {
         var (settings, minutes) = (builder.Configuration, builder.Configuration.RequiredInt("Database:MigrationCommandTimeoutMinutes"));
         var own = settings[Connection] ?? "";
@@ -58,7 +76,7 @@ public static class TrialCommand
         try
         {
             var backups = new BackupStore(StartBackup.PlacesOf(settings), new DatabaseBackup(own, minutes), logs.CreateLogger<BackupStore>());
-            return await new UpdateTrial(backups, minutes, logs.CreateLogger<UpdateTrial>()).RunAsync(new(
+            var result = await new UpdateTrial(backups, minutes, logs.CreateLogger<UpdateTrial>()).RunAsync(new(
                 async (copy, _) =>
                 {
                     settings[Connection] = copy;   // before the program is built: from here on it knows the copy only
@@ -67,11 +85,13 @@ public static class TrialCommand
                 },
                 _ => ContentAsync(program!.Services, ct),
                 before is null ? null : _ => BeforeAsync(program!.Services, before, ct)), by, ct);
+            if (program?.Services.GetRequiredService<ShipDecisions>() is { } decisions) result = result with { Conflicts = decisions.Open, Applied = decisions.Applied };
+            return (result, isReported && program is not null ? await ReportAsync(program.Services, result, ct) : null);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logs.CreateLogger(nameof(TrialCommand)).LogError(ex, "The trial could not begin or end.");
-            return TrialResult.Of([UpdateCheck.Stop("copy", DefaultTexts.Format("environment.update.tables.stop", ex.GetBaseException().Message))]);
+            return (TrialResult.Of([UpdateCheck.Stop("tables", ex.GetBaseException().Message)]), null);
         }
         finally { if (program is not null) await program.DisposeAsync(); }
     }
@@ -95,7 +115,30 @@ public static class TrialCommand
 
     /// <summary>A problem that the version before told too does not hold the update back.</summary>
     private static async Task<IReadOnlyList<ServerCheck>> ContentAsync(IServiceProvider services, CancellationToken ct)
-        => [await WrongAsync(services, ct) is { } wrong ? UpdateCheck.Stop(UpdateTrial.Definitions, wrong) : UpdateCheck.Good(UpdateTrial.Definitions)];
+    {
+        var decisions = services.GetRequiredService<ShipDecisions>();
+        decisions.Begin(services.GetRequiredService<ProgramUpdates>().Decisions, mustFit: false);   // all of them are wanted, not the first
+        var wrong = await WrongAsync(services, ct);
+        return
+        [
+            wrong is null ? UpdateCheck.Good(UpdateTrial.Definitions) : UpdateCheck.Stop(UpdateTrial.Definitions, wrong),
+            .. decisions.Misfits.Select(m => UpdateCheck.Stop("misfit", m)),
+            .. decisions.Open.Select(c => UpdateCheck.Stop("conflict", c.Place)),
+            .. decisions.Applied.Count > 0 ? [UpdateCheck.Good("applied", string.Join(", ", decisions.Applied.Select(d => d.Place)))] : Array.Empty<ServerCheck>(),
+            .. decisions.Kept.Count > 0 ? [UpdateCheck.Note("kept", string.Join("; ", decisions.Kept))] : Array.Empty<ServerCheck>(),
+        ];
+    }
+
+    /// <summary>A report that cannot be written takes nothing from the trial.</summary>
+    private static async Task<(string Name, string Text)?> ReportAsync(IServiceProvider services, TrialResult result, CancellationToken ct)
+    {
+        try { return await services.GetRequiredService<VersionReports>().CreateAsync(ct, result); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            services.GetRequiredService<ILogger<VersionReports>>().LogError(ex, "The report could not be written.");
+            return null;
+        }
+    }
 
     private static async Task<string?> WrongAsync(IServiceProvider services, CancellationToken ct)
     {

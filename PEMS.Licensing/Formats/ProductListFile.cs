@@ -64,12 +64,20 @@ public static partial class ProductListFile
         if (Gaps(list.Parts) || Gaps(list.Files) || Gaps(list.Migrations) || Gaps(list.Definitions) || Gaps(list.DataSets)) return "null";
         if (list.From is { } from && !IsVersion(from.Product)) return $"from: {from.Product}";
         if (list.OldestOrigin is { } oldest && !IsVersion(oldest)) return $"oldestOrigin: {oldest}";
+        if (list.Decisions is { } decisions && (list.Kind != PackageKind.Update || Gaps(decisions) || decisions.DistinctBy(d => d.Place).Count() != decisions.Count
+            || decisions.Any(d => d.Choice == ConflictChoice.Edited && !IsJson(d.Content)))) return "decisions";
         var names = new HashSet<(string, string)>();
         if (list.Parts.FirstOrDefault(p => !IsRight(p) || !names.Add((p.Kind, p.Name))) is { } part) return $"parts: {part.Name}";
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // two names that differ only in case are one file on Windows
         var parts = list.Parts.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
         return list.Files.FirstOrDefault(f => !IsSafePath(f.Path) || !paths.Add(f.Path) || f.Size < 0 || !Sha256Text().IsMatch(f.Sha256 ?? "")
             || f.Part is { } of && !parts.Contains(of)) is { } file ? $"files: {file.Path}" : null;
+    }
+
+    private static bool IsJson(string? text)
+    {
+        try { return text is not null && JsonDocument.Parse(text) is not null; }
+        catch (JsonException) { return false; }
     }
 
     private static bool Gaps<T>(IReadOnlyList<T>? items) where T : class => items is null || items.Any(i => i is null);

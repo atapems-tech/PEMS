@@ -12,7 +12,8 @@ namespace PEMS.Web.Definitions;
 public static partial class RecordReferenceDataApplier
 {
     /// <summary>What the lists of one run share, and what was written so far.</summary>
-    private sealed record SeedRun(PEMSDbContext Db, RecordModelRegistry Registry, IRichTextSanitizerService? Sanitizer, List<string> Problems)
+    private sealed record SeedRun(PEMSDbContext Db, RecordModelRegistry Registry, IRichTextSanitizerService? Sanitizer, List<string> Problems,
+        ShipDecisions? Decisions)
     {
         /// <summary>The links go in after every list is applied: a row may link to a row of another list.</summary>
         public List<PendingLinks> Pending { get; } = [];
@@ -37,7 +38,7 @@ public static partial class RecordReferenceDataApplier
             .Where(l => l.Target.RecordModel is not null && (samplesOn || !l.Target.Sample))
             .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordModel!))
             .ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
-        var run = new SeedRun(db, registry, services.GetService<IRichTextSanitizerService>(), problems);
+        var run = new SeedRun(db, registry, services.GetService<IRichTextSanitizerService>(), problems, services.GetService<ShipDecisions>());
         foreach (var (definition, recordModelKey) in await TargetsFirstAsync(registry, lists.Select(l => (l.Definition, l.Target.RecordModel!)).ToList(), ct))
             await ApplyListAsync(run, definition, recordModelKey, ct);
 
@@ -103,7 +104,7 @@ public static partial class RecordReferenceDataApplier
     private static async Task WriteListAsync(SeedRun run, RecordModel type, string? key, string list, SeedOptions options,
         IReadOnlyList<ShippedRow> rows, CancellationToken ct)
     {
-        var (db, registry, sanitizer, problems) = run;
+        var (db, registry, sanitizer, problems, _) = run;
         foreach (var ensure in options.Ensure) await EnsureAsync(db, registry, ensure, problems, list, ct);
         var shipped = new List<ShippedRow>();
         foreach (var r in rows)
@@ -123,7 +124,7 @@ public static partial class RecordReferenceDataApplier
         foreach (var step in ReferenceDataSync.Plan(shipped, stored, states.Keys))
         {
             var row = shipped.FirstOrDefault(r => r.Key == step.Key);
-            await StepAsync(db, type, key!, list, step, row, defaults, options, states, problems, ct);
+            await StepAsync(db, type, key!, list, step, row, defaults, options, states, problems, run.Decisions, ct);
             if (step.Action == RowAction.Insert) run.Inserted++;
             if (step.Action == RowAction.Update) run.Updated++;
             if (step.Action == RowAction.Retire) run.Retired++;

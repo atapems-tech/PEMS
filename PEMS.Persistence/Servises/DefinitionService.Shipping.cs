@@ -7,8 +7,9 @@ namespace PEMS.Persistence.Services;
 /// <summary>What the start does with the definitions of the package: ships them, and takes out of publication what the package no longer needs.</summary>
 public sealed partial class DefinitionService
 {
-    private sealed class Shipment
+    private sealed class Shipment(ShipDecisions decisions)
     {
+        public ShipDecisions Decisions => decisions;
         public int Created, Upgraded, Unchanged, Kept, CustomerOwned;
         public readonly List<string> Problems = [], KeptMembers = [], Behind = [];
         public readonly HashSet<string> Kinds = new(StringComparer.Ordinal);
@@ -18,7 +19,8 @@ public sealed partial class DefinitionService
     /// version); a key whose shipped content changed is upgraded to a new published version unless a customer changed it (then the customer's version stays
     /// published and the new shipped version is kept as a retired version they can compare with or roll back to); a key a customer created themselves is
     /// never touched. Running it twice changes nothing.</summary>
-    public async Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default)
+    public async Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default,
+        ShipDecisions? decisions = null)
     {
         // one query says which rows have nothing to do (most of them at every start): a customer's own, and those shipped as they are and changed by nobody
         var kinds = items.Select(i => i.Kind).Distinct().ToList();
@@ -28,7 +30,7 @@ public sealed partial class DefinitionService
                 .Select(v => new { v.ContentHash, v.TitleJson, v.DescriptionJson }).FirstOrDefault(),
         }).ToListAsync(ct)).ToDictionary(d => (d.Kind, d.AppKey, d.Key));
 
-        var done = new Shipment();
+        var done = new Shipment(decisions ?? new());
         foreach (var item in items)
         {
             // each item is read, written and saved on its own: the entities of the earlier items are not needed (thousands of tracked definitions made
@@ -90,14 +92,14 @@ public sealed partial class DefinitionService
                 return;
             }
             // an earlier update that did not fit is tried again, now with what the product changed since
-            if (def.IsCustomized && ProductIn(def, def.PublishedVersion) is { } had && had != shipped && MembersOf(def, had, canonical) is { } late)
+            if (def.IsCustomized && ProductIn(def, def.PublishedVersion) is { } had && had != shipped && MembersOf(def, had, canonical, done.Decisions) is { } late)
                 await KeepMembersAsync(def, late, actor, now, done, ct);
             done.Unchanged++;
             return;
         }
 
         // A container is customized per member: the product upgrades every member the customer did not change and keeps the ones they did
-        var members = def.IsCustomized ? MembersOf(def, ProductIn(def, def.PublishedVersion) ?? shipped, canonical) : null;
+        var members = def.IsCustomized ? MembersOf(def, ProductIn(def, def.PublishedVersion) ?? shipped, canonical, done.Decisions) : null;
         var next = AddVersion(def, canonical, ShippedSummary + " (upgrade)", now, actor, shipped?.DefinitionVersionId);
         (next.TitleJson, next.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
         if (def.IsCustomized && members is not { Kept.Count: 0 })
@@ -139,7 +141,7 @@ public sealed partial class DefinitionService
         if (ProblemOf(def.Kind, members.PayloadJson) is { } problem) { done.Behind.Add($"{def.Kind} {def.Key}: {problem}"); return; }
         if (def.PublishedVersion is not { } current
             || !await PublishUpdateAsync(def, current, members.PayloadJson,
-                UpdateSummary + ": kept as customized: " + string.Join(", ", members.Kept), actor, now, ct)) return;
+                UpdateSummary + ": kept as customized: " + string.Join(", ", members.Kept), actor, now, ct, members.IsDecided)) return;
         done.KeptMembers.AddRange(members.Kept.Select(m => $"{def.Kind} {def.Key}: {m}"));
         done.Kinds.Add(def.Kind);
     }
@@ -151,10 +153,10 @@ public sealed partial class DefinitionService
     /// <summary>Publishes the customer's version with the parts of the product update merged in; false when that is not valid or changes nothing (the
     /// customer's version then stays as it is).</summary>
     private async Task<bool> PublishUpdateAsync(Definition def, DefinitionVersion current, string mergedJson, string summary, string actor,
-        DateTime now, CancellationToken ct)
+        DateTime now, CancellationToken ct, bool isDecided = false)
     {
         var canonical = Canonicalize(mergedJson, out var error);
-        if (error != null || Check(def.Kind, canonical!).Count > 0 || DefinitionSectionIndex.Hash(canonical!) == current.ContentHash) return false;
+        if (error != null || Check(def.Kind, canonical!).Count > 0 || (!isDecided && DefinitionSectionIndex.Hash(canonical!) == current.ContentHash)) return false;
         var version = AddVersion(def, canonical!, summary, now, actor, current.DefinitionVersionId);
         await SaveValidatedAsync(def, version, actor, ct);
         await PublishVersionAsync(def, version, actor, ct);
@@ -186,13 +188,18 @@ public sealed partial class DefinitionService
     /// published of.
     /// What the product adds to a customized head comes along when the result is valid.
     /// </summary>
-    private MemberUpgrade? MembersOf(Definition def, DefinitionVersion? shippedBefore, string shippedNow)
+    private MemberUpgrade? MembersOf(Definition def, DefinitionVersion? shippedBefore, string shippedNow, ShipDecisions? decisions = null)
     {
         if (def.PublishedVersion is not { } current || ServedDefinitions.Parse(current.PayloadJson) is not { } published
             || ServedDefinitions.Parse(shippedNow) is not { } now) return null;
         var before = shippedBefore is null ? null : ServedDefinitions.Parse(shippedBefore.PayloadJson);
-        var upgrade = DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now);
-        return upgrade.Kept.Count > 0 && ProblemOf(def.Kind, upgrade.PayloadJson) is not null
-            ? DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now, additions: false) : upgrade;
+        return decisions is null ? Merged(published) : DefinitionConflicts.Upgrade(def.Kind, def.Key, before, published, now, Merged, decisions);
+
+        MemberUpgrade Merged(System.Text.Json.Nodes.JsonObject mine)
+        {
+            var upgrade = DefinitionMembers.Upgrade(def.Kind, def.Key, before, mine, now);
+            return upgrade.Kept.Count > 0 && ProblemOf(def.Kind, upgrade.PayloadJson) is not null
+                ? DefinitionMembers.Upgrade(def.Kind, def.Key, before, mine, now, additions: false) : upgrade;
+        }
     }
 }

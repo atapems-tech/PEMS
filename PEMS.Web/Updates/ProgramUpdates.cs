@@ -1,5 +1,6 @@
 using System.Text.Json;
 using PEMS.Application.Checks;
+using PEMS.Licensing.Crypto;
 using PEMS.Licensing.Formats;
 using PEMS.Persistence.Recovery;
 using PEMS.Shared.Configuration;
@@ -59,6 +60,10 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
     public IReadOnlyList<ServerCheck> Checks => Read<List<ServerCheck>>("checks.json") ?? [];
     public void Keep(IReadOnlyList<ServerCheck> checks) => Write(ChecksFile, checks);
 
+    /// <summary>The choices the signed file of the update that goes on brings for this installation.</summary>
+    public IReadOnlyList<ConflictDecision> Decisions => Now is { Back: null, IsOver: false } state && File.Exists(FileOf(state))
+        ? UpdateFile.Read(FileOf(state), TrustedKeySet.OfThisBuild).List?.List.Decisions ?? [] : [];
+
     public DateTime? UpdaterSeenUtc => _states?.SignedUtc;
 
     /// <summary>The version before this one; null when there is no way back.</summary>
@@ -79,7 +84,6 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
         {
             if (Now is { IsOver: false }) return false;
             Close();
-            File.Delete(ChecksFile);
             _states!.Write(new UpdateState { File = "", From = version, To = before.Version, By = by, StartAtUtc = atUtc, Back = new WayBack(before.IsLossless ? null : before.Backup) }
                 .Goes(UpdateStage.Tried, DateTime.UtcNow));
             return true;
@@ -176,6 +180,7 @@ public static class StartUpdates
         services.AddSingleton<UpdateChecks>();
         services.AddSingleton<WayBackOffer>();
         services.AddSingleton<UpdateStart>();
+        services.AddSingleton<VersionReports>();
         services.AddHostedService<UpdateWatch>();
     }
 }

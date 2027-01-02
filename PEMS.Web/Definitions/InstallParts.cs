@@ -20,7 +20,7 @@ public static class InstallParts
         foreach (var part in All) services.AddSingleton(part);
         if (configuration[DefinitionMigrationWriter.Setting] is { Length: > 0 } folder)
             services.AddScoped<IDefinitionPublished>(sp => new DefinitionMigrationWriter(sp.GetRequiredService<PEMSDbContext>(), folder));
-        return services.AddSingleton<DefinitionInstall>();
+        return services.AddSingleton<ShipDecisions>().AddSingleton<DefinitionInstall>();
     }
 
     public static readonly IReadOnlyList<InstallPart> All =

@@ -35,7 +35,8 @@ public static class InstallNote
 /// throws, so nobody works in half a system; an update tells it and goes on. One instance at a time (<see cref="StartLock"/>): the one that waited finds the
 /// record of the other.</summary>
 public sealed class DefinitionInstall(IServiceScopeFactory scopes,
-    IEnumerable<InstallPart> parts, InstallContent content, StartLockOptions wait, ILogger<DefinitionInstall> log)
+    IEnumerable<InstallPart> parts, InstallContent content, StartLockOptions wait, ILogger<DefinitionInstall> log,
+    Application.Definitions.ShipDecisions? decisions = null)
 {
     /// <summary>The version this program installs.</summary>
     public ProductBuild? Build => content.Build;
@@ -60,7 +61,11 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes,
         var record = await InstallRecord.OpenAsync(db, content.Hash, content.Build?.Version.ToString(), actor ?? "system", ct);
         var report = new StartReport(log, name: "Install");
         List<string> lines;
-        try { lines = await RunPartsAsync(report, ct); }
+        try
+        {
+            lines = await RunPartsAsync(report, ct);
+            if (decisions?.Refusal() is { } refusal) throw new InvalidOperationException(refusal);
+        }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             await InstallRecord.CloseAsync(db, record, false, report.Stopped(ex.GetBaseException().Message), ct);

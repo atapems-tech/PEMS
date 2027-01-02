@@ -1,3 +1,4 @@
+using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
@@ -10,7 +11,7 @@ namespace PEMS.Web.Updates;
 /// <summary>What the closed program does for an update, for <see cref="StartWork"/>: the old version makes the backup and brings it back, the new one shows that
 /// it is right before anybody works in it. Between the two the updater changes the service over (PEMS.Updater).</summary>
 public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, BackupStore backups, OwnSettings own, LicenceChecker licence, IServiceScopeFactory scopes,
-    ILogger<UpdateStart> log)
+    ShipDecisions decisions, ILogger<UpdateStart> log)
 {
     private static readonly TimeSpan Look = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan MostWait = TimeSpan.FromMinutes(10);   // for the updater to take it over
@@ -28,7 +29,9 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
                     await RestoreAsync(before, state);
                     updates.Goes(UpdateStage.Switched, UpdateStage.Switched, with: s => s with { Back = s.Back! with { IsRestored = true } });
                     return true;
-                case UpdateStage.Switched when isNew: return false;
+                case UpdateStage.Switched when isNew:
+                    decisions.Begin(updates.Decisions, mustFit: state.Back is null);
+                    return false;
                 case UpdateStage.NeedsHelp when isNew: throw new StartStopException(StopReason.Restore, state.Detail ?? "");
                 case UpdateStage.GoingBack or UpdateStage.NeedsHelp when !isNew:
                     await GoBackAsync(state);

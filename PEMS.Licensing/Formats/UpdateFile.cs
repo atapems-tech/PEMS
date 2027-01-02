@@ -22,8 +22,8 @@ public static class UpdateFile
     public static string NameOf(string from, string to) => $"pems-{from}-{to}{Extension}";
 
     /// <summary>What the list of the update says: all files of the target, and where it comes from.</summary>
-    public static ProductList ListOf(ReadList from, ProductList to, bool free = false)
-        => to with { Kind = PackageKind.Update, From = new ListOrigin(from.List.Product, from.Hash), Free = free ? true : null };
+    public static ProductList ListOf(ReadList from, ProductList to, bool free = false, IReadOnlyList<ConflictDecision>? decisions = null)
+        => to with { Kind = PackageKind.Update, From = new ListOrigin(from.List.Product, from.Hash), Free = free ? true : null, Decisions = decisions is { Count: > 0 } ? decisions : null };
 
     /// <param name="list">The signed list of the update.</param>
     /// <param name="released">The signed list of the target, as it was released.</param>

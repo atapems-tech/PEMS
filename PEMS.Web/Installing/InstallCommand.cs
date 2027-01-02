@@ -8,6 +8,7 @@ using PEMS.UI.Abstractions;
 using PEMS.Web.Checks;
 using PEMS.Web.Configuration;
 using PEMS.Web.Security;
+using PEMS.Web.Updates;
 
 namespace PEMS.Web.Installing;
 
@@ -66,7 +67,9 @@ public static class InstallCommand
         var begun = Clock.UtcNow;
         var address = "";
         var good = false;
+        (string Name, string Content)? sent = null;
         List<TranslatableText> report = [];
+        List<ServerCheck> checks = [];
         try
         {
             log.Say(TranslatableText.Literal($"PEMS {version}: {what} {answers.Instance}"));
@@ -74,7 +77,7 @@ public static class InstallCommand
             else if (what == "repair") await installation.RepairAsync(ct);
             else
             {
-                await PassAsync(answers, log, ct);
+                await PassAsync(answers, log, checks, ct);
                 await installation.InstallAsync(ct);
             }
             good = true;
@@ -89,15 +92,24 @@ public static class InstallCommand
             if (log.Step is { } step) report.Add(Text("stopped", step));
             report.Add(Text("why", InstallStop.Of(ex)));
             if (what != "remove") report.AddRange([Text(log.Step is null ? "untouched" : "back"), Text("next")]);   // a removal goes only forward
+            sent = VersionReports.OfInstall(version.ToString(), checks, log.Step is { } at ? DefaultTexts.In(at, "en") : null, DefaultTexts.In(InstallStop.Of(ex), "en"), log.Without);
         }
 
         foreach (var line in report) log.Say(line);
-        report.Add(Text("log", log.Keep()));
+        var kept = log.Keep();
+        report.Add(Text("log", kept));
         log.Show(report[^1]);
+        if (sent is var (name, content))
+        {
+            var beside = Path.Combine(Path.GetDirectoryName(kept)!, name);
+            await File.WriteAllTextAsync(beside, content, ct);
+            report.Add(Text("report", beside));
+            log.Show(report[^1]);
+        }
         if (page is not null) await File.WriteAllLinesAsync(page, report.Select(log.In).Prepend(address), new UnicodeEncoding(false, false), ct);
-        foreach (var (name, file) in new[] { ("key", SetupCode.KeyFileName), ("code", SetupCode.FileName) })
+        foreach (var (told, file) in new[] { ("key", SetupCode.KeyFileName), ("code", SetupCode.FileName) })
             if (address.Length > 0 && Path.Combine(new DataFolders(answers.DataFolder).Secrets!, file) is var needed && File.Exists(needed))
-                log.Show(Text(name, address + SetupGate.Address, (await File.ReadAllTextAsync(needed, ct)).Trim()));
+                log.Show(Text(told, address + SetupGate.Address, (await File.ReadAllTextAsync(needed, ct)).Trim()));
         return good ? Good : Stopped;
     }
 
@@ -110,9 +122,10 @@ public static class InstallCommand
     ];
 
     /// <summary>The checks of this server; nothing is changed when one of them stops.</summary>
-    private static async Task PassAsync(InstallAnswers answers, InstallLog log, CancellationToken ct)
+    private static async Task PassAsync(InstallAnswers answers, InstallLog log, List<ServerCheck> found, CancellationToken ct)
     {
         var checks = await ServerChecks.RunAsync(new CheckInput(CheckCommand.Settings(answers.ForChecks())), ct);
+        found.AddRange(checks);
         if (Told(CheckState.Note) is { } notes) log.Say(notes);
         if (Told(CheckState.Stop) is { } stops) throw new InstallStop(stops);
 

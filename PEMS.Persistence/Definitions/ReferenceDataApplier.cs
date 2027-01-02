@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
+using PEMS.Licensing.Formats;
 using PEMS.Persistence.Context;
 using Row = System.Collections.Generic.Dictionary<string, object?>;
 
@@ -24,7 +25,8 @@ public sealed record ReferenceDataApplyResult(int Inserted, int Updated, int Ado
     public bool AddOnly { get; init; }
 }
 
-public sealed class ReferenceDataApplier(PEMSDbContext db)
+/// <param name="decisions">The choices for rows both sides changed, and where the open ones are told.</param>
+public sealed class ReferenceDataApplier(PEMSDbContext db, ShipDecisions? decisions = null)
 {
     /// <summary>Applies the rows of <paramref name="list"/> to <paramref name="target"/>, all of them or none.</summary>
     public async Task<ReferenceDataApplyResult> ApplyAsync(string list, string payloadJson, ReferenceTable target, CancellationToken ct = default)
@@ -94,6 +96,12 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
                 case RowAction.Unchanged:
                     Remember(db, states, table.List, shipped[step.Key]);
                     adopted++;
+                    break;
+                case RowAction.UpstreamChanged when step.ConflictIn(table.List) is { } conflict && decisions?.For(conflict) is { } decision:
+                    if (decision.Choice == ConflictChoice.Product)
+                        await table.Rows.UpdateAsync(table.Rows.KeyOf(stored[step.Key]), table.Values(shipped[step.Key]), ct);
+                    Settle(db, states, table.List, shipped[step.Key], decision.Choice);
+                    updated++;
                     break;
                 case RowAction.UpstreamChanged:
                     upstream.Add($"{step.Key}: {string.Join(", ", step.ChangedFields)}");
@@ -305,6 +313,11 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
             db.ReferenceDataRowStates.Add(states[row.Key] = state = new ReferenceDataRowState { ListKey = list, RowKey = row.Key });
         (state.Owner, state.ShippedHash, state.UpdatedAtUtc) = (row.Owner, ReferenceDataSync.Fingerprint(row.Values), Clock.UtcNow);
     }
+
+    /// <summary>A choice was made for a row both sides changed: it is not asked again until the product changes the row the next time. A row the customer made
+    /// stays the customer's.</summary>
+    public static void Settle(PEMSDbContext db, IDictionary<string, ReferenceDataRowState> states, string list, ShippedRow row, ConflictChoice choice)
+        => Remember(db, states, list, choice == ConflictChoice.Client && !states.ContainsKey(row.Key) ? row with { Owner = DataOwners.Application } : row);
 
     internal static string? Format(object? value) => value switch
     {

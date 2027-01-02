@@ -38,6 +38,9 @@ public static class InstallKeyVerifier
         catch (ArgumentException) { return false; }
     }
 
+    /// <summary>Signs one file of a program that is not installed, so a change on the way is seen; nothing of it is kept.</summary>
+    public static IInstallSigner ForOneFile() => new EcdsaSigner(ECDsa.Create(ECCurve.NamedCurves.nistP256), "none");
+
     public static string PublicKeyHash(string publicKeySpkiBase64Url)
         => Base64Url.Encode(SHA256.HashData(Base64Url.Decode(publicKeySpkiBase64Url)));
 }

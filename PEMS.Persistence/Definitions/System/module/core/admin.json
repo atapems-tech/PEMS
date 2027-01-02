@@ -2455,6 +2455,15 @@
                     "visible": "params.phase == 'planned'"
                   },
                   {
+                    "id": "supplier",
+                    "component": "action-button",
+                    "settings": {},
+                    "action": "version-report",
+                    "label": { "en": "Report for the supplier", "fa": "گزارش برای فروشنده" },
+                    "icon": "bi-file-earmark-arrow-down",
+                    "visible": "params.checks != ''"
+                  },
+                  {
                     "id": "again",
                     "component": "form",
                     "inputs": {

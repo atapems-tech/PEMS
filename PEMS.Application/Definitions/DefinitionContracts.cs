@@ -215,7 +215,8 @@ public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchang
 /// <summary>Writes the shipped definitions into the tables; idempotent, so a fresh install and every upgrade run the same code.</summary>
 public interface IDefinitionShipper
 {
-    Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default);
+    /// <param name="decisions">The choices for what both sides changed, and where what stays open is told; null: the customer's stays.</param>
+    Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default, ShipDecisions? decisions = null);
 
     /// <summary>After the whole <paramref name="package"/> has shipped: what a customer changed in a definition the product moved goes into the definition that
     /// holds it now, as a change of the customer there, and leaves the row it stood in.</summary>
