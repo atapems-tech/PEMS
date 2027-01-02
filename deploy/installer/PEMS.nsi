@@ -13,6 +13,7 @@ SetCompressor /SOLID lzma
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 !include "WordFunc.nsh"
+!include "TextFunc.nsh"
 !include "x64.nsh"
 
 Name "PEMS ${VERSION}"
@@ -84,8 +85,9 @@ Page custom ChoicePage ChoiceLeave
 
 Page custom DatabasePage DatabaseLeave
 Page custom NetworkPage NetworkLeave
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW WorkShown
 !insertmacro MUI_PAGE_INSTFILES
-Page custom ReadyPage ReadyLeave
+Page custom EndPage EndLeave
 
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -96,6 +98,9 @@ Page custom ReadyPage ReadyLeave
 !include "texts.nsh"
 
 ; ---------- helpers
+; Each call names the language of the pages; what the program says then comes as UTF-16, which nsExec reads with every letter
+!define SPOKEN "--language=$(LanguageCode)"
+
 ; Runs the program from the unpacked files; then its exit code is on the stack, and below it what it said (at most 1024 letters)
 !macro Ask ARGUMENTS
   nsExec::ExecToStack '"$PLUGINSDIR\program\PEMS.Web.exe" ${ARGUMENTS}'
@@ -289,7 +294,7 @@ Function Unpack
     Return
   ${EndIf}
   ${IfNot} ${Silent}
-    Banner::show "$(Unpacking)"
+    Banner::show /set 76 "$(Wait)" "$(Unpacking)"
   ${EndIf}
   SetOutPath "$PLUGINSDIR\program"
   File /r "${PROGRAM}\*.*"
@@ -467,8 +472,8 @@ Function NetworkLeave
   ${NSD_GetText} $C6 $CertificatePassword
   ${NSD_GetState} $C7 $Firewall
   Call WriteAnswers
-  Banner::show "$(Checking)"
-  !insertmacro Ask 'check --problems "$Answers"'
+  Banner::show /set 76 "$(Wait)" "$(Checking)"
+  !insertmacro Ask 'check --problems ${SPOKEN} "$Answers"'
   Pop $R1
   Pop $Said
   Delete "$Answers"
@@ -495,14 +500,17 @@ Section
     Call WriteAnswers
   ${EndIf}
 
-  nsExec::ExecToLog '"$PLUGINSDIR\program\PEMS.Web.exe" $Kind --answers "$Answers"'
+  ; its lines, "Step 2 of 9: ...", come into the list at once; the report is for the last page
+  DetailPrint "$(Working)"
+  nsExec::ExecToLog '"$PLUGINSDIR\program\PEMS.Web.exe" $Kind --answers "$Answers" ${SPOKEN} "--page=$PLUGINSDIR\report.txt"'
   Pop $R1
+  SetAutoClose true
   ${If} $Kind == "install"
     Delete "$Answers"
   ${EndIf}
   ${If} $R1 != 0
     SetErrorLevel 1
-    Abort "$(Failed)"
+    Return   ; the last page says why
   ${EndIf}
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
@@ -515,34 +523,79 @@ Section
   WriteRegDWORD HKLM "${UNINSTALL}\$Instance" "NoRepair" 1
 SectionEnd
 
-; ---------- ready: the setup code, which only this page and a file of the server show
-Function ReadyPage
-  Call SkipInRepair
+; Nobody knows how long the program needs, so the bar moves for as long as it works
+Function WorkShown
+  FindWindow $0 "#32770" "" $HWNDPARENT
+  GetDlgItem $0 $0 1004
+  ${NSD_AddStyle} $0 0x08         ; PBS_MARQUEE
+  SendMessage $0 0x40A 1 40       ; PBM_SETMARQUEE
+FunctionEnd
+
+; ---------- the end: the report of the program, after an installation also the setup code, which only this page and a file of the server show
+Function EndPage
+  StrCpy $Address ""
   StrCpy $Said ""
   ClearErrors
-  FileOpen $R0 "$DataFolder\secrets\setup-code.txt" r
+  FileOpen $R0 "$PLUGINSDIR\report.txt" r
   ${IfNot} ${Errors}
-    FileRead $R0 $Said
-    FileClose $R0
+    FileReadUTF16LE $R0 $Address
+    ${TrimNewLines} "$Address" $Address
   ${EndIf}
-  !insertmacro MUI_HEADER_TEXT "$(ReadyTitle)" "$Address"
+  ${If} $Address == ""
+    !insertmacro MUI_HEADER_TEXT "$(StoppedTitle)" "$(StoppedText)"
+  ${Else}
+    !insertmacro MUI_HEADER_TEXT "$(ReadyTitle)" "$Address"
+    ClearErrors
+    FileOpen $R1 "$DataFolder\secrets\setup-code.txt" r
+    ${IfNot} ${Errors}
+    ${AndIf} $Kind == "install"
+      FileRead $R1 $Said
+      FileClose $R1
+    ${EndIf}
+  ${EndIf}
   nsDialogs::Create 1018
   Pop $0
   nsDialogs::SetRTL $(^RTL)
+  StrCpy $0 118u
   ${If} $Said != ""
-    ${NSD_CreateLabel} 0 0 100% 36u "$(ReadyText)"
-    Pop $0
-    ${NSD_CreateText} 0 40u 100% 14u "$Said"
-    Pop $C1
-    SendMessage $C1 ${EM_SETREADONLY} 1 0
+    StrCpy $0 72u
   ${EndIf}
-  ${NSD_CreateCheckBox} 0 66u 100% 12u "$(OpenPage)"
-  Pop $C2
-  ${NSD_Check} $C2
+  ; a text of many lines that are broken at the edge
+  nsDialogs::CreateControl EDIT ${DEFAULT_STYLES}|${WS_VSCROLL}|${ES_MULTILINE}|${ES_READONLY}|${ES_AUTOVSCROLL} ${__NSD_Text_EXSTYLE} 0 0 100% $0 ""
+  Pop $C1
+  ${If} $R0 == ""
+    ${NSD_SetText} $C1 "$(Failed)"
+  ${Else}
+    ${Do}
+      ClearErrors
+      FileReadUTF16LE $R0 $0
+      ${If} ${Errors}
+        ${ExitDo}
+      ${EndIf}
+      SendMessage $C1 ${EM_REPLACESEL} 0 "STR:$0"   ; a whole report is longer than a variable
+    ${Loop}
+    FileClose $R0
+  ${EndIf}
+  ${If} $Said != ""
+    ${NSD_CreateLabel} 0 76u 100% 26u "$(ReadyText)"
+    Pop $0
+    ${NSD_CreateText} 0 103u 100% 13u "$Said"
+    Pop $0
+    SendMessage $0 ${EM_SETREADONLY} 1 0
+  ${EndIf}
+  StrCpy $C2 ""
+  ${If} $Address != ""
+    ${NSD_CreateCheckBox} 0 124u 100% 12u "$(OpenPage)"
+    Pop $C2
+    ${NSD_Check} $C2
+  ${EndIf}
   nsDialogs::Show
 FunctionEnd
 
-Function ReadyLeave
+Function EndLeave
+  ${If} $C2 == ""
+    Return
+  ${EndIf}
   ${NSD_GetState} $C2 $0
   ${If} $0 == ${BST_CHECKED}
     Exec '"$WINDIR\explorer.exe" "$Address"'   ; the browser of the person, without the rights of the installer
@@ -567,7 +620,7 @@ Section "Uninstall"
     StrCpy $R0 '"$INSTDIR\versions\${VERSION}\PEMS.Web.exe"'
   ${EndIf}
   ${If} ${FileExists} "$INSTDIR\installation.env"
-    nsExec::ExecToLog '$R0 remove --answers "$INSTDIR\installation.env"'
+    nsExec::ExecToLog '$R0 remove --answers "$INSTDIR\installation.env" ${SPOKEN}'
     Pop $R1
     ${If} $R1 != 0
       SetErrorLevel 1
