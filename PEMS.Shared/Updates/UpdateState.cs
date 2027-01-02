@@ -6,6 +6,12 @@ namespace PEMS.Shared.Updates;
 /// <summary>Where an update stands (plan/adr/0018). The program writes until <see cref="Saved"/> and after the way back, the updater in between.</summary>
 public enum UpdateStage { Uploaded, Checked, Tried, Saved, Switched, GoingBack, Done, WentBack, NeedsHelp, Refused }
 
+/// <summary>The way back to the version before, hours after an update (plan/adr/0018).</summary>
+/// <param name="Restore">The backup from before the update, when the older version cannot open the database as it is: what was entered since is then in the backup
+/// of now only. Null: the database stays, nothing is lost.</param>
+/// <param name="IsRestored">The older version put it back already.</param>
+public sealed record WayBack(string? Restore, bool IsRestored = false);
+
 /// <summary>The one update an installation is at, the file <c>state.json</c> in the folder <c>updates</c>. Program and updater speak through it, also those of two
 /// versions: a field keeps its name.</summary>
 public sealed record UpdateState
@@ -24,8 +30,14 @@ public sealed record UpdateState
     public string? By { get; init; }
     public DateTime? StartAtUtc { get; init; }
 
-    /// <summary>The backup the way back restores.</summary>
+    /// <summary>How long PEMS may be closed, as whoever started it said.</summary>
+    public int? ClosedMinutes { get; init; }
+
+    /// <summary>The backup of the moment it began; one that fails ends in it.</summary>
     public string? Backup { get; init; }
+
+    /// <summary>Set when this is the way back to the version before.</summary>
+    public WayBack? Back { get; init; }
 
     /// <summary>Why it was refused or went back: a name the page has a text for, and the file, version or words of the system it is about.</summary>
     public string? Fault { get; init; }
@@ -33,6 +45,9 @@ public sealed record UpdateState
 
     /// <summary>When it came to each stage.</summary>
     public IReadOnlyDictionary<UpdateStage, DateTime> Times { get; init; } = new Dictionary<UpdateStage, DateTime>();
+
+    /// <summary>How long the trial took: what PEMS may be closed for has to be longer.</summary>
+    [JsonIgnore] public TimeSpan Took => Times.TryGetValue(UpdateStage.Checked, out var from) && Times.TryGetValue(UpdateStage.Tried, out var to) ? to - from : TimeSpan.Zero;
 
     /// <summary>Nothing of it is going on any more.</summary>
     [JsonIgnore] public bool IsOver => Stage is UpdateStage.Done or UpdateStage.WentBack or UpdateStage.Refused;
@@ -51,6 +66,18 @@ public sealed class UpdateStateFile(string folder)
 
     public string Folder { get; } = folder;
     private string Place => Path.Combine(Folder, "state.json");
+
+    /// <summary>The updater touches it at each look, so the program knows that it answers.</summary>
+    private string Sign => Path.Combine(Folder, "updater.sign");
+
+    public void Signs()
+    {
+        if (!Directory.Exists(Folder)) return;
+        File.WriteAllText(Sign, "");
+        File.SetLastWriteTimeUtc(Sign, DateTime.UtcNow);
+    }
+
+    public DateTime? SignedUtc => File.Exists(Sign) ? File.GetLastWriteTimeUtc(Sign) : null;
 
     /// <summary>Null when there never was an update.</summary>
     public UpdateState? Read()

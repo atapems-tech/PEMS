@@ -32,7 +32,7 @@ public sealed class VersionReportAction(ProgramUpdates updates, LicenseManager l
             CreatedUtc = now, Product = DefinitionPackages.ProductVersion, InstallPub = signer.PublicKey, InstallId = status.InstallId, LicenceId = status.LicenceId,
             LicenceState = status.State.ToString(), Changed = installed.Changed,
             Modules = [.. installed.Modules.Where(m => m.Release is not null).Select(m => new ListPart(m.Key, ListPart.Module, m.Release!.Version, m.Release.Fits))],
-            Updates = [.. updates.Ended.Select(u => new ReportedUpdate(u.Sha256, u.From, u.To, u.Result.ToString(), u.Fault,
+            Updates = [.. updates.Ended.Select(u => new ReportedUpdate(u.Sha256, u.From, u.To, u.Word, u.Fault,
                 AtUtc(u.AtUtc))).Concat(packages.Select(p => new ReportedUpdate(p.PackageHash, null, p.Version, p.Succeeded ? "Done" : "Failed", null,
                 AtUtc(p.AppliedAtUtc)))).OrderByDescending(u => u.AtUtc)],
         };

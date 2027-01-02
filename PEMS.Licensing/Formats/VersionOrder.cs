@@ -19,7 +19,9 @@ public static class VersionOrder
     public static bool Fits(CoreRange range, string core) => Compare(core, range.From) >= 0 && (range.To is null || Compare(core, range.To) <= 0);
 
     /// <summary>The first part that does not work with this core; null when all do.</summary>
-    public static ListPart? Misfit(IEnumerable<ListPart> parts, string core) => parts.FirstOrDefault(p => p.Fits is { } range && !Fits(range, core));
+    public static ListPart? Misfit(IEnumerable<ListPart> parts, string core) => Misfits(parts, core).FirstOrDefault();
+
+    public static IEnumerable<ListPart> Misfits(IEnumerable<ListPart> parts, string core) => parts.Where(p => p.Fits is { } range && !Fits(range, core));
 
     /// <summary>The versions an installation with these parts can go to next, the newest first: newer, reached from its version in one step, and right for
     /// every module, also for one the version does not bring.</summary>

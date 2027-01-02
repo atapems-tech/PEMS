@@ -21,7 +21,7 @@ namespace PEMS.Web.Controllers;
 /// <see cref="UpdateStart"/>, PEMS.Updater) and the page tells where it is.</summary>
 [Authorize(Roles = SystemRoles.SystemAdmin)]
 [Route("updates")]
-public class UpdatesController(ProgramUpdates updates, LicenseManager licence, CodePages pages, ILogger<UpdatesController> log) : Controller
+public class UpdatesController(ProgramUpdates updates, WayBackOffer offer, LicenseManager licence, CodePages pages, ILogger<UpdatesController> log) : Controller
 {
     private const string Page = "updates";   // of the screen admin.updates
     private static readonly UpdateStage[] Steps = [UpdateStage.Checked, UpdateStage.Tried, UpdateStage.Saved, UpdateStage.Switched, UpdateStage.Done];
@@ -44,6 +44,15 @@ public class UpdatesController(ProgramUpdates updates, LicenseManager licence, C
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Looks at everything again, with the file that is here.</summary>
+    [HttpPost("again")]
+    [ValidateAntiForgeryToken]
+    public IActionResult Again()
+    {
+        if (updates.Again()) log.LogInformation("{User} has the update checked again.", User.Identity?.Name);
+        return RedirectToAction(nameof(Index));
+    }
+
     /// <summary>Takes back the time, or gives the whole update up before it has begun.</summary>
     [HttpPost("give-up")]
     [ValidateAntiForgeryToken]
@@ -59,19 +68,22 @@ public class UpdatesController(ProgramUpdates updates, LicenseManager licence, C
         var state = updates.Now;
         var phase = !updates.IsPossible ? "impossible" : state switch
         {
-            null or { IsOver: true } => "free", { Stage: UpdateStage.Tried, StartAtUtc: null } => "ready", { Stage: UpdateStage.Tried } => "planned", _ => "busy",
+            null or { IsOver: true } => "free", { Back: not null } => "back", { Stage: UpdateStage.Tried, StartAtUtc: null } => "ready", { Stage: UpdateStage.Tried } => "planned", _ => "busy",
         };
         Response.Headers.CacheControl = "no-store";
-        if (phase is "busy" or "planned") Response.Headers["Refresh"] = phase == "busy" ? "3" : "15";   // the browser asks again by itself, without a script
+        if (phase is "busy" or "back" or "planned") Response.Headers["Refresh"] = phase == "planned" ? "15" : "3";   // the browser asks again by itself, without a script
         var until = phase == "free" && licence.Settings.Enforce ? (await licence.InspectAsync()).UpdatesUntil : null;   // told before a large file is sent
+        var back = offer.Now();
         return await pages.ShowAsync(this, Page, new CodePageData
         {
             Values = new Dictionary<string, string?>
             {
                 ["phase"] = phase, ["version"] = updates.Version, ["to"] = state?.To, ["ended"] = phase == "free" ? state?.Stage.ToString() : null,
-                ["at"] = state?.StartAtUtc is { } at ? PemsDates.DateTime(Clock.Local(at)) : null, ["trial"] = phase == "ready" ? updates.Trial?.State.ToString() : null,
+                ["at"] = state?.StartAtUtc is { } at ? PemsDates.DateTime(Clock.Local(at)) : null, ["checks"] = updates.Checks.Count > 0 && state?.Stage != UpdateStage.Done ? "yes" : null,
                 ["until"] = until is { } last ? PemsDates.Date(last.LocalDateTime) : null,
-                ["lines"] = state?.Fault == "Trial" ? string.Join("; ", updates.Trial?.Lines ?? []) : null,
+                ["back"] = back is null ? null : back.Value.Before.IsLossless ? "whole" : "loss", ["before"] = back?.Before.Version,
+                ["backUntil"] = back is { } offered ? PemsDates.DateTime(Clock.Local(offered.UntilUtc)) : null,
+                ["since"] = back is { Before: { IsLossless: false } before } ? Since(await offer.SinceAsync(before, HttpContext.RequestAborted)) : null,
             },
             Parts = Parts(state, phase),
         });
@@ -84,25 +96,29 @@ public class UpdatesController(ProgramUpdates updates, LicenseManager licence, C
         parts["steps"] = new { steps = StepsOf(state) };
         if (state.Fault is not null) parts["ended"] = new { message = Why(state) };
         if (state.IsOver) parts["report"] = new { values = ReportOf(state) };
-        if (updates.Trial is { } trial) parts["trial"] = new { message = trial.Told };
         if (phase is "ready" && UpdateFile.Read(updates.FileOf(state), TrustedKeySet.OfThisBuild).List?.List.Changes is { } changes)
             parts["changes"] = new { text = TranslatableText.Of(("en", changes.En), ("fa", changes.Fa)) };
         return parts;
     }
 
-    private TranslatableText Why(UpdateState state) => state is { Fault: "Trial" } && updates.Trial?.Told is { } told ? told
-        : DefaultTexts.Format("update.fault." + state.Fault, state.Detail, updates.Version);
+    private TranslatableText Why(UpdateState state) => DefaultTexts.Format("update.fault." + state.Fault, state.Detail, updates.Version);
+
+    /// <summary>What a way back with the old backup leaves out, by kind.</summary>
+    private static string Since(IReadOnlyList<ChangedSince> changed)
+        => string.Join("; ", changed.Select(c => Shown(DefaultTexts.Format("update.back.kind", c.Entity, c.Added, c.Changed)))) is { Length: > 0 } said ? said
+            : Shown(DefaultTexts.Text("update.back.nothing"))!;
+
+    private static string? Shown(TranslatableText? text) => text is null ? null : DefaultTexts.In(text, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 
     /// <summary>What the page says when it is over: what came of it, the versions, how long it took, the backup and what the trial compared.</summary>
     private Dictionary<string, string?> ReportOf(UpdateState state)
     {
         TranslatableText Text(string name, params object?[] with) => DefaultTexts.Format("update.report." + name, with);
-        string? Shown(TranslatableText? text) => text is null ? null : DefaultTexts.In(text, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         string? Took(DateTime? fromUtc, DateTime? toUtc) => toUtc - fromUtc is { } time ? Shown(Text("minutes", PemsDates.Length(time))) : null;
         DateTime? At(UpdateStage stage) => state.Times.TryGetValue(stage, out var at) ? at : null;
         return new()
         {
-            ["result"] = Shown(Text(state.Stage.ToString(), state.Stage == UpdateStage.Done ? state.To : updates.Version)), ["from"] = state.From ?? updates.Version, ["to"] = state.To,
+            ["result"] = Shown(Text((state.Back is null ? "" : "Back.") + state.Stage, state.Stage == UpdateStage.Done ? state.To : updates.Version)), ["from"] = state.From ?? updates.Version, ["to"] = state.To,
             ["at"] = PemsDates.DateTime(Clock.Local(state.SinceUtc)), ["by"] = state.By,
             ["tried"] = Took(At(UpdateStage.Uploaded), At(UpdateStage.Tried) ?? state.SinceUtc),
             ["closed"] = At(UpdateStage.Saved) is null ? null : Took(state.StartAtUtc, state.SinceUtc),   // nobody could work from the start of the backup on
@@ -113,8 +129,8 @@ public class UpdatesController(ProgramUpdates updates, LicenseManager licence, C
 
     private static List<Step> StepsOf(UpdateState state)
     {
-        var next = Steps.FirstOrDefault(s => !state.Times.ContainsKey(s), UpdateStage.Done);
-        return Steps.Select(stage => new Step
+        var next = Steps.FirstOrDefault(s => !state.Times.ContainsKey(s) && (state.Back is null || s is not (UpdateStage.Checked or UpdateStage.Tried)), UpdateStage.Done);
+        return Steps.Where(s => state.Back is null || s is not (UpdateStage.Checked or UpdateStage.Tried)).Select(stage => new Step
         {
             Label = DefaultTexts.Text("update.step." + stage),
             Detail = state.Times.TryGetValue(stage, out var at) ? TranslatableText.Literal(PemsDates.Time(Clock.Local(at)) ?? "")

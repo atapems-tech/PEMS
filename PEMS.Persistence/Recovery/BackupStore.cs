@@ -33,6 +33,9 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     public string? Folder => places.Folder;
     public bool IsBusy => One.CurrentCount == 0;
 
+    /// <summary>The bytes of one backup of today, without compression.</summary>
+    public async Task<long> NeededAsync(CancellationToken ct) => await database.SizeAsync(ct) + _files.Size();
+
     /// <summary>The last restore; null when there was none.</summary>
     public RestoreRecord? LastRestore => places.Folder is { } folder ? Read<RestoreRecord>(Path.Combine(folder, LastRestoreFile)) : null;
 
@@ -70,7 +73,7 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
         {
             if (places.Folder is not null)
             {
-                Refuse(SpaceRefusal(places.Folder, await database.SizeAsync(ct) + _files.Size()));
+                Refuse(SpaceRefusal(places.Folder, await NeededAsync(ct)));
                 Directory.CreateDirectory(FolderOf(made.Id));
                 Describe(made);   // without a fault: it is being made, or was cut
             }
@@ -148,13 +151,14 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     // ---- keeping
 
     /// <summary>Deletes what is too much or too old. A backup whose files this program may not delete stays in the list.</summary>
-    public async Task CleanUpAsync(int count, int days, CancellationToken ct)
+    /// <param name="wayBack">how long the version before is offered after an update.</param>
+    public async Task CleanUpAsync(int count, int days, TimeSpan wayBack, CancellationToken ct)
     {
         if (places.Folder is null) return;
         await One.WaitAsync(ct);
         try
         {
-            foreach (var backup in BackupRetention.TooMany(List(), count, days, Clock.UtcNow, await database.UpdateBeforeLastAsync(ct)))
+            foreach (var backup in BackupRetention.TooMany(List(), count, days, Clock.UtcNow, await database.UpdateBeforeLastAsync(ct), wayBack))
                 if (DeleteFiles(backup))
                 {
                     Directory.Delete(FolderOf(backup.Id), recursive: true);
@@ -194,7 +198,7 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     /// <summary>Encrypts both files, reads what was written and deletes the open ones.</summary>
     private async Task<BackupInfo> CloseAsync(BackupInfo backup, BackupPassword password, CancellationToken ct)
     {
-        var (key, kept) = password.NewKey(backup.Kind is BackupKind.BeforeUpdate or BackupKind.BeforeRestore ? places.Here : null);
+        var (key, kept) = password.NewKey(backup.Kind is BackupKind.BeforeUpdate or BackupKind.BeforeRestore or BackupKind.BeforeWayBack ? places.Here : null);
         foreach (var (purpose, file) in FilesOf(backup))
             try
             {

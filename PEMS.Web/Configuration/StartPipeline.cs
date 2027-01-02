@@ -6,6 +6,7 @@ using PEMS.Web.Diagnostics;
 using PEMS.Web.Hubs;
 using PEMS.Web.Licensing;
 using PEMS.Web.Security;
+using PEMS.Web.Updates;
 
 namespace PEMS.Web.Configuration;
 
@@ -85,6 +86,7 @@ public static class StartPipeline
         var user = context.RequestServices.GetRequiredService<ICurrentUserService>();
         db.CurrentUserId = user.UserId;
         db.CurrentUserName = user.UserName;
+        context.RequestServices.GetRequiredService<PeopleAtWork>().Sees(context.Request, user.UserName);
         await next();
     });
 }

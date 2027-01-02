@@ -1658,12 +1658,47 @@
                     "en": "The time of the server. Left empty, it begins in one minute. All users are told. PEMS closes, makes a backup and opens again by itself; if the new version does not open, the one before it comes back. You need a passkey for this.",
                     "fa": "به وقت سرور. اگر خالی بماند، یک دقیقهٔ دیگر آغاز می‌شود. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، پشتیبان می‌گیرد و خودش دوباره باز می‌شود؛ اگر نسخهٔ تازه باز نشود، نسخهٔ پیشین برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
                   }
+                },
+                {
+                  "name": "minutes",
+                  "kind": "number",
+                  "required": true,
+                  "min": 1,
+                  "max": 1440,
+                  "default": 30,
+                  "label": { "en": "PEMS may be closed for (minutes)", "fa": "PEMS چند دقیقه می‌تواند بسته باشد" },
+                  "helpText": { "en": "At least as long as the trial took. The users are told.", "fa": "دست‌کم به اندازهٔ زمان آزمایش. به کاربران گفته می‌شود." }
+                }
+              ]
+            },
+            "update-back": {
+              "columns": 1,
+              "title": { "en": "Back to the version before", "fa": "بازگشت به نسخهٔ پیشین" },
+              "description": { "en": "Opens the version that ran before the last update", "fa": "نسخه‌ای را که پیش از آخرین به‌روزرسانی کار می‌کرد باز می‌کند" },
+              "submitLabel": { "en": "Go back", "fa": "بازگشت" },
+              "cancelUrl": "/updates",
+              "save": {
+                "handler": "update.back",
+                "permission": "Definitions.Edit",
+                "stepUp": { "resource": "Update", "action": "Back" },
+                "redirect": "/updates"
+              },
+              "fields": [
+                {
+                  "name": "understood",
+                  "kind": "switch",
+                  "label": { "en": "What was entered since the update may be left out", "fa": "آنچه پس از به‌روزرسانی وارد شده می‌تواند کنار بماند" },
+                  "helpText": {
+                    "en": "Needed only when the page of the update says so. All users are told. PEMS closes, makes a backup of now and opens the version before; if that fails, this version comes back. You need a passkey for this.",
+                    "fa": "فقط وقتی لازم است که صفحهٔ به‌روزرسانی چنین بگوید. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، از وضعیت اکنون پشتیبان می‌گیرد و نسخهٔ پیشین را باز می‌کند؛ اگر نشود، همین نسخه برمی‌گردد. برای این کار کلید عبور لازم است."
+                  }
                 }
               ]
             }
           },
           "sources": {
-            "server-checks": { "description": { "en": "The checks of the server, made when they are opened", "fa": "بررسی‌های سرور، هنگام باز کردن صفحه" }, "provider": "server-checks" }
+            "server-checks": { "description": { "en": "The checks of the server, made when they are opened", "fa": "بررسی‌های سرور، هنگام باز کردن صفحه" }, "provider": "server-checks" },
+            "update-checks": { "description": { "en": "Everything that has to be right before an update", "fa": "همهٔ آنچه پیش از به‌روزرسانی باید درست باشد" }, "provider": "update-checks" }
           }
         }
       },
@@ -1845,6 +1880,7 @@
                           "Asked": { "en": "Asked for", "fa": "درخواست کاربر" },
                           "Planned": { "en": "Daily", "fa": "روزانه" },
                           "BeforeUpdate": { "en": "Before an update", "fa": "پیش از به‌روزرسانی" },
+                          "BeforeWayBack": { "en": "Before going back to the version before", "fa": "پیش از بازگشت به نسخهٔ پیشین" },
                           "BeforeRestore": { "en": "Before a restore", "fa": "پیش از بازگردانی" }
                         }
                       },
@@ -2330,13 +2366,6 @@
                     "visible": "params.ended == 'Refused' or params.ended == 'WentBack'"
                   },
                   {
-                    "id": "lines",
-                    "component": "text",
-                    "settings": { "css": "small" },
-                    "inputs": { "text": { "en": "What was found:", "fa": "آنچه دیده شد:" }, "value": "{{params.lines}}" },
-                    "visible": "params.lines != ''"
-                  },
-                  {
                     "id": "report",
                     "component": "record-view",
                     "settings": { "css": "mb-3" },
@@ -2385,11 +2414,20 @@
                     "visible": "params.phase == 'ready'"
                   },
                   {
-                    "id": "trial",
-                    "component": "alert",
-                    "settings": { "tone": "success", "css": "small" },
-                    "inputs": { "message": { "en": "Tried.", "fa": "آزموده شد." } },
-                    "visible": "params.trial == 'Passed'"
+                    "id": "checks",
+                    "component": "table",
+                    "view": {
+                      "id": "update-checks",
+                      "title": { "en": "Everything that has to be right", "fa": "همهٔ آنچه باید درست باشد" },
+                      "columns": [
+                        { "key": "name", "header": { "en": "Check", "fa": "بررسی" } },
+                        { "key": "state", "header": { "en": "Right", "fa": "درست" } },
+                        { "key": "found", "header": { "en": "What was found", "fa": "آنچه دیده شد" } },
+                        { "key": "toDo", "header": { "en": "What to do", "fa": "چه باید کرد" } }
+                      ]
+                    },
+                    "bindings": { "fill": { "source": "/d/update-checks", "into": "rows", "top": 200 } },
+                    "visible": "params.checks != ''"
                   },
                   {
                     "id": "start",
@@ -2415,6 +2453,78 @@
                     "component": "text",
                     "inputs": { "text": { "en": "Time of the server:", "fa": "به وقت سرور:" }, "value": "{{params.at}}" },
                     "visible": "params.phase == 'planned'"
+                  },
+                  {
+                    "id": "again",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "again",
+                        "title": { "en": "Check again", "fa": "بررسی دوباره" },
+                        "titleHidden": true,
+                        "action": "/updates/again",
+                        "submitLabel": { "en": "Check again", "fa": "بررسی دوباره" },
+                        "submit": { "icon": "bi-arrow-repeat", "css": "btn-outline-secondary" },
+                        "fields": []
+                      }
+                    },
+                    "visible": "params.phase == 'ready'"
+                  },
+                  {
+                    "id": "back",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "You can go back to the version before. Nothing that was entered is lost; the program and its definitions are the ones from before.",
+                        "fa": "می‌توانید به نسخهٔ پیشین برگردید. چیزی از داده‌های واردشده از دست نمی‌رود؛ برنامه و تعریف‌هایش همان‌های پیشین می‌شوند."
+                      }
+                    },
+                    "visible": "params.back == 'whole'"
+                  },
+                  {
+                    "id": "back-loss",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "You can go back to the version before, but it cannot open the database as it is now. The backup from before the update comes back, and what was entered since is left out. A backup of now is kept.",
+                        "fa": "می‌توانید به نسخهٔ پیشین برگردید، ولی آن نسخه پایگاه داده را به شکل اکنون باز نمی‌کند. پشتیبانِ پیش از به‌روزرسانی بازمی‌گردد و آنچه پس از آن وارد شده کنار می‌ماند. پشتیبانی از وضعیت اکنون نگه داشته می‌شود."
+                      }
+                    },
+                    "visible": "params.back == 'loss'"
+                  },
+                  {
+                    "id": "since",
+                    "component": "text",
+                    "settings": { "css": "small" },
+                    "inputs": { "text": { "en": "Entered since the update:", "fa": "واردشده پس از به‌روزرسانی:" }, "value": "{{params.since}}" },
+                    "visible": "params.since != ''"
+                  },
+                  {
+                    "id": "back-until",
+                    "component": "text",
+                    "settings": { "css": "small" },
+                    "inputs": { "text": { "en": "This is possible until:", "fa": "این کار تا این زمان ممکن است:" }, "value": "{{params.backUntil}}" },
+                    "visible": "params.back != ''"
+                  },
+                  {
+                    "id": "back-start",
+                    "component": "button",
+                    "settings": { "css": "my-2", "tone": "outline-secondary" },
+                    "inputs": { "label": { "en": "Back to the version before", "fa": "بازگشت به نسخهٔ پیشین" }, "icon": "bi-arrow-counterclockwise", "href": "/f/update-back" },
+                    "visible": "params.back != ''"
+                  },
+                  {
+                    "id": "going-back",
+                    "component": "text",
+                    "inputs": {
+                      "text": {
+                        "en": "PEMS goes back to the version before. All users were told; it closes in a minute and opens again by itself.",
+                        "fa": "PEMS به نسخهٔ پیشین برمی‌گردد. به همهٔ کاربران خبر داده شد؛ یک دقیقهٔ دیگر بسته و خودش دوباره باز می‌شود."
+                      }
+                    },
+                    "visible": "params.phase == 'back'"
                   },
                   {
                     "id": "send",
@@ -2459,7 +2569,7 @@
                         "fields": []
                       }
                     },
-                    "visible": "params.phase == 'busy' or params.phase == 'ready' or params.phase == 'planned'"
+                    "visible": "params.phase == 'busy' or params.phase == 'ready' or params.phase == 'planned' or params.phase == 'back'"
                   },
                   {
                     "id": "versions",

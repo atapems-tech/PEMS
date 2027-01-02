@@ -1,4 +1,5 @@
 using System.Text.Json;
+using PEMS.Application.Checks;
 using PEMS.Licensing.Formats;
 using PEMS.Persistence.Recovery;
 using PEMS.Shared.Configuration;
@@ -10,7 +11,15 @@ using PEMS.Web.Configuration;
 namespace PEMS.Web.Updates;
 
 /// <summary>An update that is over: the checksum of its file, which the supplier knows it by, where it led and what came of it.</summary>
-public sealed record EndedUpdate(string Sha256, string? From, string? To, UpdateStage Result, string? Fault, string? Detail, string? By, DateTime AtUtc);
+/// <param name="Back">Set for a way back to the version before.</param>
+public sealed record EndedUpdate(string Sha256, string? From, string? To, UpdateStage Result, string? Fault, string? Detail, string? By, DateTime AtUtc, BackWith? Back = null)
+{
+    /// <summary>What came of it, in one word for the history and the report.</summary>
+    public string Word => Back is { } lost && Result == UpdateStage.Done ? "Back" + lost : Result.ToString();
+}
+
+/// <summary>What a way back left out: nothing, or what was entered since the update.</summary>
+public enum BackWith { Nothing, Loss }
 
 /// <summary>The update of this installation as the program sees it: the file that came in, the state beside it (plan/adr/0018) and the folder of the new
 /// version.</summary>
@@ -38,16 +47,60 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
     private string Versions => Path.GetFullPath(Path.Combine(program, ".."));
     private string Coming => Path.Combine(folder!, "upload.part");
     public string TrialFile => Path.Combine(folder!, "trial.json");
+    private string ChecksFile => Path.Combine(folder!, "checks.json");
     private string EndedFile => Path.Combine(folder!, "history.json");
     public string FileOf(UpdateState state) => Path.Combine(folder!, Path.GetFileName(state.File));
     public string FolderOf(string other) => Path.Combine(Versions, Path.GetFileName(other));
 
     /// <summary>What the trial found; null before it.</summary>
-    public TrialResult? Trial => folder is not null && File.Exists(TrialFile) ? JsonSerializer.Deserialize<TrialResult>(File.ReadAllText(TrialFile), PemsJson.Options) : null;
+    public TrialResult? Trial => Read<TrialResult>("trial.json");
+
+    /// <summary>What was looked at for the last update, until the next file comes.</summary>
+    public IReadOnlyList<ServerCheck> Checks => Read<List<ServerCheck>>("checks.json") ?? [];
+    public void Keep(IReadOnlyList<ServerCheck> checks) => Write(ChecksFile, checks);
+
+    public DateTime? UpdaterSeenUtc => _states?.SignedUtc;
+
+    /// <summary>The version before this one; null when there is no way back.</summary>
+    public VersionBefore? Before => Read<VersionBefore>("before.json");
+    private string BeforeFile => Path.Combine(folder!, "before.json");
+
+    /// <summary>An update is done, so the version it came from is the one before; after a way back there is none.</summary>
+    public void KeepBefore(UpdateState done)
+    {
+        if (done.Back is not null) File.Delete(BeforeFile);
+        else Write(BeforeFile, new VersionBefore(done.From!, done.To!, done.Times[UpdateStage.Done], done.Backup, Checks.Any(c => c.Key == UpdateTrial.WayBackKey && c.State == CheckState.Good)));
+    }
+
+    /// <summary>Plans the way back. False while something else is going on.</summary>
+    public bool GoesBack(VersionBefore before, DateTime atUtc, string? by)
+    {
+        lock (_one)
+        {
+            if (Now is { IsOver: false }) return false;
+            Close();
+            File.Delete(ChecksFile);
+            _states!.Write(new UpdateState { File = "", From = version, To = before.Version, By = by, StartAtUtc = atUtc, Back = new WayBack(before.IsLossless ? null : before.Backup) }
+                .Goes(UpdateStage.Tried, DateTime.UtcNow));
+            return true;
+        }
+    }
+
+    /// <summary>Everything is looked at again, because something changed since the trial.</summary>
+    public bool Again() => Change(UpdateStage.Tried, state => state.Back is not null ? state : new UpdateState { File = state.File, By = state.By }.Goes(UpdateStage.Uploaded, DateTime.UtcNow));
+
+    private T? Read<T>(string name) where T : class
+        => folder is not null && Path.Combine(folder, name) is var file && File.Exists(file) ? JsonSerializer.Deserialize<T>(File.ReadAllText(file), PemsJson.Options) : null;
+
+    /// <summary>Moved to its place whole, so a cut leaves the old one.</summary>
+    private static void Write<T>(string file, T content)
+    {
+        File.WriteAllText(file + ".half", JsonSerializer.Serialize(content, PemsJson.Options));
+        File.Move(file + ".half", file, overwrite: true);
+    }
 
     /// <summary>The updates that are over, the newest first.</summary>
-    public IReadOnlyList<EndedUpdate> Ended => folder is not null && File.Exists(EndedFile)
-        ? JsonSerializer.Deserialize<List<EndedUpdate>>(File.ReadAllText(EndedFile), PemsJson.Options) ?? [] : [];
+    public IReadOnlyList<EndedUpdate> Ended => Read<List<EndedUpdate>>("history.json") ?? [];
 
     /// <summary>Enters an update that is over in the history and lets its file go.</summary>
     public void Close()
@@ -55,17 +108,13 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
         lock (_one)
         {
             if (Now is not { IsOver: true } state) return;
-            var file = FileOf(state);
-            if (!File.Exists(file)) return;
-            var ended = new EndedUpdate(ProductFolder.HashOf(file), state.From, state.To, state.Stage, state.Fault, state.Detail, state.By, state.SinceUtc);
+            var file = state.Back is null ? FileOf(state) : null;   // a way back needs none
+            if (file is not null && !File.Exists(file)) return;
+            var ended = new EndedUpdate(file is null ? "" : ProductFolder.HashOf(file), state.From, state.To, state.Stage, state.Fault, state.Detail, state.By, state.SinceUtc,
+                state.Back is { } back ? back.Restore is null ? BackWith.Nothing : BackWith.Loss : null);
             var before = Ended;
-            if (before.All(u => u.AtUtc != ended.AtUtc))
-            {
-                var half = EndedFile + ".half";   // moved to its place whole, so a cut leaves the old one
-                File.WriteAllText(half, JsonSerializer.Serialize(before.Prepend(ended).Take(MostEnded), PemsJson.Options));
-                File.Move(half, EndedFile, overwrite: true);
-            }
-            File.Delete(file);
+            if (before.All(u => u.AtUtc != ended.AtUtc)) Write(EndedFile, before.Prepend(ended).Take(MostEnded));
+            if (file is not null) File.Delete(file);
         }
     }
 
@@ -90,6 +139,7 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
             if (Now is { IsOver: false } || !File.Exists(Coming)) return false;
             Close();   // the one before, when nobody did it yet
             File.Delete(TrialFile);
+            File.Delete(ChecksFile);
             var file = "update" + UpdateFile.Extension;
             File.Move(Coming, Path.Combine(folder!, file), overwrite: true);
             _states!.Write(new UpdateState { File = file, By = by }.Goes(UpdateStage.Uploaded, DateTime.UtcNow));
@@ -102,7 +152,9 @@ public sealed class ProgramUpdates(string? folder, string program, string versio
         => Change(from, state => (with?.Invoke(state) ?? state).Goes(to, DateTime.UtcNow, fault, detail));
 
     /// <summary>When it is to begin; null takes the plan back.</summary>
-    public bool Plan(DateTime? atUtc, string? by) => Change(UpdateStage.Tried, state => state with { StartAtUtc = atUtc, By = by ?? state.By });
+    /// <param name="minutes">How long PEMS may be closed.</param>
+    public bool Plan(DateTime? atUtc, string? by, int? minutes = null)
+        => Change(UpdateStage.Tried, state => state with { StartAtUtc = atUtc, By = by ?? state.By, ClosedMinutes = minutes ?? state.ClosedMinutes });
 
     private bool Change(UpdateStage from, Func<UpdateState, UpdateState> change)
     {
@@ -120,6 +172,9 @@ public static class StartUpdates
     public static void AddPemsUpdates(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(new ProgramUpdates(DataFolders.Of(configuration).Updates, AppContext.BaseDirectory, ProductBuild.Of(typeof(ProgramUpdates).Assembly).Version.ToString()));
+        services.AddSingleton<PeopleAtWork>();
+        services.AddSingleton<UpdateChecks>();
+        services.AddSingleton<WayBackOffer>();
         services.AddSingleton<UpdateStart>();
         services.AddHostedService<UpdateWatch>();
     }

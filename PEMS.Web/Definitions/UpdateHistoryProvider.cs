@@ -25,7 +25,7 @@ public sealed class UpdateHistoryProvider(ProgramUpdates updates, IServiceScopeF
         var packages = await scope.ServiceProvider.GetRequiredService<PEMSDbContext>().AppliedPackages.AsNoTracking()
             .Where(p => Packages.Contains(p.Kind)).ToListAsync(ct);   // one short row for each
         var ended = updates.Ended;
-        var rows = ended.Select(u => (At: u.AtUtc, Shown: Row(u.AtUtc, InstallRecord.Kind, u.From, u.To, u.Result.ToString(),
+        var rows = ended.Select(u => (At: u.AtUtc, Shown: Row(u.AtUtc, InstallRecord.Kind, u.From, u.To, u.Word,
                 u.Fault is null ? null : DefaultTexts.Format("update.fault." + u.Fault, u.Detail, updates.Version), u.By)))
             .Concat(packages.Where(p => p.Kind != InstallRecord.Kind || !ended.Any(u => u.Result == UpdateStage.Done && u.To == p.Version))
                 .Select(p => (At: p.AppliedAtUtc, Shown: Row(p.AppliedAtUtc, p.Kind, null, p.Version, p.Succeeded ? "Done" : "Failed",

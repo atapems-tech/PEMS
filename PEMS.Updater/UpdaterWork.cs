@@ -17,6 +17,13 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
     /// <summary>A large database takes its time; an update that stands still is taken back after it.</summary>
     public TimeSpan MostTime { get; init; } = TimeSpan.FromHours(4);
 
+    /// <summary>The version before the one that runs, written when an update was done: the only one the way back may lead to. Out of reach of the program.</summary>
+    private string Before => Path.Combine(folder.Versions, "before.txt");
+
+    /// <summary>That version, and the one that came after it.</summary>
+    private (string Before, string After) Kept => File.ReadAllLines(Before) is [var before, var after] ? (before, after)
+        : throw new InvalidOperationException("The record of the version before cannot be read.");
+
     /// <summary>Out of reach of the program, and there as long as something is left to clean up.</summary>
     private string Copy => Path.Combine(folder.Versions, "update" + UpdateFile.Extension);
     private string Running => Path.GetDirectoryName(services.ProgramOf(instance) ?? throw new InvalidOperationException($"There is no service {instance}."))!;
@@ -24,6 +31,7 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
     /// <summary>One look at the state; true when this updater has to start again as the one of the new version.</summary>
     public async Task<bool> TurnAsync(CancellationToken ct)
     {
+        states.Signs();
         if (states.Read() is not { } state) return false;
         switch (state.Stage)
         {
@@ -31,7 +39,7 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
             case UpdateStage.Saved: Take(state); break;
             case UpdateStage.Switched: await SwitchAsync(state, ct); break;
             case UpdateStage.GoingBack: await GoBackAsync(state, ct); break;
-            case UpdateStage.Done when File.Exists(Copy): return CleanUp();
+            case UpdateStage.Done when state.Back is not null ? File.Exists(Before) : File.Exists(Copy): return CleanUp(state);
             case UpdateStage.Refused or UpdateStage.WentBack when File.Exists(Copy): Forget(); break;
         }
         return false;
@@ -70,14 +78,16 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
     /// <summary>The program is closed and its backup is good: from here on it is the new version or the way back.</summary>
     private void Take(UpdateState state)
     {
-        if (ListOfCopy() is not { } list || !IsWhole(FolderOf(list.Product), list) || !Same(Running, FolderOf(list.From!.Product)))
-            Refuse(state, "NotUnpacked", null);
+        var isRight = state.Back is null ? ListOfCopy() is { } list && IsWhole(FolderOf(list.Product), list) && Same(Running, FolderOf(list.From!.Product))
+            : File.Exists(Before) && FolderOf(Kept.Before) is var before && ProductFolder.ListOf(before, keys) is { Ok: true, Value.List: { } own }
+                && own.Product == state.To && IsWhole(before, own) && Same(Running, FolderOf(Kept.After));
+        if (!isRight) Refuse(state, state.Back is null ? "NotUnpacked" : "NoBefore", null);
         else states.Write(state.Goes(UpdateStage.Switched, DateTime.UtcNow));
     }
 
     private async Task SwitchAsync(UpdateState state, CancellationToken ct)
     {
-        var target = Listed().Product;
+        var target = TargetOf(state);
         string? fault;
         try
         {
@@ -95,7 +105,7 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
     /// <summary>The old program finds the stage at its start, restores the backup and writes how it ended.</summary>
     private async Task GoBackAsync(UpdateState state, CancellationToken ct)
     {
-        await RunAsync(FolderOf(Listed().From!.Product), ct);
+        await RunAsync(FolderOf(OriginOf(state)), ct);
         if (await WaitAsync(_ => states.Read()?.Stage != UpdateStage.GoingBack, ct) is { } fault && states.Read() is { Stage: UpdateStage.GoingBack } still)
             states.Write(still.Goes(UpdateStage.NeedsHelp, DateTime.UtcNow, detail: fault));
     }
@@ -129,15 +139,17 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
         return $"The program was not ready after {MostTime.TotalHours:0} hours.";
     }
 
-    /// <summary>Keeps this version and the one before it, for the way back.</summary>
-    private bool CleanUp()
+    /// <summary>Keeps this version and the one before it, for the way back. After a way back nothing is before it.</summary>
+    private bool CleanUp(UpdateState state)
     {
-        var (running, before) = (Running, FolderOf(Listed().From!.Product));
-        foreach (var other in Directory.GetDirectories(folder.Versions).Where(f => !Same(f, running) && !Same(f, before))) Delete(other);
+        var (running, before) = (Running, state.Back is null ? Listed().From!.Product : null);
+        foreach (var other in Directory.GetDirectories(folder.Versions).Where(f => !Same(f, running) && (before is null || !Same(f, FolderOf(before))))) Delete(other);
         var (service, updater) = (InstalledNames.UpdaterOf(instance), Path.Combine(running, InstalledNames.Updater));
         var moves = File.Exists(updater) && services.ProgramOf(service) is { } own && !Same(own, updater);
         if (moves) services.PointTo(service, updater);
         services.Lists(instance, Path.GetFileName(running));
+        if (before is null) File.Delete(Before);
+        else File.WriteAllLines(Before, [before, Path.GetFileName(running)]);
         File.Delete(Copy);
         return moves;
     }
@@ -160,6 +172,10 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
     }
 
     private ProductList? ListOfCopy() => File.Exists(Copy) && UpdateFile.Read(Copy, keys) is { Refusal: null, List: { } read } ? read.List : null;
+
+    /// <summary>Where a change leads to and where it came from: by the signed list of the file, or, on the way back, by what this updater wrote itself.</summary>
+    private string TargetOf(UpdateState state) => state.Back is null ? Listed().Product : Kept.Before;
+    private string OriginOf(UpdateState state) => state.Back is null ? Listed().From!.Product : Kept.After;
 
     private ProductList Listed() => ListOfCopy() ?? throw new InvalidOperationException("The copy of the update file cannot be read.");
 

@@ -3,12 +3,15 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Application.Checks;
 
-/// <summary>Good; note: it works, but somebody should know; stop: the program is not installed, updated or started with it.</summary>
-public enum CheckState { Good, Note, Stop }
+/// <summary>Good; note: it works, but somebody should know; open: it could not be looked at, because something before it is not right; stop: the program is not
+/// installed, updated or started with it.</summary>
+public enum CheckState { Good, Note, Open, Stop }
 
 /// <summary>One line of the checks of a server: what was looked at, how it stands, what was found and what to do about it. The texts are the engine texts
 /// <c>environment.{key}.{variant}</c> and, for what is not good, <c>environment.{key}.{variant}.do</c>.</summary>
-public sealed record ServerCheck(string Group, string Key, CheckState State, TranslatableText Found, TranslatableText? ToDo = null)
+/// <param name="Name">What was looked at, where the page names it instead of its group.</param>
+public sealed record ServerCheck(string Group, string Key, CheckState State, TranslatableText Found, TranslatableText? ToDo = null,
+    TranslatableText? Name = null)
 {
     public const string Prefix = "environment.";
 
@@ -19,7 +22,7 @@ public sealed record ServerCheck(string Group, string Key, CheckState State, Tra
     /// <summary>What stops, each with what to do, in the language of the reader: the reason of a refusal. Null when nothing stops.</summary>
     public static string? Refusal(IEnumerable<ServerCheck> checks)
         => string.Join(" ", checks.Where(c => c.State == CheckState.Stop)
-            .Select(c => $"{In(c.Found)} {In(c.ToDo!)}")) is { Length: > 0 } reason ? reason : null;
+            .Select(c => c.ToDo is null ? In(c.Found) : $"{In(c.Found)} {In(c.ToDo)}")) is { Length: > 0 } reason ? reason : null;
 
     private static string In(TranslatableText text) => text.Resolve(CultureInfo.CurrentUICulture, "en");
 

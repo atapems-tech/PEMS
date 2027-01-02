@@ -91,6 +91,6 @@ public sealed class BackupJob(BackupStore backups, IConfiguration settings)
     {
         await backups.MakeAsync(kind, by, CancellationToken.None);
         var plan = BackupPlan.Of(settings);
-        await backups.CleanUpAsync(plan.KeepCount, plan.KeepDays, CancellationToken.None);
+        await backups.CleanUpAsync(plan.KeepCount, plan.KeepDays, Updates.WayBackOffer.Lasts(settings), CancellationToken.None);
     }
 }

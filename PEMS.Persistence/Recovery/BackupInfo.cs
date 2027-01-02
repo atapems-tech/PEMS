@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 namespace PEMS.Persistence.Recovery;
 
 /// <summary>Why a backup was made.</summary>
-public enum BackupKind { Asked, Planned, BeforeUpdate, BeforeRestore }
+public enum BackupKind { Asked, Planned, BeforeUpdate, BeforeRestore, BeforeWayBack }
 
 /// <summary>Good: written and read back. Unread: written, but the login may not ask SQL Server to read it back. Broken: it does not count.</summary>
 public enum BackupState { Good, Unread, Broken }

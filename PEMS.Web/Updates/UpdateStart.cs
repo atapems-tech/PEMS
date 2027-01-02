@@ -1,3 +1,4 @@
+using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
 using PEMS.Shared.Updates;
@@ -8,7 +9,8 @@ namespace PEMS.Web.Updates;
 
 /// <summary>What the closed program does for an update, for <see cref="StartWork"/>: the old version makes the backup and brings it back, the new one shows that
 /// it is right before anybody works in it. Between the two the updater changes the service over (PEMS.Updater).</summary>
-public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, BackupStore backups, OwnSettings own, LicenceChecker licence, ILogger<UpdateStart> log)
+public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, BackupStore backups, OwnSettings own, LicenceChecker licence, IServiceScopeFactory scopes,
+    ILogger<UpdateStart> log)
 {
     private static readonly TimeSpan Look = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan MostWait = TimeSpan.FromMinutes(10);   // for the updater to take it over
@@ -22,6 +24,10 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
             var isNew = state.To == updates.Version;
             switch (state.Stage)
             {
+                case UpdateStage.Switched when isNew && state.Back is { Restore: { } before, IsRestored: false }:
+                    await RestoreAsync(before, state);
+                    updates.Goes(UpdateStage.Switched, UpdateStage.Switched, with: s => s with { Back = s.Back! with { IsRestored = true } });
+                    return true;
                 case UpdateStage.Switched when isNew: return false;
                 case UpdateStage.NeedsHelp when isNew: throw new StartStopException(StopReason.Restore, state.Detail ?? "");
                 case UpdateStage.GoingBack or UpdateStage.NeedsHelp when !isNew:
@@ -43,7 +49,8 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
         if (updates.Now is not { Stage: UpdateStage.Tried } state) return;
         try
         {
-            var backup = await backups.MakeAsync(BackupKind.BeforeUpdate, state.By, ct);
+            var backup = await backups.MakeAsync(state.Back is null ? BackupKind.BeforeUpdate : BackupKind.BeforeWayBack, state.By, ct);
+            if (state.Back is { Restore: null }) await LetInAsync(state.To!, state.By, ct);
             updates.Goes(UpdateStage.Tried, UpdateStage.Saved, with: s => s with { Backup = backup.Id });
             log.LogWarning("{User} updates {From} to {To}; the backup is {Backup}.", state.By, state.From, state.To, backup.Id);
         }
@@ -58,10 +65,14 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
     /// <summary>The database is at this version, and the updater says that the update is done.</summary>
     public async Task ConfirmAsync(CancellationToken ct)
     {
-        if (updates.Now is not { Stage: UpdateStage.Switched } state || state.To != updates.Version) return;
-        start.Installed();
-        await ChangeAsync(state, ct);
-        if (updates.Now?.Stage != UpdateStage.Done) await Task.Delay(Timeout.Infinite, ct);   // it goes back; the updater stops this process
+        if (updates.Now is { Stage: UpdateStage.Switched } state && state.To == updates.Version)
+        {
+            start.Installed();
+            await ChangeAsync(state, ct);
+        }
+        else if (updates.Now is not { Stage: UpdateStage.Done } before || before.To != updates.Version) return;
+        if (updates.Now is { Stage: UpdateStage.Done } done) updates.KeepBefore(done);   // at every start of it, so a cut leaves no gap
+        else await Task.Delay(Timeout.Infinite, ct);   // it goes back; the updater stops this process
     }
 
     private async Task ChangeAsync(UpdateState from, CancellationToken ct)
@@ -77,11 +88,23 @@ public sealed class UpdateStart(ProgramUpdates updates, ProgramStart start, Back
     private async Task GoBackAsync(UpdateState state)
     {
         log.LogWarning("The version {To} did not open: {Detail} The backup {Backup} comes back.", state.To, state.Detail, state.Backup);
+        await RestoreAsync(state.Backup ?? "", state);
+        updates.Goes(state.Stage, UpdateStage.WentBack);
+    }
+
+    private async Task RestoreAsync(string backup, UpdateState state)
+    {
         start.Restores();
-        await licence.ExpectRestoreAsync(state.Backup ?? "");
-        var ended = await backups.RestoreAsync(state.Backup ?? "", state.By);
+        await licence.ExpectRestoreAsync(backup);
+        var ended = await backups.RestoreAsync(backup, state.By);
         if (ended.State != RestoreState.Done) throw new StartStopException(StopReason.Restore, ended.Reason ?? "");
         own.KeepConnection(DatabaseStart.Connection);
-        updates.Goes(state.Stage, UpdateStage.WentBack);
+    }
+
+    /// <summary>The older version may open the database as it is.</summary>
+    private async Task LetInAsync(string version, string? by, CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        await WayBackPass.WriteAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), version, by, ct);
     }
 }

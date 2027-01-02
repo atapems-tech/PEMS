@@ -24,7 +24,7 @@ public sealed partial class DefinitionService
         var kinds = items.Select(i => i.Kind).Distinct().ToList();
         var stored = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind)).Select(d => new
         {
-            d.Kind, d.AppKey, d.Key, d.Origin, d.IsCustomized, Shipped = d.Versions.Where(v => v.DefinitionVersionId == d.ShippedVersionId)
+            d.Kind, d.AppKey, d.Key, d.Origin, d.IsCustomized, IsServed = d.PublishedVersionId != null, Shipped = d.Versions.Where(v => v.DefinitionVersionId == d.ShippedVersionId)
                 .Select(v => new { v.ContentHash, v.TitleJson, v.DescriptionJson }).FirstOrDefault(),
         }).ToListAsync(ct)).ToDictionary(d => (d.Kind, d.AppKey, d.Key));
 
@@ -37,7 +37,7 @@ public sealed partial class DefinitionService
             if (ShipProblem(item, out var canonical) is { } problem) done.Problems.Add($"{item.Kind}/{item.AppKey}/{item.Key}: {problem}");
             else if (!stored.Remove((item.Kind, item.AppKey, item.Key), out var row)) await ShipItemAsync(item, canonical, actor, done, ct);
             else if (row.Origin != DefinitionOrigin.System) done.CustomerOwned++;
-            else if (!row.IsCustomized && row.Shipped is { TitleJson: { } title } shipped && shipped.ContentHash == DefinitionSectionIndex.Hash(canonical)
+            else if (!row.IsCustomized && row.IsServed && row.Shipped is { TitleJson: { } title } shipped && shipped.ContentHash == DefinitionSectionIndex.Hash(canonical)
                 && SameTexts(title, shipped.DescriptionJson, item.TitleJson, item.DescriptionJson)) done.Unchanged++;
             else await ShipItemAsync(item, canonical, actor, done, ct);
         }
@@ -81,6 +81,14 @@ public sealed partial class DefinitionService
             if (HasProductTitle(def)) (def.TitleJson, def.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
             (shipped.TitleJson, shipped.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
             await _db.SaveChangesAsync(ct);
+            // a way back to the version before took it out of publication, and this version has it again
+            if (def is { IsCustomized: false, PublishedVersion: null })
+            {
+                await PublishShippedAsync(def, shipped, actor, ct);
+                done.Kinds.Add(item.Kind);
+                done.Upgraded++;
+                return;
+            }
             // an earlier update that did not fit is tried again, now with what the product changed since
             if (def.IsCustomized && ProductIn(def, def.PublishedVersion) is { } had && had != shipped && MembersOf(def, had, canonical) is { } late)
                 await KeepMembersAsync(def, late, actor, now, done, ct);

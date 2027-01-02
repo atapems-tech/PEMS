@@ -83,6 +83,9 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         var appliedSet = new HashSet<string>(applied, StringComparer.Ordinal);
         dto.PendingMigrations = known.Where(k => !appliedSet.Contains(k)).ToList();
         dto.UnknownMigrations = applied.Except(known, StringComparer.Ordinal).ToList();
+        // the way back to the version before: the newer program let exactly this one in
+        if (dto.State == DatabaseSetupState.DatabaseNewerThanApplication && dto.PendingMigrations.Count == 0 && dto.ProductVersion is { } own
+            && await WayBackPass.OpensAsync(_db, own, ct)) dto.State = DatabaseSetupState.UpToDate;
         dto.Summary = DatabaseUpdateTexts.Describe(dto);
 
         if (applied.Count > 0)
