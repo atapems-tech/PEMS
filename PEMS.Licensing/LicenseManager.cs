@@ -263,6 +263,18 @@ public sealed class LicenseManager
             && (status.UpdatesUntilOf(module) is not { } until || buildDate <= until);
     }
 
+    /// <summary>May this version or package be installed? A free one always. A package that brings only modules asks for the end of updates of each of them;
+    /// everything else asks for the one of the product.</summary>
+    public async Task<bool> MayInstallAsync(ProductList list, CancellationToken ct = default)
+    {
+        if (list is { Free: true } or { BuildDate: null }) return true;
+        var built = new DateTimeOffset(list.BuildDate.Value, TimeOnly.MinValue, TimeSpan.Zero);
+        var modulesOnly = list.Parts.Count > 0 && list.Parts.All(p => p.Kind == ListPart.Module);
+        foreach (var module in modulesOnly ? list.Parts.Select(p => p.Name) : new string?[] { null })
+            if (!await IsBuildEntitledAsync(built, module, ct)) return false;
+        return true;
+    }
+
     private async Task TryEventAsync(SealRecord record, string? licence, string type, string data, CancellationToken ct)
     {
         // Drift events are evidence, not state; a failed write must not break a check, and a repeat of the last event is not logged again.

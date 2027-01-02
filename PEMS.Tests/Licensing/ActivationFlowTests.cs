@@ -346,6 +346,20 @@ public class ActivationFlowTests
         Assert.False(await install.Manager.IsBuildEntitledAsync(until.AddDays(1)));
         Assert.True(await install.Manager.IsBuildEntitledAsync(until.AddDays(1), "FAKE-MODULE-A"));
         Assert.False(await install.Manager.IsBuildEntitledAsync(until.AddDays(61), "FAKE-MODULE-A"));
+
+        // a package of that module alone follows its own date; with another module or the core in it, the date of the product counts as well
+        ListPart a = new("fake-module-a", ListPart.Module, "1.1"), b = new("other", ListPart.Module, "1.0"), core = new("core", ListPart.Core, "2027.2.0");
+        Assert.True(await MayInstall(1, a));
+        Assert.False(await MayInstall(61, a));
+        Assert.False(await MayInstall(1, a, b));
+        Assert.False(await MayInstall(1, core, a));
+        Assert.False(await MayInstall(1));
+        Assert.True(await MayInstall(-1, a, b));
+        Assert.True(await install.Manager.MayInstallAsync(List(61, a) with { Free = true }));
+
+        Task<bool> MayInstall(int day, params ListPart[] parts) => install.Manager.MayInstallAsync(List(day, parts));
+        ProductList List(int day, params ListPart[] parts) => new()
+            { Kind = PackageKind.Definitions, Product = "2027.2.0", BuildDate = DateOnly.FromDateTime(until.AddDays(day).UtcDateTime), Parts = parts };
     }
 
     [Fact]

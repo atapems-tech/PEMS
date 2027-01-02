@@ -25,9 +25,7 @@ public class ProcurementApprovalBreakGlassTests
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 
-        var accessControl = new AccessControlService(ctx);
-        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
-        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // at once, as the start does
 
         ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Project One", IsActive = true });
         ctx.Set<Vendor>().Add(new Vendor { VendorId = 1, Name = "Vendor A", IsActive = true });
