@@ -4548,9 +4548,6 @@
     "permission-set": [
       "indicators-access"
     ],
-    "reference-data": [
-      "indicators-reference-data"
-    ],
     "screen": [
       "indicators.dashboard",
       "indicators.indicator.detail",

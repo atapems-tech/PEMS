@@ -26,7 +26,7 @@ Every attempt is written to `DatabaseUpdateRuns` (trigger, mode, from/to migrati
 
 `PEMS.Web.exe trial --result file.json` of the **new** version, with the settings of the installation: it takes a backup and reads it back, restores it into
 `<database>_update_trial`, runs its migrations and definitions there, compares rows and values (`TableFingerprints`) and empties that database again. The result says `passed`, or `refused` with
-each loss or with what is missing: an update that cannot be tried does not begin. The database in use is only read. The login must own both databases ([INSTALL_GUIDE.md](INSTALL_GUIDE.md), The database).
+every fault and conflict it found, and whether the version before still opens that copy: an update that cannot be tried does not begin. `--report <folder>` writes the report for the supplier. The code of the end is 0 for passed, 1 for refused, 2 for a command it does not understand, 3 when nothing could be tried. The database in use is only read. The login must own both databases ([INSTALL_GUIDE.md](INSTALL_GUIDE.md), The database).
 
 ## Take up a database without history
 

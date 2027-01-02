@@ -61392,12 +61392,7 @@
             }
           },
           "end-date": {},
-          "micro-objective": {
-            "choices": [
-              "mkt-01-g01",
-              "ops-01-g01"
-            ]
-          },
+          "micro-objective": {},
           "progress": {},
           "reporter": {},
           "start-date": {},
@@ -61453,12 +61448,7 @@
       },
       "corp-strategy.action-component": {
         "fields": {
-          "action": {
-            "choices": [
-              "mkt-01-a01",
-              "ops-01-a01"
-            ]
-          },
+          "action": {},
           "component-type": {
             "choices": [
               "risk",
@@ -61482,12 +61472,7 @@
       },
       "corp-strategy.action-cost": {
         "fields": {
-          "action": {
-            "choices": [
-              "mkt-01-a01",
-              "ops-01-a01"
-            ]
-          },
+          "action": {},
           "amount": {},
           "cost-type": {
             "choices": [
@@ -61510,12 +61495,7 @@
       },
       "corp-strategy.action-step": {
         "fields": {
-          "action": {
-            "choices": [
-              "mkt-01-a01",
-              "ops-01-a01"
-            ]
-          },
+          "action": {},
           "doer": {},
           "end-date": {},
           "progress": {},
@@ -61704,28 +61684,9 @@
               "unit"
             ]
           },
-          "measurement": {
-            "choices": [
-              "ind-fin-01-y1-q1",
-              "ind-hrd-01-y1-q1",
-              "ind-mkt-01-y1-q1",
-              "ind-ops-01-y1-q1"
-            ]
-          },
-          "micro-objective": {
-            "choices": [
-              "mkt-01-g01",
-              "ops-01-g01"
-            ]
-          },
-          "objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          },
+          "measurement": {},
+          "micro-objective": {},
+          "objective": {},
           "period-year": {},
           "quarter": {},
           "remedy": {},
@@ -62282,38 +62243,9 @@
           "code": {
             "unique": true
           },
-          "external-factor": {
-            "choices": [
-              "o1",
-              "o2",
-              "s1",
-              "s2",
-              "t1",
-              "t2",
-              "w1",
-              "w2"
-            ]
-          },
-          "internal-factor": {
-            "choices": [
-              "o1",
-              "o2",
-              "s1",
-              "s2",
-              "t1",
-              "t2",
-              "w1",
-              "w2"
-            ]
-          },
-          "macro-goal": {
-            "choices": [
-              "mo1",
-              "mo2",
-              "mo3",
-              "mo4"
-            ]
-          },
+          "external-factor": {},
+          "internal-factor": {},
+          "macro-goal": {},
           "perspective": {
             "choices": [
               "financial",
@@ -62356,22 +62288,8 @@
       },
       "corp-strategy.macro-strategy-goal": {
         "fields": {
-          "macro-goal": {
-            "choices": [
-              "mo1",
-              "mo2",
-              "mo3",
-              "mo4"
-            ]
-          },
-          "macro-strategy": {
-            "choices": [
-              "so1",
-              "st1",
-              "wo1",
-              "wt1"
-            ]
-          }
+          "macro-goal": {},
+          "macro-strategy": {}
         },
         "read": {
           "permission": "CorpStrategy.View"
@@ -62384,24 +62302,10 @@
       },
       "corp-strategy.map-link": {
         "fields": {
-          "from-objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          },
+          "from-objective": {},
           "logic": {},
           "logic-fa": {},
-          "to-objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          }
+          "to-objective": {}
         },
         "read": {
           "permission": "CorpStrategy.View"
@@ -62434,24 +62338,12 @@
             ]
           },
           "indicator-code": {},
-          "micro-objective": {
-            "choices": [
-              "mkt-01-g01",
-              "ops-01-g01"
-            ]
-          },
+          "micro-objective": {},
           "needs-action": {
             "formula": "values.achievement < settings['near-threshold']",
             "formulaSettings": "corp-strategy.settings"
           },
-          "objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          },
+          "objective": {},
           "period-year": {},
           "quarter": {
             "choices": [
@@ -62547,12 +62439,7 @@
           "title": {},
           "title-fa": {},
           "unit-of-measure": {},
-          "unit-strategy": {
-            "choices": [
-              "mkt-01",
-              "ops-01"
-            ]
-          },
+          "unit-strategy": {},
           "weight": {}
         },
         "read": {
@@ -62600,14 +62487,7 @@
             ]
           },
           "indicator-code": {},
-          "macro-strategy": {
-            "choices": [
-              "so1",
-              "st1",
-              "wo1",
-              "wt1"
-            ]
-          },
+          "macro-strategy": {},
           "perspective": {
             "choices": [
               "financial",
@@ -62655,22 +62535,8 @@
       },
       "corp-strategy.objective-goal": {
         "fields": {
-          "macro-goal": {
-            "choices": [
-              "mo1",
-              "mo2",
-              "mo3",
-              "mo4"
-            ]
-          },
-          "objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          }
+          "macro-goal": {},
+          "objective": {}
         },
         "read": {
           "permission": "CorpStrategy.View"
@@ -62683,22 +62549,8 @@
       },
       "corp-strategy.objective-strategy": {
         "fields": {
-          "macro-strategy": {
-            "choices": [
-              "so1",
-              "st1",
-              "wo1",
-              "wt1"
-            ]
-          },
-          "objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          }
+          "macro-strategy": {},
+          "objective": {}
         },
         "read": {
           "permission": "CorpStrategy.View"
@@ -62711,14 +62563,7 @@
       },
       "corp-strategy.objective-target": {
         "fields": {
-          "objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          },
+          "objective": {},
           "plan-year": {},
           "target": {}
         },
@@ -62839,12 +62684,7 @@
           "total": {
             "formula": "sum([values.factor1, values.factor2, values.factor3, values.factor4, values.factor5, values.factor6, values.factor7])"
           },
-          "unit-strategy": {
-            "choices": [
-              "mkt-01",
-              "ops-01"
-            ]
-          },
+          "unit-strategy": {},
           "watch": {
             "formula": "not values.mandatory and values.total >= settings['watch-total']",
             "formulaSettings": "corp-strategy.settings"
@@ -62978,12 +62818,7 @@
               "yearly"
             ]
           },
-          "stakeholder": {
-            "choices": [
-              "sh01",
-              "sh02"
-            ]
-          },
+          "stakeholder": {},
           "text": {},
           "text-fa": {}
         },
@@ -63035,12 +62870,7 @@
           "half": {},
           "review-year": {},
           "satisfaction": {},
-          "stakeholder": {
-            "choices": [
-              "sh01",
-              "sh02"
-            ]
-          },
+          "stakeholder": {},
           "trend": {
             "choices": [
               "declining",
@@ -63116,18 +62946,7 @@
           "agree": {
             "default": false
           },
-          "factor": {
-            "choices": [
-              "o1",
-              "o2",
-              "s1",
-              "s2",
-              "t1",
-              "t2",
-              "w1",
-              "w2"
-            ]
-          },
+          "factor": {},
           "rating": {},
           "respondent": {},
           "respondent-group": {
@@ -63208,14 +63027,7 @@
       },
       "corp-strategy.unit-importance": {
         "fields": {
-          "objective": {
-            "choices": [
-              "c1",
-              "f1",
-              "l1",
-              "p1"
-            ]
-          },
+          "objective": {},
           "score": {},
           "unit": {},
           "unit-code": {}
@@ -63263,18 +63075,7 @@
           "code": {
             "unique": true
           },
-          "external-factor": {
-            "choices": [
-              "o1",
-              "o2",
-              "s1",
-              "s2",
-              "t1",
-              "t2",
-              "w1",
-              "w2"
-            ]
-          },
+          "external-factor": {},
           "horizon": {
             "choices": [
               "long",
@@ -63282,26 +63083,8 @@
               "short"
             ]
           },
-          "internal-factor": {
-            "choices": [
-              "o1",
-              "o2",
-              "s1",
-              "s2",
-              "t1",
-              "t2",
-              "w1",
-              "w2"
-            ]
-          },
-          "macro-strategy": {
-            "choices": [
-              "so1",
-              "st1",
-              "wo1",
-              "wt1"
-            ]
-          },
+          "internal-factor": {},
+          "macro-strategy": {},
           "perspective": {
             "choices": [
               "financial",

@@ -56,7 +56,7 @@ The page **System administration > Backups** (`/p/backups`), only for the system
 | `Backup__DailyAt` | time of the server, such as `02:30`; empty: no backup by itself |
 | `Backup__KeepCount`, `Backup__KeepDays` | at most so many are kept, none longer than so many days |
 
-The newest good backup always stays, and so does one made before an update until the next update is done. A database file the program may not delete stays;
+The newest good backup always stays. One made before an update stays until the next update is done, and one made before going back to the version before as long as that way back is offered (`Updates__WayBackHours`). A database file the program may not delete stays;
 the log names it.
 
 **Copy `backups` to another machine every day**, with the database files when they lie elsewhere. A backup on the same drive is lost with it.

@@ -62076,11 +62076,7 @@
       },
       "services.accommodation-inspection-line": {
         "fields": {
-          "inspection": {
-            "choices": [
-              "demo-ai-001"
-            ]
-          },
+          "inspection": {},
           "item": {
             "choices": [
               "bathroom",
@@ -62154,11 +62150,7 @@
       },
       "services.cleaning-checklist-line": {
         "fields": {
-          "checklist": {
-            "choices": [
-              "demo-cc-001"
-            ]
-          },
+          "checklist": {},
           "done-days": {
             "formula": "sum([if(values.sat, 1, 0), if(values.sun, 1, 0), if(values.mon, 1, 0), if(values.tue, 1, 0), if(values.wed, 1, 0), if(values.thu, 1, 0), if(values.fri, 1, 0)])"
           },
@@ -62304,11 +62296,7 @@
               "Services.Manager"
             ]
           },
-          "request": {
-            "choices": [
-              "demo-dl-001"
-            ]
-          },
+          "request": {},
           "worker-name": {}
         },
         "read": {
@@ -62488,11 +62476,7 @@
       },
       "services.kitchen-inspection-line": {
         "fields": {
-          "inspection": {
-            "choices": [
-              "demo-ki-001"
-            ]
-          },
+          "inspection": {},
           "item": {
             "choices": [
               "as-menu",
@@ -62575,11 +62559,7 @@
           "acc-lunch": {
             "default": 0
           },
-          "count": {
-            "choices": [
-              "demo-mc-001"
-            ]
-          },
+          "count": {},
           "headcount": {},
           "meals-total": {
             "formula": "sum([values['site-breakfast'], values['site-lunch'], values['site-dinner'], values['site-night'], values['acc-breakfast'], values['acc-lunch'], values['acc-dinner']])"
@@ -62662,11 +62642,7 @@
       },
       "services.pantry-checklist-line": {
         "fields": {
-          "checklist": {
-            "choices": [
-              "demo-pc-001"
-            ]
-          },
+          "checklist": {},
           "frequency": {
             "choices": [
               "ad-hoc",
@@ -62778,11 +62754,7 @@
           "confirmed": {
             "default": false
           },
-          "delivery": {
-            "choices": [
-              "demo-qd-001"
-            ]
-          },
+          "delivery": {},
           "item": {
             "choices": [
               "body-wash",
@@ -62913,11 +62885,7 @@
           "accepted": {
             "default": false
           },
-          "activity": {
-            "choices": [
-              "demo-sp-001"
-            ]
-          },
+          "activity": {},
           "companions": {
             "default": 0
           },
@@ -63020,11 +62988,7 @@
               "quality"
             ]
           },
-          "evaluation": {
-            "choices": [
-              "demo-se-001"
-            ]
-          },
+          "evaluation": {},
           "item-order": {},
           "max-score": {},
           "note": {},
@@ -63067,11 +63031,7 @@
           },
           "note": {},
           "origin": {},
-          "taxi-request": {
-            "choices": [
-              "demo-tx-001"
-            ]
-          },
+          "taxi-request": {},
           "time-from": {},
           "time-to": {}
         },
@@ -63194,11 +63154,7 @@
       "services.travel-cost-line": {
         "fields": {
           "amount": {},
-          "claim": {
-            "choices": [
-              "demo-tc-001"
-            ]
-          },
+          "claim": {},
           "destination": {},
           "nature": {
             "choices": [

@@ -32,8 +32,9 @@ by itself. A new version is never installed here: each installation is updated o
 
 The supplier sends one file, `pems-<from>-<to>.pemsupdate`. The system administrator opens **Checks of the server > Update of PEMS** (`/updates`) and
 
-1. sends the file. It is checked (signature, version, licence, space), the new version is put beside the running one and tries itself on a copy of the database. Everybody goes on working.
-2. reads what the version brings and what the trial found, begins: now, or at a time, confirmed with the own passkey as for a restore
+1. sends the file. The new version is put beside the running one and tries itself on a copy of the database. Everybody goes on working. One table shows every check with yes or no and, for a no, what to do.
+   **Check again** repeats them.
+2. when every line is right, reads what the version brings and begins: now, or at a time, confirmed with the own passkey as for a restore
    (without one: My Account, add a passkey first). All users get a notice.
 3. waits. PEMS closes, makes a backup, changes over and opens again by itself. If the new version does not open, the version before it and its data come back, and the page says why.
 
@@ -42,6 +43,12 @@ a security repair the supplier marked as free.
 
 Afterwards open **Versions and updates** and send the supplier the **Report for the supplier** (`.pemsreport`): it says what runs here and how the update ended, and
 names no person. The page lists the version of every module and everything that was installed.
+
+**When a line is not right,** nothing was changed. Download the **Report for the supplier** on the same page and send it. It names every fault, and every form or list that you and the supplier both changed. The
+supplier sends a corrected file; upload it like the first. An installation that stops writes the same report beside its log and names it on its last page.
+
+**Back to the version before.** For 72 hours after an update (`Updates__WayBackHours`; 0 offers none) the page has this button, confirmed with the passkey. Usually everything entered since stays. When the trial showed that the
+version before cannot open the changed database, the page says so first and names how many records would be lost; a backup of now is made in any case. Afterwards the next update is possible as before.
 
 Only the file from the installed version is taken; another one is refused with the version that comes first. Two versions stay on the disk.
 

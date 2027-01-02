@@ -1,5 +1,16 @@
 {
   "addresses": {
+    "/a/update-back": {
+      "handler": "update.back",
+      "handlerRoles": [
+        "SystemAdmin"
+      ],
+      "key": "update-back",
+      "kind": "action",
+      "permission": "Definitions.Edit",
+      "redirect": "/updates",
+      "stepUp": true
+    },
     "/a/update-start": {
       "handler": "update.begin",
       "handlerRoles": [
@@ -11,6 +22,15 @@
       "redirect": "/updates",
       "stepUp": true
     },
+    "/d/update-checks": {
+      "key": "update-checks",
+      "kind": "data-source",
+      "provider": "update-checks",
+      "providerRoles": [
+        "SystemAdmin"
+      ],
+      "serves": "grid"
+    },
     "/d/update-history": {
       "key": "update-history",
       "kind": "data-source",
@@ -20,9 +40,96 @@
       ],
       "serves": "grid"
     },
+    "/f/update-back": {
+      "fieldOrder": [
+        "understood"
+      ],
+      "fields": {
+        "understood": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Needed only when the page of the update says so. All users are told. PEMS closes, makes a backup of now and opens the version before; if that fails, this version comes back. You need a passkey for this.",
+            "fa": "فقط وقتی لازم است که صفحهٔ به‌روزرسانی چنین بگوید. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، از وضعیت اکنون پشتیبان می‌گیرد و نسخهٔ پیشین را باز می‌کند؛ اگر نشود، همین نسخه برمی‌گردد. برای این کار کلید عبور لازم است."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "What was entered since the update may be left out",
+            "fa": "آنچه پس از به‌روزرسانی وارد شده می‌تواند کنار بماند"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "understood",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "update-back",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/update-back",
+      "title": {
+        "en": "Back to the version before",
+        "fa": "بازگشت به نسخهٔ پیشین"
+      }
+    },
+    "/f/update-back/{id}": {
+      "fieldOrder": [
+        "understood"
+      ],
+      "fields": {
+        "understood": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Needed only when the page of the update says so. All users are told. PEMS closes, makes a backup of now and opens the version before; if that fails, this version comes back. You need a passkey for this.",
+            "fa": "فقط وقتی لازم است که صفحهٔ به‌روزرسانی چنین بگوید. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، از وضعیت اکنون پشتیبان می‌گیرد و نسخهٔ پیشین را باز می‌کند؛ اگر نشود، همین نسخه برمی‌گردد. برای این کار کلید عبور لازم است."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "What was entered since the update may be left out",
+            "fa": "آنچه پس از به‌روزرسانی وارد شده می‌تواند کنار بماند"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "understood",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "update-back",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/update-back",
+      "title": {
+        "en": "Back to the version before",
+        "fa": "بازگشت به نسخهٔ پیشین"
+      }
+    },
     "/f/update-start": {
       "fieldOrder": [
-        "at"
+        "at",
+        "minutes"
       ],
       "fields": {
         "at": {
@@ -52,6 +159,37 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "minutes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "helpText": {
+            "en": "At least as long as the trial took. The users are told.",
+            "fa": "دست‌کم به اندازهٔ زمان آزمایش. به کاربران گفته می‌شود."
+          },
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "PEMS may be closed for (minutes)",
+            "fa": "PEMS چند دقیقه می‌تواند بسته باشد"
+          },
+          "labelHidden": false,
+          "max": 1440,
+          "min": 1,
+          "multiple": false,
+          "name": "minutes",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         }
       },
       "key": "update-start",
@@ -65,7 +203,8 @@
     },
     "/f/update-start/{id}": {
       "fieldOrder": [
-        "at"
+        "at",
+        "minutes"
       ],
       "fields": {
         "at": {
@@ -88,6 +227,37 @@
           "readOnly": false,
           "reload": false,
           "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "minutes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "helpText": {
+            "en": "At least as long as the trial took. The users are told.",
+            "fa": "دست‌کم به اندازهٔ زمان آزمایش. به کاربران گفته می‌شود."
+          },
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "PEMS may be closed for (minutes)",
+            "fa": "PEMS چند دقیقه می‌تواند بسته باشد"
+          },
+          "labelHidden": false,
+          "max": 1440,
+          "min": 1,
+          "multiple": false,
+          "name": "minutes",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -110,12 +280,15 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "update-back",
       "update-start"
     ],
     "data-source": [
+      "update-checks",
       "update-history"
     ],
     "form": [
+      "update-back",
       "update-start"
     ]
   },
@@ -128,6 +301,8 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -136,6 +311,8 @@
     },
     "Admin": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -144,6 +321,8 @@
     },
     "Avl.Manager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -152,6 +331,8 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -160,6 +341,8 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -168,6 +351,8 @@
     },
     "ContractManager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -176,6 +361,8 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -184,6 +371,8 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -192,6 +381,8 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -200,6 +391,8 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -208,6 +401,8 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -216,6 +411,8 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -224,6 +421,8 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -232,6 +431,8 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -240,6 +441,8 @@
     },
     "DocumentController": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -248,6 +451,8 @@
     },
     "EngineeringManager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -256,6 +461,8 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -264,6 +471,8 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -272,6 +481,8 @@
     },
     "Erm.Committee": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -280,6 +491,8 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -288,6 +501,8 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -296,6 +511,8 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -304,6 +521,8 @@
     },
     "Finance": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -312,6 +531,8 @@
     },
     "HSE": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -320,6 +541,8 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -328,6 +551,8 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -336,6 +561,8 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -344,6 +571,8 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -352,6 +581,8 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -360,6 +591,8 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -368,6 +601,8 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -376,6 +611,8 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -384,6 +621,8 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -392,6 +631,8 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -400,6 +641,8 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -408,6 +651,8 @@
     },
     "Legal": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -416,6 +661,8 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -424,6 +671,8 @@
     },
     "MNT.Expert": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -432,6 +681,8 @@
     },
     "MNT.Manager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -440,6 +691,8 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -448,6 +701,8 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -456,6 +711,8 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -464,6 +721,8 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -472,6 +731,8 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -480,6 +741,8 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -488,6 +751,8 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -496,6 +761,8 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -504,6 +771,8 @@
     },
     "PRC.Manager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -512,6 +781,8 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -520,6 +791,8 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -528,6 +801,8 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -536,6 +811,8 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -544,6 +821,8 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -552,6 +831,8 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -560,6 +841,8 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -568,6 +851,8 @@
     },
     "QAManager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -576,6 +861,8 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -584,6 +871,8 @@
     },
     "Services.Analyst": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -592,6 +881,8 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -600,6 +891,8 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -608,6 +901,8 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -616,6 +911,8 @@
     },
     "Services.Manager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -624,6 +921,8 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -632,6 +931,8 @@
     },
     "Services.Requester": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -640,6 +941,8 @@
     },
     "Services.Security": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -648,6 +951,8 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -656,6 +961,8 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -664,6 +971,8 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -672,6 +981,8 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -680,6 +991,8 @@
     },
     "Supply.Committee": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -688,6 +1001,8 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -696,6 +1011,8 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -704,6 +1021,8 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -712,6 +1031,8 @@
     },
     "Supply.Manager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -720,6 +1041,8 @@
     },
     "Supply.Planner": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -728,6 +1051,8 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -736,6 +1061,8 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -744,6 +1071,8 @@
     },
     "Survey.Manager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -752,6 +1081,8 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -760,8 +1091,12 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/update-back": true,
         "/a/update-start": true,
+        "/d/update-checks": true,
         "/d/update-history": true,
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -770,6 +1105,8 @@
     },
     "Viewer": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -778,6 +1115,8 @@
     },
     "WH.Manager": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },
@@ -786,6 +1125,8 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/f/update-back": true,
+        "/f/update-back/{id}": true,
         "/f/update-start": true,
         "/f/update-start/{id}": true
       },

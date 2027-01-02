@@ -48649,28 +48649,14 @@
           "description-fa": {},
           "doer": {},
           "due-on": {},
-          "entry": {
-            "choices": [
-              "fin-001",
-              "its-001",
-              "mnt-001",
-              "prd-001"
-            ]
-          },
+          "entry": {},
           "evidence": {},
           "follow-up-owner": {},
           "progress": {
             "default": 0
           },
           "start-on": {},
-          "unit": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          }
+          "unit": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -48805,14 +48791,7 @@
         "fields": {
           "assessed-on": {},
           "assessor": {},
-          "entry": {
-            "choices": [
-              "fin-001",
-              "its-001",
-              "mnt-001",
-              "prd-001"
-            ]
-          },
+          "entry": {},
           "kind": {
             "choices": [
               "inherent",
@@ -48924,14 +48903,7 @@
           "status": {},
           "strengths": {},
           "summary": {},
-          "unit": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          },
+          "unit": {},
           "weaknesses": {}
         },
         "read": {
@@ -48958,11 +48930,7 @@
         "fields": {
           "area": {},
           "area-fa": {},
-          "audit": {
-            "choices": [
-              "aud-001"
-            ]
-          },
+          "audit": {},
           "evidence": {},
           "guide": {},
           "guide-fa": {},
@@ -49074,12 +49042,7 @@
       },
       "erm.body-meeting": {
         "fields": {
-          "body": {
-            "choices": [
-              "bd-01",
-              "bd-02"
-            ]
-          },
+          "body": {},
           "decisions": {},
           "decisions-fa": {},
           "follow-up": {},
@@ -49126,14 +49089,7 @@
           "description": {},
           "description-fa": {},
           "effectiveness": {},
-          "entry": {
-            "choices": [
-              "fin-001",
-              "its-001",
-              "mnt-001",
-              "prd-001"
-            ]
-          },
+          "entry": {},
           "owner": {}
         },
         "read": {
@@ -49343,25 +49299,11 @@
           },
           "owner": {},
           "probability": {},
-          "rbs": {
-            "choices": [
-              "rbs-1",
-              "rbs-2",
-              "rbs-3",
-              "rbs-4"
-            ]
-          },
+          "rbs": {},
           "rpn": {
             "formula": "values.severity * values.probability"
           },
-          "same-as": {
-            "choices": [
-              "fin-001",
-              "its-001",
-              "mnt-001",
-              "prd-001"
-            ]
-          },
+          "same-as": {},
           "severity": {},
           "status": {},
           "strategy": {
@@ -49381,14 +49323,7 @@
               "medium"
             ]
           },
-          "unit": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          }
+          "unit": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -49469,14 +49404,7 @@
           "consequence-fa": {},
           "description": {},
           "description-fa": {},
-          "entry": {
-            "choices": [
-              "fin-001",
-              "its-001",
-              "mnt-001",
-              "prd-001"
-            ]
-          },
+          "entry": {},
           "lesson": {},
           "lesson-fa": {},
           "loss": {},
@@ -49506,11 +49434,7 @@
       },
       "erm.finding": {
         "fields": {
-          "audit": {
-            "choices": [
-              "aud-001"
-            ]
-          },
+          "audit": {},
           "capa-ref": {},
           "due-on": {},
           "finding-class": {
@@ -49598,14 +49522,7 @@
           "title": {},
           "title-fa": {},
           "to-level": {},
-          "unit": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          }
+          "unit": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -49669,14 +49586,7 @@
               "up-good"
             ]
           },
-          "entry": {
-            "choices": [
-              "fin-001",
-              "its-001",
-              "mnt-001",
-              "prd-001"
-            ]
-          },
+          "entry": {},
           "indicator": {
             "choices": [
               "erm-01",
@@ -49716,14 +49626,7 @@
           "title": {},
           "title-fa": {},
           "tolerance": {},
-          "unit": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          },
+          "unit": {},
           "warning": {}
         },
         "read": {
@@ -49778,12 +49681,7 @@
       },
       "erm.kri-value": {
         "fields": {
-          "kri": {
-            "choices": [
-              "kri-01",
-              "kri-02"
-            ]
-          },
+          "kri": {},
           "period": {},
           "value": {},
           "verified": {
@@ -50058,14 +49956,7 @@
           "quarter": {},
           "reporter": {},
           "status": {},
-          "unit": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          }
+          "unit": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -50082,14 +49973,7 @@
             "unique": true
           },
           "level": {},
-          "parent": {
-            "choices": [
-              "rbs-1",
-              "rbs-2",
-              "rbs-3",
-              "rbs-4"
-            ]
-          },
+          "parent": {},
           "title": {},
           "title-fa": {}
         },
@@ -50213,14 +50097,7 @@
               "transfer"
             ]
           },
-          "unit": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          }
+          "unit": {}
         },
         "read": {
           "permission": "Erm.View"

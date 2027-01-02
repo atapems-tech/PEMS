@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2027-01-01
-- **Decided by:** Hamid Maleki (owner), 1 January 2027, in the plan of Sprint 3 (SCRUM-1573); the forms and names below follow from it
+- **Decided by:** Hamid Maleki (owner), 1 January 2027, in the plan of Sprint 3 (SCRUM-1573); the forms and names below follow from it. 2 January 2027: what a file may bring, one list of checks, one report, the way back after an update (SCRUM-1592 to 1594)
 - **Plan rows:** SCRUM-1585; used by SCRUM-1579, 276, 287, 278, 300, 1576, 1577, 1578, 1584, 189
 - **Sources:** SCRUM-1573 (decisions), SCRUM-1585 (tools), ADR-0003 (code-first database), ADR-0005 (licensing)
 
@@ -48,11 +48,13 @@ We build a version **once**, at its release, and keep it unchanged in the **libr
 | `oldestOrigin` | the oldest version that may go to this one in one step |
 | `changes` | short text in fa and en; the Jira keys |
 | `from` | only in an update file: the origin version and the SHA-256 of its list |
+| `decisions` | only in an update file made for one installation: what was chosen for each conflict it reported |
 | `definitions`, `dataSets` | only in a package of definitions or rows: what it brings |
 
 - The signature covers the whole list, never single files. A file that is missing, changed or not listed refuses the whole.
 - **The update file** `pems-<from>-<to>.pemsupdate` is a zip: the list of the target with `from`, and below `files/` only the files that are new or changed, whole. The list names **all** files of the target, so the new folder is checked completely.
 - A package that only brings rows or definitions is the same zip without program files.
+- **No data of users travels in a file.** An update brings the program, definitions and the rows of the product's own lists, nothing else: no row of another table, no upload, setting, secret or person. One list names what is the product's (`shipped-content.json`, read by `ShippedContent`); the tool of the supplier, the release and the client each refuse a file that has more.
 - One key of the supplier signs licences, versions, updates and packages (SCRUM-1596; until 2 January 2027 there were two). Each kind of file has its own prefix in what is signed, so none stands in for another. The trusted keys have names: an update signed with the old key may bring a new one.
 - An older version than the installed one is refused; only the way back goes back.
 
@@ -85,11 +87,28 @@ One setting names the data folder (`Data__Directory`); the single paths follow f
 | `refused`, `wentBack` | nothing of the update is left; the reason in plain words | |
 | `needsHelp` | the way back failed too: closed, with the steps to follow | |
 
-Users come in only after `done`, so a way back never loses their work. Without the right to restore a second database the trial is left out; the page says so before the start.
+Users come in only after `done`, so a way back by itself never loses their work.
+
+### Every check first, then one report
+
+- **All checks stand on one list and all of them run to the end**; a fault never hides the next. What could not be looked at because of another fault says so. An update begins only when every line is right.
+- **A conflict is a fault.** What only the client or only the product changed is merged as always. A part that both changed is a conflict: nothing is chosen for the client, nothing is left out in silence.
+- **The client sends one file**, the `.pemsreport`, also after an update that went back and after an installation that stopped. It holds versions, checks, faults with their technical lines, and each conflict with its three sides; no records, no values of them, no people, no passwords. Of rows only the names of the fields are told.
+- **The supplier answers with a file for this installation.** For each conflict the client's part, the product's or an edited one is chosen in the vendor tool; the choices stand in the signed list, and the version stays the same. A fault of the program is repaired in the next `PATCH`.
+- At the client all checks run again. A choice counts only while the client's part is still the one that was reported.
+
+### The way back after an update
+
+The page offers **Back to the version before** for 72 hours (`Updates:WayBackHours`), with the passkey and a notice to all users.
+
+- **Without a loss, the usual case.** A new version only adds to the database, so the version before opens it as it is. The trial proves it: after the new version ran on the copy, the version before starts on the same copy, and the result is kept. What was entered since the update stays.
+- **With a loss, only when that was not proved.** The page names how many records of each kind were added and changed since, asks clearly, makes a backup of now and brings back the one from before the update.
+- An older program opens a newer database only with the pass of this way back (`WayBackPass`), never by itself. It writes down which migrations stand; the next update runs none of them twice.
+- The backup from before, the folder of the version before and the backup of now stay at least as long as the button, whatever the rule for cleaning says.
 
 ### Safe database
 
-Migrations run at the start, once each, and never delete data: a table or column that goes is kept under another name or as a copy. A guard refuses a migration that deletes without that. An older program on a newer database changes nothing.
+Migrations run at the start, once each, and never delete data: a table or column that goes is kept under another name or as a copy. **A migration only adds**; a new column may be empty or has a default of the database, and what is no longer used goes one version later at the earliest. `tools/definitions/migrations.py` refuses anything else, or takes the reason in the file, and then that version has no easy way back. An older program on a newer database changes nothing.
 
 ### Tools, all free for commercial use
 
@@ -116,12 +135,13 @@ Migrations run at the start, once each, and never delete data: a table or column
 | Unpack over the running folder | a cut leaves half an installation; settings of the client are overwritten |
 | The program updates its own folder | its account could then write programs: one fault in the web part would own the server |
 | A way back of the files only | the older program does not fit the newer tables |
+| The older one of two conflicting parts wins by a rule | the client would lose work, or a repair, without being told |
 | Down migrations as the way back | they are not tried with real data; the backup is |
 
 ## Consequences
 
 - Good: what runs at a client is byte for byte what was tested; each state is known after a cut.
-- Cost: room for two versions and two copies of the database; the program is closed from `saved` to `done`.
+- Cost: a conflict needs an answer of the supplier before the update runs; room for two versions and two copies of the database; the program is closed from `saved` to `done`.
 - A signature of the Windows kind is not bought now: Windows shows "unknown publisher" at the installer.
 - In Docker the image is the version; the same list, trial, backup and way back of the database apply (SCRUM-191).
 - It replaces the text about the form of packages in guideline 04 section 7 and the steps of the release in `deploy/Build-Package.ps1` as they are rebuilt by SCRUM-287, 279 and 16.

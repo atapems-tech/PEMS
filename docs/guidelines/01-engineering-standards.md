@@ -54,10 +54,13 @@ Dependencies point inward.
 - **A new migration that loses or rewrites data says so** (`python tools/definitions/migrations.py`, in `score.py --ready`): dropping a table or a column, making one narrower or
   required, a required column without a default, deleting rows, an UPDATE without WHERE. In C# `// data-loss-approved: SCRUM-n why, and where the data went`; in a migration file of the
   definitions the field `dataLossApproved` with the same words. `TableFingerprints` proves the rest: the rows of each table and a checksum of each column before and after the update.
+- **A new migration only adds** (SCRUM-1592, the same check): a new column may be empty or has a default of the database; renaming, narrowing and taking away wait for the version after. So the version before still opens the
+  database and a client can go back for some days without a loss. Where it cannot be done: `// no-way-back: SCRUM-n why` in C#, `noWayBack` in a file of the definitions.
 - **Upgrade from every supported release**, at least the last two: `DatabaseUpgradePathSqlTests` upgrades each with data and compares it with a fresh install. A new release goes into `deploy/db/supported-releases.json` with its set of migrations (not only the last name) and its checksums.
 - **The migration chain** (`.github/workflows/migration-chain.yml`: empty install, then upgrade from `main`, on a real SQL Server) passes before a change goes to `staging` or `demo`. A failing migration is repaired by a new one.
 - Environments with real data take a backup (copy only) before each update and stop when it fails (`Database__BackupBeforeUpdate=true`); it is the way back. Take one yourself before you update a database with real data.
 - **A transaction you open runs inside the execution strategy** (`Database.CreateExecutionStrategy()`), because the program connects with retry on; in memory nobody sees the fault. Save with `acceptAllChangesOnSuccess: false` and accept after the commit. Prove it on SQL Server with retry on, like `RecordTransactionTests`.
+- **A migration may change the form of users' data and brings no records** (SCRUM-1594). Rows go only to the lists in `shipped-content.json`.
 - A step that writes starting rows can run again without harm. Value lists and starting rows are definitions (`seed` of a module), not seeders or migrations.
 - **Document numbers come from the numbering** of the model or `INumberingService`, by the administrator's pattern, in one atomic step; never `Count()+1`. A typed number counts only when the pattern allows it. Existing numbers never change; an import keeps the number of the source.
 - Read the key of a new row after the save, never before.

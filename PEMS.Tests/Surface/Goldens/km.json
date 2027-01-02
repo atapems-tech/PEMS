@@ -30572,11 +30572,7 @@
           "confirmed-by": {},
           "confirmed-on": {},
           "done": {},
-          "key-employee": {
-            "choices": [
-              "ke-demo-01"
-            ]
-          }
+          "key-employee": {}
         },
         "read": {
           "permission": "Knowledge.View"
@@ -30593,20 +30589,10 @@
             "numbering": "INT-{seq:3}",
             "unique": true
           },
-          "critical-item": {
-            "choices": [
-              "kn-demo-01",
-              "kn-demo-02",
-              "kn-demo-03"
-            ]
-          },
+          "critical-item": {},
           "interview-date": {},
           "interviewer": {},
-          "key-employee": {
-            "choices": [
-              "ke-demo-01"
-            ]
-          },
+          "key-employee": {},
           "outputs": {},
           "recording-consent": {},
           "status": {}
@@ -30710,18 +30696,8 @@
       },
       "km.key-knowledge": {
         "fields": {
-          "critical-item": {
-            "choices": [
-              "kn-demo-01",
-              "kn-demo-02",
-              "kn-demo-03"
-            ]
-          },
-          "key-employee": {
-            "choices": [
-              "ke-demo-01"
-            ]
-          },
+          "critical-item": {},
+          "key-employee": {},
           "note": {}
         },
         "read": {
@@ -30843,12 +30819,7 @@
       "km.lesson-score": {
         "fields": {
           "comment": {},
-          "lesson": {
-            "choices": [
-              "ll-demo-01",
-              "ll-demo-02"
-            ]
-          },
+          "lesson": {},
           "score": {}
         },
         "read": {
@@ -31244,12 +31215,7 @@
             ]
           },
           "score": {},
-          "suggestion": {
-            "choices": [
-              "sg-demo-01",
-              "sg-demo-02"
-            ]
-          }
+          "suggestion": {}
         },
         "read": {
           "permission": "Knowledge.SuggestionReview"
@@ -31283,11 +31249,7 @@
             "numbering": "KT-{seq:3}",
             "unique": true
           },
-          "key-employee": {
-            "choices": [
-              "ke-demo-01"
-            ]
-          },
+          "key-employee": {},
           "plan-status": {
             "choices": [
               "completed",

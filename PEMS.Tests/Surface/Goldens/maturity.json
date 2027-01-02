@@ -4429,9 +4429,6 @@
     "permission-set": [
       "maturity-access"
     ],
-    "reference-data": [
-      "maturity-reference-data"
-    ],
     "screen": [
       "maturity.assessment.detail",
       "maturity.assessment.form",
@@ -4537,11 +4534,7 @@
         "afterSave": "list",
         "fields": {
           "action": {},
-          "assessment": {
-            "choices": [
-              "km-demo-ma-01"
-            ]
-          },
+          "assessment": {},
           "current-level": {},
           "evidence": {},
           "sub-process": {},

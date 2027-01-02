@@ -42,10 +42,10 @@ and leaves SQL Server and Caddy alone. The Azure UAT deployment (`.github/workfl
 | `deploy/deploy.ps1` | the one Windows entry point (Preflight · Deploy · Status · Smoke · VerifyRuntime · Rollback · Backup · MigrationScript · Migrate · AdoptEnv · PrepareVolumes · SyncKit · Package) |
 | `deploy/Build-Package.ps1` | `dotnet publish` (linux-x64) → strips user data, dev/UAT settings, Windows-only DLLs → secret scan → `pems-list.unsigned.json` (SHA-256 per file) → archive + `.sha256` |
 | `deploy/Convert-EfScript.ps1` | makes EF-generated SQL runnable by `sqlcmd` (raw `UPDATE`/`CHECK` statements wrapped in `EXEC(N'…')`; see §5) |
-| `deploy/remote/pems-docker.sh` | VM-side controller (runs as the docker-group user, no root): preflight, adopt-env, prepare-volumes, build, deploy, rollback, db-backup, db-apply … |
+| `deploy/remote/pems-docker.sh` | VM-side controller (runs as the docker-group user, no root): preflight, adopt-env, prepare-volumes, build, trial, deploy, rollback, db-backup, db-apply … |
 | `deploy/docker/Dockerfile.release` | **offline** release image: new publish output laid over the existing base image `pems-web:0fc34ab` (identity-checked by image ID), Linux OCR wiring |
 | `deploy/docker/compose.pems-web.yml` | Compose file for `pems-web` only: external volumes/network, env file, healthcheck, `restart: unless-stopped` |
-| `deploy/tests/test-pems-docker.sh` + `fakes/` | 74 mock-based checks (fake docker/curl/df); also run by `PEMS.Tests` (`LinuxDeploymentArtifactsTests`) and on the VM itself |
+| `deploy/tests/test-pems-docker.sh` + `fakes/` | 77 mock-based checks (fake docker/curl/df); also run by `PEMS.Tests` (`LinuxDeploymentArtifactsTests`) and on the VM itself |
 | `tools/PemsLinuxProbe` | diagnostic probe run inside the release image: real OCR extraction, DataProtection decrypt, and what the licence sees of the VM (prints success/failure and names only) |
 
 Hard guarantees (enforced in code and tests): no `compose down`, no `-v`, no prune/rm/rmi/volume removal, no database change during deploy, no secret printed or placed on a

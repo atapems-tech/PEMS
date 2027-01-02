@@ -132,7 +132,7 @@ At first start (before any user exists) the product creates:
 | `fp_enrol` | the signal hashes recorded at enrolment (for the request) |
 | `state` | last computed licence state (section 7.2) |
 | `restore_flags` | `restore_suspected`, `restore_reactivation_pending` |
-| `eula` | accepted version, UTC time, administrator id (EULA acceptance record required by #120) |
+| `eula` | not used: the version of the agreement and the time it was accepted stand in the settings of the installation (`Agreement:Version`, `Agreement:AcceptedUtc`), written by the installer |
 | `sig` | install-key signature over the canonical bytes of all fields above (`PEMS-SEAL-V1\n` prefix) |
 
 The record is **signed** with the install key (proves it was produced by this install and not edited) and written to independent stores:
@@ -262,7 +262,7 @@ Payload (all times UTC ISO-8601, all hashes base64url):
 | `reason` | free text, optional, length capped, no personal data |
 | `customer.customer_ref`, `order_ref` | empty in a request of the product: the vendor chooses the client, or the ledger knows it from the installation |
 | `seal.counter`, `audit_head` | the vendor-witness values (section 4.4) |
-| `eula` | the accepted version and time (from the seal) |
+| `eula` | not sent; the page of the licence shows when the agreement was accepted |
 
 **The key to copy** is the same request as one line: `format.version.algorithm.key_id.payload.signature`. The vendor tool reads both, also when a mail program broke the line. The request stays the same until a licence for it is installed; the program chooses its kind from the state (no licence: `activation`; other hardware: `transfer`; after a restore: `restore`; a changed signal: `refresh`; else `renewal`).
 
@@ -334,7 +334,7 @@ Everything below is browser UI (C9); the CLI is optional.
 - **One way for everything:** copy the key, send it, upload the file. A renewal, another plan and another server go the same way. After the upload the program is open at once.
 - **Upload pipeline:** size and type check; parse; verify signature; check nonce / request_hash against a **pending request** stored in the DB (so a licence for an old request cannot be replayed); check install match; fingerprint tolerance; `supersedes`; write seal; append event; apply state; the next request finds the program open, without a restart.
 - **First run** (#109, #169): the step "Licence" shows the same key and the same upload button. It can be left for later, and the key stays the same.
-- **EULA step:** the legally approved EULA (#120) is shown at install; acceptance is recorded in the seal (`eula` field) and sent in every request.
+- **EULA step:** the installer shows the agreement (`PEMS.Web/wwwroot/agreement`) and goes on only when it is accepted; `Agreement.cs` keeps its version and the time in the settings of the installation.
 
 ## 7. Verification points and failure behaviour (#103, #110)
 
@@ -449,7 +449,7 @@ sequenceDiagram
     participant F as Seal stores (DB, file, TPM)
     participant W as Vendor channel (portal, e-mail, media)
     participant V as Vendor tool (owner computer)
-    A->>P: open product (fresh install), accept EULA
+    A->>P: open product (fresh install; the agreement was accepted in the installer)
     P->>F: create Install ID, install key, seal v1, counter=1
     P-->>A: ActivationRequired, licence page only (allowlist)
     A->>P: Request activation (customer ref, order ref)
@@ -556,7 +556,7 @@ Rows #98-#106 each appear: #98 (3), #99 (4.1-4.3), #100 (5.2), #101 (5.3-5.4), #
 
 ### 11.1 Open risks and their contractual answers
 
-The EULA (#120) is the Persian and English text in `deploy/installer/agreement.*.txt`. This table gives the **technical requirement for each clause**, not legal wording.
+The EULA (#120) is the Persian and English text in `PEMS.Web/wwwroot/agreement`. This table gives the **technical requirement for each clause**, not legal wording.
 
 | Id | Open risk | Why the design cannot close it | EULA clause required (E-id) |
 |---|---|---|---|
@@ -637,7 +637,6 @@ Deviations from the sections above, all small: the install-seal pending-request 
 
 1. TPM-backed install key and TPM NV counter (design 4.3, 4.4); today the Windows key is a non-exportable CNG software key and the Linux key a mode-0600 file.
 2. Calibration of signal weights and the 0.60 threshold on real hardware, and the per-hypervisor clone matrix (Q2, 3.5).
-3. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
 4. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
 6. Signing-key ceremony and the real public key in `trusted-keys.json` (#107).
 7. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.

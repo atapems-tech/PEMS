@@ -60,6 +60,13 @@ Staging and demo are not part of this: they are merged only when the owner says 
 - `oldestOrigin` in the list is the oldest version that may go to this one in one step. It is the oldest `version` in `deploy/db/supported-releases.json`, so it goes up only when the upgrade from it is no longer tested. An older installation goes over the version in between.
 - An older version over a newer one is refused. Only the way back of an update goes back, with the backup.
 
-## 5. Parts that come later
+## 5. What an update may bring, and how it ends
+
+- **Program, definitions and rows of the product's own lists, nothing else.** The list is `shipped-content.json`; a new list of the product is added there, a table of users never. The release stops when a file has more.
+- **A migration only adds** ([chapter 01](01-engineering-standards.md)), so that the version before still opens the database. Taking away comes one version later at the earliest.
+- **Nothing is ignored or settled by itself.** A failed check or a conflict stops the update before anything changed, and the client sends the `.pemsreport`. Choose in the vendor tool (*Reports*), make the file for this installation (*Updates*); its version stays. A fault of the program needs the next `PATCH`.
+- **The way back stays open 72 hours** (`Updates:WayBackHours`) on the page of the update. Ask a client to work with the new version in that time.
+
+## 6. Parts that come later
 
 A list names its parts with a kind. Today these are `core` and `module`. A separate front end (`front`), files on a network of their own (`static`) or an interface (`api`) is one more kind in the same list: own version, the core versions it fits, own files. The rules of this page hold for it unchanged, so nothing here assumes that all parts lie in one folder or are updated on one day.

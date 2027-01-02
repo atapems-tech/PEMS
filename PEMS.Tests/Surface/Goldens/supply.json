@@ -41361,13 +41361,7 @@
           "letter-date": {},
           "minutes": {},
           "reasons": {},
-          "route": {
-            "choices": [
-              "demo-rt-1",
-              "demo-rt-2",
-              "demo-rt-3"
-            ]
-          },
+          "route": {},
           "signed-letter": {},
           "status": {},
           "winner-vendor-id": {}
@@ -42336,17 +42330,8 @@
           "estimated-value": {},
           "item": {},
           "need-date": {},
-          "package": {
-            "choices": [
-              "demo-pk-1",
-              "demo-pk-2"
-            ]
-          },
-          "plan": {
-            "choices": [
-              "demo-ap-1"
-            ]
-          },
+          "package": {},
+          "plan": {},
           "priority": {
             "default": 2
           },
@@ -42512,13 +42497,7 @@
           "issuer": {},
           "note": {},
           "purchase-order-id": {},
-          "route": {
-            "choices": [
-              "demo-rt-1",
-              "demo-rt-2",
-              "demo-rt-3"
-            ]
-          },
+          "route": {},
           "state": {
             "choices": [
               "a",
@@ -42853,13 +42832,7 @@
           "members": {},
           "notes": {},
           "opening-date": {},
-          "route": {
-            "choices": [
-              "demo-rt-1",
-              "demo-rt-2",
-              "demo-rt-3"
-            ]
-          },
+          "route": {},
           "secretary": {
             "default": "$user"
           },
@@ -42890,11 +42863,7 @@
           "owner": {
             "default": "$user"
           },
-          "plan": {
-            "choices": [
-              "demo-ap-1"
-            ]
-          },
+          "plan": {},
           "planned-start": {
             "formula": "addDays(values['need-date'], 0 - values['lead-time-days'] - coalesce(values['safety-margin-days'], 0))"
           },

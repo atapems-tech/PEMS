@@ -153,6 +153,10 @@
                   "en": "Before an update",
                   "fa": "پیش از به‌روزرسانی"
                 },
+                "BeforeWayBack": {
+                  "en": "Before going back to the version before",
+                  "fa": "پیش از بازگشت به نسخهٔ پیشین"
+                },
                 "Planned": {
                   "en": "Daily",
                   "fa": "روزانه"

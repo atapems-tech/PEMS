@@ -165,7 +165,7 @@ A module is **only definitions**: `PEMS.Persistence/Definitions/System/module/co
 |---|---|---|
 | A table of records | a `model` | own table `[module].[slug]`, or an old table by `storage.adopt` |
 | A value list | a model, its rows in `seed` of the module | rows with a stable key; the customer's rows are never touched |
-| Sample rows | `seed` with `sample: true` | invented; applied when `Definitions:Samples:Apply` is on |
+| Sample rows | `Definitions/Samples/<module>.json`, lists with `sample: true` | invented; applied when `Definitions:Samples:Apply` is on; no release holds them |
 | A list, detail page, dashboard of one model | `list`, `detail`, `views` of the model | over several models: a screen |
 | A form | `form` of the model it saves | fields, checks, messages, steps |
 | A read | `rows` or `reads` of the entry; `sources` of the model for several | rights, paging, search and sort are the engine's |

@@ -53655,13 +53655,7 @@
           "period": {},
           "score-pct": {},
           "survey-ref": {},
-          "value": {
-            "choices": [
-              "v1",
-              "v2",
-              "v3"
-            ]
-          }
+          "value": {}
         },
         "read": {
           "permission": "productivity.adherence.read"
@@ -53815,13 +53809,7 @@
           "display-order": {},
           "statement": {},
           "statement-fa": {},
-          "value": {
-            "choices": [
-              "v1",
-              "v2",
-              "v3"
-            ]
-          }
+          "value": {}
         },
         "read": {
           "permission": "productivity.behaviour-code.read"
@@ -53894,11 +53882,7 @@
             "unique": true
           },
           "description": {},
-          "project": {
-            "choices": [
-              "demo-bp-001"
-            ]
-          },
+          "project": {},
           "recorded-date": {
             "default": "$now"
           },
@@ -53985,12 +53969,7 @@
       "productivity.finding": {
         "afterSave": "list",
         "fields": {
-          "assessment": {
-            "choices": [
-              "demo-ea-001",
-              "demo-ea-002"
-            ]
-          },
+          "assessment": {},
           "code": {
             "numbering": "OFI-{seq:3}",
             "unique": true
@@ -54050,11 +54029,7 @@
           "input-date": {
             "default": "$now"
           },
-          "project": {
-            "choices": [
-              "demo-bp-001"
-            ]
-          },
+          "project": {},
           "reason": {},
           "source-choice": {
             "choices": [
@@ -54133,11 +54108,7 @@
           "baseline": {},
           "current": {},
           "indicator-name": {},
-          "program": {
-            "choices": [
-              "demo-tp-01"
-            ]
-          },
+          "program": {},
           "strategic-link": {},
           "target": {}
         },
@@ -54169,11 +54140,7 @@
           },
           "output": {},
           "owner": {},
-          "program": {
-            "choices": [
-              "demo-tp-01"
-            ]
-          },
+          "program": {},
           "step-status": {
             "choices": [
               "cancelled",
@@ -54216,12 +54183,7 @@
             "formula": "diffDays(values['actual-end'], values['target-date'])"
           },
           "indicator-name": {},
-          "input": {
-            "choices": [
-              "demo-in-001",
-              "demo-in-002"
-            ]
-          },
+          "input": {},
           "leader": {
             "default": "$user"
           },
@@ -54283,11 +54245,7 @@
         "afterSave": "list",
         "fields": {
           "member": {},
-          "project": {
-            "choices": [
-              "demo-bp-001"
-            ]
-          },
+          "project": {},
           "role": {},
           "tool-choice": {
             "choices": [
@@ -54317,11 +54275,7 @@
           "activity": {},
           "end-date": {},
           "owner": {},
-          "project": {
-            "choices": [
-              "demo-bp-001"
-            ]
-          },
+          "project": {},
           "start-date": {},
           "step-status": {
             "choices": [
@@ -54369,11 +54323,7 @@
             "formulaSettings": "productivity.settings"
           },
           "people": {},
-          "program": {
-            "choices": [
-              "demo-tp-01"
-            ]
-          },
+          "program": {},
           "reinforcement": {}
         },
         "read": {
@@ -54400,11 +54350,7 @@
           },
           "due-date": {},
           "owner": {},
-          "readiness": {
-            "choices": [
-              "demo-rd-01"
-            ]
-          },
+          "readiness": {},
           "step-status": {
             "choices": [
               "cancelled",
@@ -54528,11 +54474,7 @@
           "payback-months": {
             "formula": "if(values.adjusted > 0, round(coalesce(values['one-off-cost'], 0) / (values.adjusted / 12), 1), 0)"
           },
-          "project": {
-            "choices": [
-              "demo-bp-001"
-            ]
-          },
+          "project": {},
           "saving-type": {
             "choices": [
               "avoided",
@@ -54632,11 +54574,7 @@
           "action": {},
           "due-date": {},
           "owner": {},
-          "project": {
-            "choices": [
-              "demo-bp-001"
-            ]
-          },
+          "project": {},
           "step-status": {
             "choices": [
               "cancelled",
