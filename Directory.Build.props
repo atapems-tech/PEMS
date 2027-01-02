@@ -4,7 +4,7 @@
        not change, so each deploy would re-upload them all. Leaving the revision out keeps unchanged assemblies byte-identical. -->
   <!-- The version of the product, YYYY.M.PATCH: the one place (plan/adr/0018). -->
   <PropertyGroup>
-    <Version>2027.1.0</Version>
+    <Version>2027.1.1</Version>
   </PropertyGroup>
 
   <PropertyGroup>
