@@ -343,7 +343,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task A_parent_is_there_as_a_container_and_missing_when_it_is_only_a_draft_outside_the_set()
     {
         var e = world.NewEditor();
-        Assert.Null(await e.Store.GetPublishedAsync("module", "production"));   // a module without settings is not served as itself
+        Assert.Null(await e.Store.GetPublishedAsync("module", "imports"));   // a module without settings is not served as itself
         var title = """{"en":"New","fa":"نو"}""";
         async Task<int> Create(string kind, string key, string payload)
         {
@@ -352,11 +352,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             return made.Value!.Summary.Id;
         }
         const string fields = """{"fields":[{"slug":"code","type":"text","title":{"en":"Code","fa":"کد"},"maxLength":20}]}""";
-        var held = await Create("model", "production.draft-parent", fields);
+        var held = await Create("model", "imports.draft-parent", fields);
         var orphan = await Create("model", "draft-module.thing", fields);
         var module = await Create("module", "draft-module", """{"module":{"enabled":true}}""");
 
-        Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("model", "production.draft-parent")])).Findings));
+        Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("model", "imports.draft-parent")])).Findings));
         Assert.Contains(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("model", "draft-module.thing")])).Findings), b => b.Contains("draft-module", StringComparison.Ordinal));
         Assert.Empty(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "draft-module"), ShippedPackageWorld.Item("model", "draft-module.thing")])).Findings));
         await ShippedPackageWorld.DiscardAsync(e, held, orphan, module);
@@ -373,7 +373,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        var (check, blocked) = await CheckAsync("module", "production", null);
+        var (check, blocked) = await CheckAsync("module", "imports", null);
         Assert.Empty(blocked);
         Assert.Empty(check.Models);
         Assert.Empty(check.Modules);

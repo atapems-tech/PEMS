@@ -32,12 +32,12 @@ public class LicensedModulesTests
         var modules = new ModuleSwitch { Unlicensed = () => LicensedModules.Missing(state.Current) };
         state.Set(Licence(LicenseState.Active, "quality"));
         await modules.RefreshAsync(ShippedFiles.Store);
-        Assert.True(modules.IsDisabledPath("/api/v1/supply/award"));
+        Assert.True(modules.IsDisabledPath("/api/v1/moc/request"));
         Assert.False(modules.IsDisabledPath("/quality"));
 
-        state.Set(Licence(LicenseState.Active, "quality", "supply"));
+        state.Set(Licence(LicenseState.Active, "quality", "moc"));
         modules.Changed();
         await modules.RefreshAsync(ShippedFiles.Store);
-        Assert.False(modules.IsDisabledPath("/api/v1/supply/award"));
+        Assert.False(modules.IsDisabledPath("/api/v1/moc/request"));
     }
 }
