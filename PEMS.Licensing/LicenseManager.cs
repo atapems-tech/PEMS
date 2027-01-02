@@ -52,6 +52,19 @@ public sealed class LicenseManager
         finally { _gate.Release(); }
     }
 
+    /// <summary>The own page restores a backup now. The seal is told before, so the older database raises no alarm at the next start (design 4.4); a seal that
+    /// is not in order stays as it is.</summary>
+    public async Task ExpectRestoreAsync(string backup, CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            if (await _seal.LoadAsync(ct) is { Record: { } record, Status: SealStatus.Ok or SealStatus.Repaired } check)
+                await _seal.UpdateAsync(record, r => r with { RestoreExpected = true }, check.Licence, "restore_by_page", backup, ct);
+        }
+        finally { _gate.Release(); }
+    }
+
     private async Task<LicenseStatus> CheckCoreAsync(CheckReason reason, CancellationToken ct, bool mutate = true)
     {
         var fingerprint = FingerprintCollector.Collect(_signals());

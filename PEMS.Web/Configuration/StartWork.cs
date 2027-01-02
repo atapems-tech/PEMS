@@ -1,3 +1,4 @@
+using PEMS.Licensing;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
 using PEMS.Web.Licensing;
@@ -82,6 +83,8 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
         start.Restores();
         await Task.Delay(LastAnswers);
         await StopServicesAsync(CancellationToken.None);
+        try { await services.GetRequiredService<LicenseManager>().ExpectRestoreAsync(backup); }
+        catch (Exception ex) { log.LogError(ex, "The licence could not be told about the restore; the page of the licence may ask for a new one."); }
         StartAgain(await services.GetRequiredService<BackupStore>().RestoreAsync(backup, by));
     }
 

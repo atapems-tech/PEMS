@@ -64,6 +64,29 @@ public class SealTests
         Assert.Equal(r.Counter, check.Record!.Counter);   // the greater counter wins
     }
 
+    [Theory]
+    [InlineData(true)]    // a backup of this installation
+    [InlineData(false)]   // one of another server, or from before there was a seal
+    public async Task A_restore_by_the_own_page_raises_no_alarm_and_the_next_one_by_hand_does(bool own)
+    {
+        var (i, record) = await NewSeal();
+        using var _ = i;
+        var (other, _) = await NewSeal();
+        using var _1 = other;
+        var backup = own ? i.Db.Content : other.Db.Content;
+        for (var n = 0; n < 4; n++) record = await i.Seal.RecordStartAsync(record, i.Time.GetUtcNow(), "licence", "start");
+
+        await i.Manager.ExpectRestoreAsync("backup-1");
+        i.Db.Content = backup;
+        var check = await i.Seal.LoadAsync();
+        Assert.Equal((SealStatus.Repaired, record.Counter, "licence"), (check.Status, check.Record!.Counter, check.Licence));
+
+        for (var n = 0; n < 2; n++) check = check with { Record = await i.Seal.RecordStartAsync(check.Record!, i.Time.GetUtcNow(), "licence", "start") };
+        Assert.Equal(SealStatus.Ok, (await i.Seal.LoadAsync()).Status);
+        i.Db.Content = backup;
+        Assert.Equal(own ? SealStatus.RestoreSuspected : SealStatus.Invalid, (await i.Seal.LoadAsync()).Status);
+    }
+
     [Fact]
     public async Task File_restored_from_an_old_copy_is_a_suspected_restore()
     {
