@@ -47,6 +47,28 @@ public sealed class ProgramUpdatesTests : IDisposable
         Assert.True(updates.Begins("admin"));
     }
 
+    [Fact]
+    public void An_update_that_is_over_is_kept_once_and_its_file_goes()   // SCRUM-291
+    {
+        var updates = Of("2027.1.0");
+        Stands(UpdateStage.Tried);
+        File.WriteAllText(updates.FileOf(updates.Now!), "update");
+        updates.Close();
+        Assert.Empty(updates.Ended);   // it is not over
+
+        Assert.True(updates.Goes(UpdateStage.Tried, UpdateStage.Refused, "GivenUp"));
+        var file = updates.FileOf(updates.Now!);
+        updates.Close();
+        Assert.False(File.Exists(file));
+        updates.Close();
+        var kept = Assert.Single(Of("2027.1.0").Ended);
+        Assert.Equal((UpdateStage.Refused, "GivenUp", "2027.2.0"), (kept.Result, kept.Fault, kept.To));
+
+        File.WriteAllText(file, "update");   // a cut before the file went
+        updates.Close();
+        Assert.Single(updates.Ended);
+    }
+
     [Theory]
     [InlineData("2027.3.0", "2027.1.0", null, null, null)]
     [InlineData("2027.1.0", "2026.9.0", null, "Older", "2027.1.0")]

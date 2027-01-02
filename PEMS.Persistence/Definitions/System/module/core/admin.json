@@ -1610,6 +1610,7 @@
                     "id": "actions",
                     "blocks": [
                       { "href": "/updates", "text": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" } },
+                      { "href": "/p/installed-versions", "text": { "en": "Versions and updates", "fa": "نسخه‌ها و به‌روزرسانی‌ها" } },
                       { "href": "/server-settings", "text": { "en": "Settings of the server", "fa": "تنظیمات سرور" } },
                       { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }
                     ]
@@ -1663,6 +1664,71 @@
           },
           "sources": {
             "server-checks": { "description": { "en": "The checks of the server, made when they are opened", "fa": "بررسی‌های سرور، هنگام باز کردن صفحه" }, "provider": "server-checks" }
+          }
+        }
+      },
+      "admin.installed-versions": {
+        "title": { "en": "Versions and updates", "fa": "نسخه‌ها و به‌روزرسانی‌ها" },
+        "description": {
+          "en": "The version of the program and of each module, and what was installed here with its result",
+          "fa": "نسخهٔ برنامه و هر ماژول، و آنچه اینجا نصب شده با نتیجهٔ آن"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "installed-versions" },
+          "pages": {
+            "installed-versions": {
+              "layout": "detail-page",
+              "permission": "core.database-update-run.read",
+              "parts": {
+                "header": [
+                  {
+                    "id": "actions",
+                    "blocks": [
+                      { "href": "/updates", "text": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" } },
+                      { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }
+                    ]
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "versions",
+                    "component": "table",
+                    "view": {
+                      "id": "installed-versions",
+                      "title": { "en": "Installed", "fa": "نصب‌شده" },
+                      "columns": [
+                        { "key": "name", "header": { "en": "Part", "fa": "بخش" } },
+                        { "key": "version", "header": { "en": "Version", "fa": "نسخه" } },
+                        { "key": "changes", "header": { "en": "What is new", "fa": "تازه‌ها" } }
+                      ]
+                    },
+                    "bindings": { "fill": { "source": "/d/installed-versions", "into": "rows", "top": 200 } }
+                  },
+                  {
+                    "id": "history",
+                    "component": "table",
+                    "view": {
+                      "id": "update-history",
+                      "title": { "en": "Updates and packages", "fa": "به‌روزرسانی‌ها و بسته‌ها" },
+                      "columns": [
+                        { "key": "at", "header": { "en": "When", "fa": "زمان" } },
+                        { "key": "what", "header": { "en": "What", "fa": "چه چیزی" } },
+                        { "key": "from", "header": { "en": "From", "fa": "از نسخهٔ" } },
+                        { "key": "to", "header": { "en": "Version", "fa": "نسخه" } },
+                        { "key": "result", "header": { "en": "Result", "fa": "نتیجه" } },
+                        { "key": "why", "header": { "en": "Note", "fa": "توضیح" } },
+                        { "key": "by", "header": { "en": "By", "fa": "توسط" } }
+                      ]
+                    },
+                    "bindings": { "fill": { "source": "/d/update-history", "into": "rows", "top": 200 } }
+                  }
+                ]
+              }
+            }
+          },
+          "sources": {
+            "installed-versions": { "description": { "en": "The program and its modules with their versions", "fa": "برنامه و ماژول‌های آن با نسخه‌هایشان" }, "provider": "installed-versions" },
+            "update-history": { "description": { "en": "What was installed here, the newest first", "fa": "آنچه اینجا نصب شده، تازه‌ترین در ابتدا" }, "provider": "update-history" }
           }
         }
       },

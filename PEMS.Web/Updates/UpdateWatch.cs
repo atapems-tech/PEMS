@@ -44,7 +44,7 @@ public sealed class UpdateWatch(ProgramUpdates updates, LicenseManager licence, 
             case UpdateStage.Checked when DateTime.UtcNow - state.SinceUtc > MostWait: updates.Goes(UpdateStage.Checked, UpdateStage.Refused, "NoUpdater"); break;
             case UpdateStage.Tried when state.StartAtUtc is { } at && DateTime.UtcNow - at > MostDelay: updates.Plan(null, null); break;
             case UpdateStage.Tried when state.StartAtUtc <= DateTime.UtcNow: start.AskUpdate(); break;
-            case UpdateStage.Done or UpdateStage.Refused or UpdateStage.WentBack: File.Delete(updates.FileOf(state)); break;
+            case UpdateStage.Done or UpdateStage.Refused or UpdateStage.WentBack: updates.Close(); break;
         }
     }
 
