@@ -3,6 +3,7 @@ using PEMS.Licensing.Formats;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
 using PEMS.Shared.Updates;
+using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Configuration;
 using PEMS.Web.Updates;
@@ -67,6 +68,30 @@ public sealed class ProgramUpdatesTests : IDisposable
         File.WriteAllText(file, "update");   // a cut before the file went
         updates.Close();
         Assert.Single(updates.Ended);
+    }
+
+    [Theory]   // SCRUM-1591
+    [InlineData("en", UpdateStage.Done, "4:05 minutes", "548 tables with 24,752 rows")]
+    [InlineData("fa", UpdateStage.WentBack, "۴:۰۵ دقیقه", "548 جدول با 24,752 سطر")]
+    public async Task The_page_says_how_long_a_step_goes_on_and_closes_with_a_report(string culture, UpdateStage end, string closed, string compared)
+    {
+        var updates = Of("2027.1.0");
+        Directory.CreateDirectory(updates.Program);
+        File.WriteAllText(Path.Combine(_root, "program", InstalledNames.Record), "");
+        var licence = new PEMS.Licensing.LicenseManager(new(false, "", 24, 24, 5, 30, 24, "", "", ""), null!, null!, null!, null!);
+        async Task<string> Page() => CodePagesRig.Html(await CodePagesRig.In(culture, () => new PEMS.Web.Controllers.UpdatesController(updates, licence, CodePagesRig.Pages(),
+            NullLogger<PEMS.Web.Controllers.UpdatesController>.Instance) { ControllerContext = new() { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() } }.Index()));
+
+        var begun = DateTime.UtcNow.AddMinutes(-10);
+        var state = new UpdateState { File = "u.pemsupdate", From = "2027.1.0", To = "2027.2.0", By = "admin", Backup = "20270102-060624291" }
+            .Goes(UpdateStage.Uploaded, begun).Goes(UpdateStage.Checked, DateTime.UtcNow.AddSeconds(-65));
+        States.Write(state);
+        Assert.Contains(culture == "en" ? "1:05 minutes so far" : "تاکنون ۱:۰۵ دقیقه", await Page());
+
+        File.WriteAllText(updates.TrialFile, System.Text.Json.JsonSerializer.Serialize(new TrialResult(TrialState.Passed, DefaultTexts.Text("update.trial.passed"), [], 548, 24752), PemsJson.Options));
+        States.Write((state.Goes(UpdateStage.Tried, begun.AddMinutes(2)) with { StartAtUtc = begun.AddMinutes(3) }).Goes(UpdateStage.Saved, begun.AddMinutes(4)).Goes(end, begun.AddMinutes(3).AddSeconds(245)));
+        var page = await Page();
+        Assert.All(new[] { closed, compared, "20270102-060624291", "2027.2.0" }, text => Assert.Contains(text, page));
     }
 
     [Theory]

@@ -2379,6 +2379,25 @@
                     "visible": "params.lines != ''"
                   },
                   {
+                    "id": "report",
+                    "component": "record-view",
+                    "settings": { "css": "mb-3" },
+                    "inputs": {
+                      "fields": [
+                        { "key": "result", "label": { "en": "Result", "fa": "نتیجه" }, "wide": true },
+                        { "key": "from", "label": { "en": "From version", "fa": "از نسخهٔ" }, "mono": true },
+                        { "key": "to", "label": { "en": "To version", "fa": "به نسخهٔ" }, "mono": true },
+                        { "key": "at", "label": { "en": "Ended", "fa": "پایان" } },
+                        { "key": "by", "label": { "en": "Begun by", "fa": "آغازکننده" } },
+                        { "key": "tried", "label": { "en": "Check and trial took", "fa": "مدت بررسی و آزمایش" } },
+                        { "key": "closed", "label": { "en": "PEMS was closed for", "fa": "مدت بسته بودن PEMS" } },
+                        { "key": "backup", "label": { "en": "Backup made before it", "fa": "پشتیبانِ پیش از آن" }, "mono": true },
+                        { "key": "compared", "label": { "en": "What was compared", "fa": "آنچه مقایسه شد" }, "wide": true }
+                      ]
+                    },
+                    "visible": "params.ended != ''"
+                  },
+                  {
                     "id": "steps",
                     "component": "stepper",
                     "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the update", "fa": "مرحله‌های به‌روزرسانی" }, "steps": [] }

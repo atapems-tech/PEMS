@@ -1,29 +1,58 @@
 using System.Text;
 using PEMS.Domain.Common;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Installing;
 
-/// <summary>What an installation did, for the person who watches and for the log file; a secret of the answers is never in it.</summary>
-public sealed class InstallLog(TextWriter screen, IEnumerable<string> secrets)
+/// <summary>A reason to stop that the person in front of the installer reads in their language.</summary>
+public sealed class InstallStop(TranslatableText told) : Exception(DefaultTexts.In(told, "en"))
+{
+    public InstallStop(string text, params object?[] with) : this(DefaultTexts.Format(text, with)) { }
+
+    public TranslatableText Told => told;
+
+    public static TranslatableText Of(Exception ex) => ex is InstallStop stop ? stop.Told : TranslatableText.Literal(ex.Message);
+}
+
+/// <summary>What an installation does, for the person who watches, in their language, and in English for the log file, which has each line at once. A secret of
+/// the answers is never in it.</summary>
+/// <param name="folder">Where install.log belongs; until the folder is there, and when it never comes, the lines go to the temporary files at the end.</param>
+public sealed class InstallLog(TextWriter screen, IEnumerable<string> secrets, string? folder = null, string language = "en")
 {
     private readonly string[] _secrets = [.. secrets.Where(s => s.Length > 0)];
-    private readonly StringBuilder _all = new();
+    private readonly StringBuilder _waiting = new();
 
-    public void Say(string line)
+    private string Place => Path.Combine(Directory.Exists(folder) ? folder : Path.GetTempPath(), "install.log");
+
+    /// <summary>The step that is going on, or that stopped.</summary>
+    public TranslatableText? Step { get; private set; }
+
+    public void Begins(int step, int of, TranslatableText what) => Say(Step = DefaultTexts.Format("install.step", step, of, what));
+
+    public void Say(string text, params object?[] with) => Say(DefaultTexts.Format(text, with));
+
+    public void Say(TranslatableText told)
     {
-        foreach (var secret in _secrets) line = line.Replace(secret, "***", StringComparison.Ordinal);
-        screen.WriteLine(line);
-        _all.AppendLine($"{Clock.Now:yyyy-MM-dd HH:mm:ss} {line}");
+        Show(told);
+        _waiting.AppendLine($"{Clock.Now:yyyy-MM-dd HH:mm:ss} {In(told, "en")}");
+        if (Directory.Exists(folder)) Keep();
     }
 
-    /// <summary>Only for the person who watches.</summary>
-    public void Show(string line) => screen.WriteLine(line);
+    /// <summary>Only for the person who watches. A Persian line says that it reads from the right, or a path in it would stand at the wrong end.</summary>
+    public void Show(TranslatableText told) => screen.WriteLine((language == "fa" ? "\u202B" : "") + In(told, language));
 
-    /// <summary>Adds the lines to install.log of the folder, or of the temporary files while the folder is not there.</summary>
-    public string Keep(string? folder)
+    /// <summary>The text as this person reads it.</summary>
+    public string In(TranslatableText told) => In(told, language);
+
+    /// <summary>Writes what waits to install.log and says where that is.</summary>
+    public string Keep()
     {
-        var file = Path.Combine(Directory.Exists(folder) ? folder : Path.GetTempPath(), "install.log");
-        File.AppendAllText(file, _all.ToString());
+        var file = Place;
+        File.AppendAllText(file, _waiting.ToString());
+        _waiting.Clear();
         return file;
     }
+
+    private string In(TranslatableText told, string language)
+        => _secrets.Aggregate(DefaultTexts.In(told, language), (line, secret) => line.Replace(secret, "***", StringComparison.Ordinal));
 }

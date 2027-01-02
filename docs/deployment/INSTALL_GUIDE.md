@@ -9,7 +9,7 @@ Without the installer, the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md)
 the database at once, and before anything is changed the whole server is checked. Then it copies the program to `versions\<version>`, makes the Windows service
 `PEMS` with an account of its own (`NT SERVICE\PEMS`), gives this account the data folder and nobody else, opens the port when you want it, starts the program
 and waits until it is ready. A second, small service, `PEMS-Updater`, runs as Windows itself: it alone may write the program folder, puts a signed new version
-beside the running one, changes over, and changes back when the new one does not start. It knows no database. The last page shows the setup code for the first administrator. When a step fails, the steps before it are taken back.
+beside the running one, changes over, and changes back when the new one does not start. It knows no database. Each step is shown with its number while it works, and the last page is a report: the address, the folders, the log and the setup code for the first administrator, or, when it stopped, the reason, how the server stands and what to do next. When a step fails, the steps before it are taken back.
 
 | Question | Good to know |
 |---|---|

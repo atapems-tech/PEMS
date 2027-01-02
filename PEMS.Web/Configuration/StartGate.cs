@@ -2,7 +2,9 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using PEMS.Application.Common;
+using PEMS.Domain.Common;
 using PEMS.Shared.Configuration;
+using PEMS.UI;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
 using PEMS.Web.Definitions;
@@ -67,6 +69,9 @@ public static class StartGate
         ["steps"] = new { steps = Steps(now) },
     };
 
+    /// <summary>The sign of life of a step that is going on; the page that shows it comes again by itself.</summary>
+    public static TranslatableText SoFar(DateTime sinceUtc) => DefaultTexts.Format("start.soFar", PemsDates.Length(Clock.UtcNow - sinceUtc));
+
     private static List<Step> Steps(ProgramStart.Step now)
     {
         if (now.State is StartState.Stopped or StartState.Restoring) return [];
@@ -74,6 +79,7 @@ public static class StartGate
         return new[] { "database", "update", "open" }.Select((name, place) => new Step
         {
             Label = DefaultTexts.Text("start.step." + name),
+            Detail = place == at ? SoFar(now.SinceUtc) : null,
             State = place < at ? StepState.Done : place == at ? StepState.Current : StepState.Upcoming,
         }).ToList();
     }

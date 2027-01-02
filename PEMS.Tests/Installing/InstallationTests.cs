@@ -97,7 +97,7 @@ public sealed class InstallationTests : IDisposable
     public async Task A_start_that_fails_takes_every_step_back_and_leaves_the_data_folder()
     {
         _machine.State = ("Stopped", "the disk is full");
-        var failed = await Assert.ThrowsAsync<InvalidOperationException>(() => Of(Answers()).InstallAsync(default));
+        var failed = await Assert.ThrowsAsync<InstallStop>(() => Of(Answers()).InstallAsync(default));
 
         Assert.Equal("the disk is full", failed.Message);
         Assert.Empty(_machine.Services);
@@ -122,7 +122,7 @@ public sealed class InstallationTests : IDisposable
 
         File.WriteAllText(Installed, "works");
         _machine.State = ("Stopped", "no");
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Of(record).RepairAsync(default));
+        await Assert.ThrowsAsync<InstallStop>(() => Of(record).RepairAsync(default));
         Assert.Equal("works", File.ReadAllText(Installed));   // the files before the repair are back
 
         await Of(record).RemoveAsync();
@@ -131,6 +131,35 @@ public sealed class InstallationTests : IDisposable
         Assert.NotEmpty(Kept());
         Assert.Contains(Data, _screen.ToString());
         Assert.Contains("PEMSDB", _screen.ToString());
+    }
+
+    [Theory]   // SCRUM-1591
+    [InlineData("en", "Step 1 of 8: ", "The reason: the disk is full")]
+    [InlineData("fa", "\u202Bمرحلهٔ 1 از 8: ", "دلیل: the disk is full")]
+    public async Task Each_step_is_told_at_once_and_the_last_page_gets_a_report(string language, string first, string why)
+    {
+        var (page, logs) = (Path.Combine(_root, "page.txt"), Path.Combine(Data, "logs"));
+        var answers = Answers(("Install:DatabaseUser", "pems"), ("Install:DatabasePassword", Secret));
+        await new Installation(answers, _machine, new InstallLog(_screen, answers.Secrets), Source, PEMS.Shared.Configuration.ProductBuild.Of(typeof(Installation).Assembly).Version)
+            { Look = TimeSpan.FromMilliseconds(1) }.InstallAsync(default);
+        async Task<(int Ended, string[] Page, string Screen)> Repair()
+        {
+            var screen = new StringWriter();
+            var ended = await InstallCommand.RunAsync("repair", answers, _machine, new InstallLog(screen, answers.Secrets, logs, language), page, default, Source);
+            return (ended, File.ReadAllLines(page, System.Text.Encoding.Unicode), screen.ToString());
+        }
+
+        var good = await Repair();
+        Assert.Equal((0, "https://pems.example.com"), (good.Ended, good.Page[0]));
+        Assert.Contains(good.Page, line => line.Contains(Data, StringComparison.Ordinal));
+
+        _machine.State = ("Stopped", "the disk is full");
+        var bad = await Repair();
+        Assert.Equal((1, ""), (bad.Ended, bad.Page[0]));
+        Assert.Contains(why, bad.Page);
+        Assert.Contains(bad.Page, line => line.Contains(Path.Combine(logs, "install.log"), StringComparison.Ordinal));
+        Assert.Contains(good.Screen.Split(Environment.NewLine), line => line.StartsWith(first, StringComparison.Ordinal));
+        Assert.Contains(" The reason: the disk is full", File.ReadAllText(Path.Combine(logs, "install.log")));   // the log is for the supplier
     }
 
     [Fact]
@@ -159,7 +188,7 @@ public sealed class InstallationTests : IDisposable
     public async Task What_another_installation_has_is_not_taken(string name, string value)
     {
         _machine.Others.Add(new InstallAnswers(new Dictionary<string, string>()));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Of(Answers(("Install:Instance", "PEMS-Test"), (name, value))).InstallAsync(default));
+        await Assert.ThrowsAsync<InstallStop>(() => Of(Answers(("Install:Instance", "PEMS-Test"), (name, value))).InstallAsync(default));
         Assert.Empty(_machine.Services);
         Assert.False(Directory.Exists(Programs));
     }
