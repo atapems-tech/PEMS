@@ -14,7 +14,7 @@ namespace PEMS.Web.Configuration;
 /// <c>/health/ready</c> for this server alone.</summary>
 public static class StartGate
 {
-    public const string Health = "/health";
+    public const string Health = "/health", ReadyAddress = Health + "/ready";
 
     private sealed class Host : Controller { }
 
@@ -22,8 +22,13 @@ public static class StartGate
     public static void UseStartGate(this WebApplication app)
     {
         var start = app.Services.GetRequiredService<ProgramStart>();
-        app.Use((http, next) => start.IsReady || http.Request.Path.StartsWithSegments(Health) ? next(http) : AnswerAsync(http, start.Now));
+        app.Use((http, next) => PassAsync(http, next, start));
     }
+
+    /// <summary>The state is answered here and not further on: a new database has no table yet, and one that is away answers nobody.</summary>
+    public static Task PassAsync(HttpContext http, RequestDelegate next, ProgramStart start)
+        => http.Request.Path == ReadyAddress ? Ready(http, start).ExecuteAsync(http)
+            : start.IsReady || http.Request.Path.StartsWithSegments(Health) ? next(http) : AnswerAsync(http, start.Now);
 
     public static async Task AnswerAsync(HttpContext http, ProgramStart.Step now)
     {
@@ -43,7 +48,7 @@ public static class StartGate
     }
 
     /// <summary>The state for the program that starts or updates this one: only for a caller on this server, straight, not through a proxy.</summary>
-    public static IResult Ready(HttpContext http, ProgramStart start)
+    private static IResult Ready(HttpContext http, ProgramStart start)
     {
         var through = http.Request.Headers.Keys.Any(h => h.StartsWith("X-Forwarded-", StringComparison.OrdinalIgnoreCase) || h.Equals("Forwarded", StringComparison.OrdinalIgnoreCase));
         if (through || !BreakGlassRules.IsAddressAllowed(http.Connection.RemoteIpAddress, [], [])) return Results.NotFound();

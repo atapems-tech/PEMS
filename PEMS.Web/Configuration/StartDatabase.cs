@@ -58,8 +58,8 @@ public static class StartDatabase
     /// <summary>Longer than a normal start, so a monitor that asks once after a deployment gets the end of the start.</summary>
     private static readonly TimeSpan StartWait = TimeSpan.FromSeconds(60);
 
-    /// <summary>Three addresses for monitors, without sign-in: does the database answer; are the tables and the definitions of this version installed and the
-    /// program open (both without details); and the state with its reason, for this server alone.</summary>
+    /// <summary>Two addresses for monitors, without sign-in and without details: does the database answer; are the tables and the definitions of this version
+    /// installed and the program open. The state with its reason is <see cref="StartGate.ReadyAddress"/>, for this server alone.</summary>
     public static void MapPemsHealth(this WebApplication app)
     {
         app.MapGet("/health", async (PEMSDbContext db) =>
@@ -75,7 +75,6 @@ public static class StartDatabase
             }
         });
 
-        app.MapGet("/health/ready", StartGate.Ready);
         app.MapGet("/health/database", async (ProgramStart start, IDatabaseUpdateService updates, CancellationToken ct) =>
         {
             await Task.WhenAny(start.Settled, Task.Delay(StartWait, ct));

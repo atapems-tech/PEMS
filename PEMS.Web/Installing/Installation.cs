@@ -14,6 +14,9 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
 {
     public const string InstanceVariable = "PEMS_INSTANCE", TestVariable = "PEMS_TEST";
 
+    /// <summary>The name of the settings that are shipped with the program (env/production.env).</summary>
+    public const string Settings = "production";
+
     private static readonly TimeSpan ReadyTime = TimeSpan.FromMinutes(20), WaitingTime = TimeSpan.FromMinutes(2);
     private const int Stops = 5;
 
@@ -179,7 +182,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
     private Task MakeServiceAsync(CancellationToken ct)
         => machine.MakeServiceAsync(answers.Instance, Path.Combine(VersionFolder, InstalledNames.Program), new Dictionary<string, string>(Names())
         {
-            [EnvFiles.EnvNameVariable] = "production", ["ASPNETCORE_ENVIRONMENT"] = Environments.Production,
+            [EnvFiles.EnvNameVariable] = Settings, ["ASPNETCORE_ENVIRONMENT"] = Environments.Production,
             [DataFolders.Setting.Replace(":", "__")] = _data.Root!,
         }, ct);
 

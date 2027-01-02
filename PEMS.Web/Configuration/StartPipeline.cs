@@ -36,7 +36,7 @@ public static class StartPipeline
         app.UseStartGate();
         app.UseSetupGate();   // without an administrator every page leads to the setup page
         app.UseAntiforgeryHeaderAlias();
-        app.UseModelAddresses();
+        app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments(StartGate.Health), branch => branch.UseModelAddresses());   // reads the definitions
         app.UseRouting();
         app.UseOnlyRoutedUploads();
         app.UseRateLimiter();   // only the addresses marked [EnableRateLimiting]

@@ -85,7 +85,8 @@ public sealed class StartGateTests
         {
             http.Connection.RemoteIpAddress = IPAddress.Parse(from);
             if (header is not null) http.Request.Headers[header] = "https";
-        }, http => StartGate.Ready(http, start).ExecuteAsync(http));
+            http.Request.Path = StartGate.ReadyAddress;
+        }, http => StartGate.PassAsync(http, _ => throw new InvalidOperationException("The state needs no database."), start));
         Assert.Equal(expected, response.StatusCode);
         Assert.Equal(expected == 503, body.Contains("disk full"));
     }
