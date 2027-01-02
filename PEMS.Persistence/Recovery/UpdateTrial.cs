@@ -5,8 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Recovery;
 
-/// <summary>NotTried: the login may not make a second database, or the server has no room for it; nothing is known then.</summary>
-public enum TrialState { Passed, Refused, NotTried }
+public enum TrialState { Passed, Refused }
 
 /// <summary>What a trial found. An older version of the program reads it, so a field keeps its name.</summary>
 /// <param name="Lines">Each loss, or the words of the program that stopped; names of tables and columns, never a value.</param>
@@ -18,28 +17,23 @@ public sealed record TrialResult(TrialState State, TranslatableText Told, IReadO
 /// <param name="Content">Then installs the definitions there; what went wrong, null when nothing did.</param>
 public sealed record TrialSteps(Func<string, CancellationToken, Task<IReadOnlyList<string>>> Tables, Func<CancellationToken, Task<string?>> Content);
 
-/// <summary>Tries an update on a copy of the database: a backup that was read back, restored beside the own one, brought to this version and compared. The own
-/// database is only read. The copy is dropped; one that a cut left behind goes at the next trial, known by its name.</summary>
-public sealed class UpdateTrial(BackupStore backups, string connectionString, int timeoutMinutes, ILogger<UpdateTrial> log)
+/// <summary>Tries an update on a copy of the database: a backup that was read back, restored into the trial database, brought to this version and compared. The
+/// own database is only read. An update that cannot be tried is refused.</summary>
+public sealed class UpdateTrial(BackupStore backups, int timeoutMinutes, ILogger<UpdateTrial> log)
 {
-    // no right to make a database; no room on the drive of the server, as RESTORE and as Windows say it
-    private static readonly int[] NoCopy = [262, 3110, 3257, 1105, 5149];
-
     public async Task<TrialResult> RunAsync(TrialSteps steps, string? by, CancellationToken ct)
     {
-        await DropCopiesAsync(ct);
+        if (await backups.NoTrialAsync(ct) is { } refusal) return new(TrialState.Refused, refusal, []);
         var backup = await backups.MakeAsync(BackupKind.BeforeUpdate, by, ct);
         try
         {
-            var copy = await backups.RestoreCopyAsync(backup, ct);
-            return await TryAsync(steps, new SqlConnectionStringBuilder(connectionString) { InitialCatalog = copy }.ConnectionString, ct);
+            return await backups.OnTrialAsync(backup, copy => TryAsync(steps, copy, ct), ct);
         }
-        catch (SqlException ex) when (ex.Errors.Cast<SqlError>().Any(e => NoCopy.Contains(e.Number)))
+        catch (SqlException ex) when (DatabaseBackup.IsNoTrial(ex))
         {
-            log.LogWarning(ex, "The update is not tried: no copy of the database can be made.");
-            return new(TrialState.NotTried, DefaultTexts.Text("update.trial.notTried"), [ex.Message]);
+            log.LogWarning(ex, "The update is refused: it cannot be tried in {Trial}.", backups.Trial);
+            return new(TrialState.Refused, DefaultTexts.Format("update.trial.none", backups.Trial), [ex.Message]);
         }
-        finally { await DropCopiesAsync(CancellationToken.None); }
     }
 
     private async Task<TrialResult> TryAsync(TrialSteps steps, string copy, CancellationToken ct)
@@ -70,26 +64,5 @@ public sealed class UpdateTrial(BackupStore backups, string connectionString, in
         await using var connection = new SqlConnection(copy);
         await connection.OpenAsync(ct);
         return await TableFingerprints.ReadAsync(connection, timeoutMinutes * 60, ct);
-    }
-
-    /// <summary>Drops every copy of this database, also one whose restore was cut in the middle. One that stays takes room but stops nothing.</summary>
-    private async Task DropCopiesAsync(CancellationToken ct)
-    {
-        // the names RestoreCopyAsync gives: the own one, the mark and eight digits
-        var left = await ExecuteAsync(connectionString, """
-            SELECT STRING_AGG(CONVERT(nvarchar(max), [name]), N'|') FROM sys.databases
-              WHERE LEFT([name], LEN(DB_NAME()) + 7) = DB_NAME() + N'_trial_' AND LEN([name]) = LEN(DB_NAME()) + 15 AND RIGHT([name], 8) NOT LIKE N'%[^0-9a-f]%'
-            """, ct);
-        foreach (var name in left?.Split('|') ?? [])
-            try { await backups.DropCopyAsync(name, ct); }
-            catch (SqlException ex) { log.LogWarning(ex, "The copy {Name} of a trial could not be dropped; the next trial tries it again.", name); }
-    }
-
-    private async Task<string?> ExecuteAsync(string connection, string sql, CancellationToken ct)
-    {
-        await using var open = new SqlConnection(connection);
-        await open.OpenAsync(ct);
-        await using var command = new SqlCommand(sql, open) { CommandTimeout = timeoutMinutes * 60 };
-        return await command.ExecuteScalarAsync(ct) as string;
     }
 }

@@ -1,12 +1,13 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Persistence.Recovery;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Deployment;
 
-/// <summary>SCRUM-190: the whole way on a database made for it: make, restore both parts, and a copy beside it that goes again.</summary>
+/// <summary>SCRUM-190: the whole way on a database made for it: make, restore both parts, and the trial database that is empty again.</summary>
 public sealed class BackupSqlTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory("pems-backup-").FullName;
@@ -24,12 +25,13 @@ public sealed class BackupSqlTests : IDisposable
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
-    private BackupStore Store(DisposableSqlDatabase sql, string uploads, long? freeMb = null)
-        => new(new BackupPlaces(Path.Combine(_root, "backups"), new Dictionary<string, string> { ["uploads"] = uploads }, null, _ => freeMb, File.Create),
+    private BackupStore Store(DisposableSqlDatabase sql, string uploads, long? freeMb = null, BackupPassword? password = null)
+        => new(new BackupPlaces(Path.Combine(_root, "backups"), new Dictionary<string, string> { ["uploads"] = uploads }, null, _ => freeMb, File.Create, () => password,
+                new EphemeralDataProtectionProvider().CreateProtector("test")),
             new DatabaseBackup(sql.ConnectionString, 10), NullLogger<BackupStore>.Instance);
 
     [Fact]
-    public async Task A_backup_brings_back_the_rows_and_the_files_and_can_stand_beside_as_a_copy()
+    public async Task A_backup_brings_back_the_rows_and_the_files_and_fills_the_trial_database()
     {
         await using var sql = await DisposableSqlDatabase.CreateAsync();
         var uploads = Directory.CreateDirectory(Path.Combine(_root, "uploads")).FullName;
@@ -42,11 +44,8 @@ public sealed class BackupSqlTests : IDisposable
         Assert.Equal(BackupState.Good, made.State);
         Assert.Equal(made, Assert.Single(store.List()));
 
-        var copy = await store.RestoreCopyAsync(made, default);
-        try { Assert.Equal(1, await sql.ScalarIntAsync($"SELECT COUNT(*) FROM [{copy}].dbo.BackupProbe")); }
-        finally { await store.DropCopyAsync(copy, default); }
-        Assert.Equal(0, await sql.ScalarIntAsync("SELECT COUNT(*) FROM sys.databases WHERE name = @name", ("@name", copy)));
-        await Assert.ThrowsAsync<ArgumentException>(() => store.DropCopyAsync(sql.Name, default));
+        Assert.Equal(1, await store.OnTrialAsync(made, _ => sql.ScalarIntAsync($"SELECT COUNT(*) FROM [{store.Trial}].dbo.BackupProbe"), default));
+        Assert.Equal(0, await sql.ScalarIntAsync($"SELECT COUNT(*) FROM [{store.Trial}].sys.tables"));
 
         await sql.ScalarIntAsync("INSERT dbo.BackupProbe VALUES (2); SELECT COUNT(*) FROM dbo.BackupProbe");
         await File.WriteAllTextAsync(file, "now");
@@ -62,11 +61,37 @@ public sealed class BackupSqlTests : IDisposable
     }
 
     [Fact]
+    public async Task An_encrypted_backup_comes_back_only_by_its_password_and_the_one_before_it_by_itself()   // SCRUM-1588
+    {
+        await using var sql = await DisposableSqlDatabase.CreateAsync();
+        var uploads = Directory.CreateDirectory(Path.Combine(_root, "uploads")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(uploads, "one.txt"), "then");
+        await sql.ScalarIntAsync("CREATE TABLE dbo.LockProbe (Id int); INSERT dbo.LockProbe VALUES (1); SELECT 1");
+        var store = Store(sql, uploads, password: BackupPassword.Of("one long password"));
+        string[] Open() => Directory.EnumerateFiles(Path.Combine(_root, "backups"), "*.*", SearchOption.AllDirectories).Where(f => f.EndsWith(".bak") || f.EndsWith(".zip")).ToArray();
+
+        var made = await store.MakeAsync(BackupKind.Asked, "tester", default);
+        Assert.Equal((BackupState.Good, 0), (made.State, Open().Length));
+        Assert.Null(await store.RefusalAsync(made, [made.Migration!], default));
+        Assert.Null(store.KeyOf(made, null));
+        Assert.Null(store.KeyOf(made, "another password"));
+        await sql.ScalarIntAsync("INSERT dbo.LockProbe VALUES (2); SELECT 1");
+        var refused = await store.RestoreAsync(made.Id, "tester");
+        Assert.Equal((RestoreState.NotStarted, 2), (refused.State, await sql.ScalarIntAsync("SELECT COUNT(*) FROM dbo.LockProbe")));
+
+        var ended = await store.RestoreAsync(made.Id, "tester", store.KeyOf(made, "one long password"));
+        Assert.Equal((RestoreState.Done, 1, 0), (ended.State, await sql.ScalarIntAsync("SELECT COUNT(*) FROM dbo.LockProbe"), Open().Length));
+        Assert.NotNull(store.KeyOf(store.Find(ended.Fresh)!, null));
+        Assert.Equal(RestoreState.Done, (await store.RestoreAsync(ended.Fresh!, null)).State);
+        Assert.Equal(2, await sql.ScalarIntAsync("SELECT COUNT(*) FROM dbo.LockProbe"));
+    }
+
+    [Fact]
     public async Task An_update_is_tried_on_a_copy_that_goes_again_and_one_that_loses_rows_is_refused()   // SCRUM-1584
     {
         await using var sql = await DisposableSqlDatabase.CreateAsync();
         await sql.ScalarIntAsync("CREATE TABLE dbo.TrialProbe (Id int PRIMARY KEY, Name nvarchar(20)); INSERT dbo.TrialProbe VALUES (1, N'a'), (2, N'b'); SELECT COUNT(*) FROM dbo.TrialProbe");
-        var trial = new UpdateTrial(Store(sql, Directory.CreateDirectory(Path.Combine(_root, "uploads")).FullName), sql.ConnectionString, 10, NullLogger<UpdateTrial>.Instance);
+        var trial = new UpdateTrial(Store(sql, Directory.CreateDirectory(Path.Combine(_root, "uploads")).FullName, password: BackupPassword.Of("one long password")), 10, NullLogger<UpdateTrial>.Instance);
         TrialSteps Steps(string statement, string? problem = null) => new(async (copy, ct) =>
         {
             await using var connection = new Microsoft.Data.SqlClient.SqlConnection(copy);
@@ -76,8 +101,8 @@ public sealed class BackupSqlTests : IDisposable
             return [statement];
         }, _ => Task.FromResult(problem));
 
-        // what a cut leaves: a copy whose restore never ended
-        var cut = sql.Name + "_trial_0a1b2c3d";
+        // what a cut leaves: a trial database whose restore never ended
+        var cut = PEMS.Persistence.Initialization.DatabaseFacts.TrialOf(sql.Name);
         await sql.ScalarIntAsync($"CREATE DATABASE [{cut}]; SELECT 1");
         await sql.ScalarIntAsync($"ALTER DATABASE [{cut}] SET RECOVERY FULL; BACKUP DATABASE [{cut}] TO DISK = N'NUL'; BACKUP LOG [{cut}] TO DISK = N'NUL' WITH NORECOVERY; SELECT 1");
 
@@ -89,6 +114,6 @@ public sealed class BackupSqlTests : IDisposable
         Assert.Equal(TrialState.Refused, (await trial.RunAsync(Steps("SELECT 1 FROM dbo.Nothing"), "tester", default)).State);
 
         Assert.Equal(2, await sql.ScalarIntAsync("SELECT COUNT(*) FROM dbo.TrialProbe WHERE Name IN (N'a', N'b')"));
-        Assert.Equal(0, await sql.ScalarIntAsync("SELECT COUNT(*) FROM sys.databases WHERE name LIKE @name", ("@name", sql.Name + "[_]trial%")));
+        Assert.Equal(0, await sql.ScalarIntAsync($"SELECT COUNT(*) FROM [{cut}].sys.tables"));
     }
 }

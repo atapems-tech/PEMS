@@ -9,7 +9,7 @@ public sealed class DatabaseChecksTests
     private static readonly DatabaseFacts Fine = new()
     {
         Database = "pems", Version = new Version(16, 0, 1000, 6), Edition = "Standard Edition (64-bit)", Login = "pems-login", Exists = true, MayOpen = true,
-        Collation = DatabaseChecks.Collation, Compatibility = 160, MayCreateDatabase = true,
+        Collation = DatabaseChecks.Collation, Compatibility = 160, MayCreateDatabase = true, MayRestore = true,
     };
 
     private static CheckState? State(DatabaseFacts facts, string key, bool backup = false)
@@ -62,6 +62,8 @@ public sealed class DatabaseChecksTests
     {
         var facts = Fine with { IsExpress = true, OwnsServer = true, MayCreateDatabase = false };
         Assert.Equal([CheckState.Note, CheckState.Note, CheckState.Note], new[] { State(facts, "express"), State(facts, "login"), State(facts, "trial") }.Select(s => s!.Value));
+        Assert.Equal(CheckState.Good, State(facts with { OwnsTrial = true }, "trial"));
+        Assert.Equal(CheckState.Note, State(facts with { OwnsTrial = true, MayRestore = false }, "trial"));
         Assert.Equal((10, 50), (DatabaseChecks.ExpressLimitGb(facts), DatabaseChecks.ExpressLimitGb(facts with { Version = new Version(17, 0) })));
         Assert.Equal(CheckState.Stop, State(Fine with { Compatibility = 120 }, "compatibility"));
     }

@@ -11,7 +11,7 @@ description: On any go-ahead in PEMS (continue, next, yes, a task): fetch main, 
 4. **Plan** in one short message: the parts, what blocks, what you will not do. The go-ahead is the approval.
 5. **Plan check** for each module, definition, engine or component: `python tools/module-guard/plan_check.py`.
 6. **Start in Jira** (`pems-jira-handover`), then work. Jobs with separate files run side by side, each on its own branch; as many as the machine carries.
-7. **Join once:** the shared build, the light tests (`pems-test-gates`), the pull request, the merge, In Review, the clean-up of the merged branch. Each of these has one named owner.
+7. **Join once:** the shared build, the light tests (`pems-test-gates`), the pull request, the merge, In Review, the clean-up of the merged branch (never the test environment of updates: guideline 05). Each of these has one named owner.
 8. **Go on** with the next batch without asking, until the work the owner gave is finished. Then report and propose.
 
 **One touch, one audit, one job until 100, then closed** (guideline 16). No patch, in code or in a plan.

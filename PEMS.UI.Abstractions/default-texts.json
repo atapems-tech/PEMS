@@ -938,18 +938,9 @@
       "en": "Use a login that owns only its own database; best the Windows account of the service.",
       "fa": "حسابی به کار ببرید که فقط مالک پایگاه دادهٔ خودش باشد؛ بهترین گزینه حساب ویندوز سرویس است."
     },
-    "environment.database.trial.good": {
-      "en": "The login may make a second database, so an update can be tried on a copy first.",
-      "fa": "حساب می‌تواند پایگاه دادهٔ دوم بسازد، پس به‌روزرسانی را می‌توان نخست روی یک نسخهٔ کپی آزمود."
-    },
-    "environment.database.trial.note": {
-      "en": "The login may not make a second database, so an update is not tried on a copy first and a backup is only read back, not restored.",
-      "fa": "حساب نمی‌تواند پایگاه دادهٔ دوم بسازد، پس به‌روزرسانی نخست روی کپی آزموده نمی‌شود و نسخهٔ پشتیبان فقط بازخوانی می‌شود، نه بازیابی."
-    },
-    "environment.database.trial.note.do": {
-      "en": "If you want both, give the login the server right CREATE ANY DATABASE.",
-      "fa": "اگر هر دو را می‌خواهید، دسترسی CREATE ANY DATABASE سرور را به حساب بدهید."
-    },
+    "environment.database.trial.good": { "en": "The login may restore backups, and an update is tried in a second database first.", "fa": "حساب می‌تواند پشتیبان را بازگرداند و هر به‌روزرسانی نخست در پایگاه دادهٔ دوم آزموده می‌شود." },
+    "environment.database.trial.note": { "en": "The login {0} does not own the database {1}, or there is no second database {2} that it owns. So no backup can be restored from the page, and no update by file begins.", "fa": "حساب {0} مالک پایگاه دادهٔ {1} نیست، یا پایگاه دادهٔ دوم {2} که مالکش باشد وجود ندارد. پس هیچ پشتیبانی از صفحه بازگردانده نمی‌شود و هیچ به‌روزرسانی با فایل آغاز نمی‌شود." },
+    "environment.database.trial.note.do": { "en": "Make {2} and give both databases to this login (docs/deployment/INSTALL_GUIDE.md, The database). The installer does it by itself.", "fa": "{2} را بسازید و هر دو پایگاه داده را به این حساب بدهید (docs/deployment/INSTALL_GUIDE.md، بخش پایگاه داده). برنامهٔ نصب این کار را خودش می‌کند." },
     "environment.group.server": {
       "en": "Server",
       "fa": "سرور"
@@ -1318,7 +1309,7 @@
     "update.trial.lost": { "en": "On a copy of the database the update lost data, so it is not installed. Send the lines below to the maker of the program.", "fa": "روی یک کپی از پایگاه داده، به‌روزرسانی داده‌ای را از دست داد؛ پس نصب نمی‌شود. خط‌های زیر را برای سازندهٔ برنامه بفرستید." },
     "update.trial.problems": { "en": "On a copy of the database the definitions of the new version could not all be installed, so it is not installed.", "fa": "روی یک کپی از پایگاه داده، همهٔ تعریف‌های نسخهٔ تازه نصب نشد؛ پس این نسخه نصب نمی‌شود." },
     "update.trial.stopped": { "en": "The trial on a copy of the database stopped, so the update is not installed.", "fa": "آزمایش روی کپی پایگاه داده متوقف شد؛ پس به‌روزرسانی نصب نمی‌شود." },
-    "update.trial.notTried": { "en": "The update cannot be tried first: the database server has no room for a copy, or the login may not make one. The rows are counted before and after the update instead.", "fa": "به‌روزرسانی را نمی‌توان از پیش آزمود: سرور پایگاه داده جای یک کپی را ندارد یا کاربر آن اجازهٔ ساختن کپی ندارد. به جای آن، ردیف‌ها پیش و پس از به‌روزرسانی شمرده می‌شوند." },
+    "update.trial.none": { "en": "The update cannot be tried first, so it is not installed. It needs a second database, {0}, that belongs to the login of the program, as its own one does, and room for the rows on the drive of the database. The page of the server checks says what is missing.", "fa": "به‌روزرسانی را نمی‌توان از پیش آزمود؛ پس نصب نمی‌شود. برای آزمایش، پایگاه دادهٔ دوم {0} لازم است که مانند پایگاه دادهٔ اصلی از آنِ حساب برنامه باشد، و درایو پایگاه داده باید برای ردیف‌ها جا داشته باشد. صفحهٔ بررسی سرور می‌گوید چه چیزی کم است." },
     "update.step.Checked": { "en": "Check the file", "fa": "بررسی فایل" },
     "update.step.Tried": { "en": "Try it on a copy", "fa": "آزمایش روی یک کپی" },
     "update.step.Saved": { "en": "Back up", "fa": "پشتیبان‌گیری" },
@@ -1380,6 +1371,13 @@
       "en": "The files of the backup are not as they were written.",
       "fa": "فایل‌های این پشتیبان با آنچه نوشته شده بود یکی نیست."
     },
+    "backup.password.on": { "en": "New backups are encrypted.", "fa": "پشتیبان‌های تازه رمزنگاری می‌شوند." },
+    "backup.password.off": { "en": "None: whoever has a copy of a backup can read it.", "fa": "ندارد: هرکس کپی پشتیبان را داشته باشد می‌تواند آن را بخواند." },
+    "backup.password.short": { "en": "Use at least {0} characters.", "fa": "دست‌کم {0} نویسه بنویسید." },
+    "backup.password.differs": { "en": "The two passwords are not the same.", "fa": "دو رمز یکی نیستند." },
+    "backup.password.wrong": { "en": "This is not the password of this backup.", "fa": "این رمزِ این پشتیبان نیست." },
+    "backup.password.needed": { "en": "This backup opens only with its password.", "fa": "این پشتیبان فقط با رمز خودش باز می‌شود." },
+    "backup.password.closedFile": { "en": "The program may not read and delete {0}, so the backup cannot be encrypted. Let the database server write into the folder of the backups (docs/deployment/BACKUP_AND_RESTORE.md).", "fa": "برنامه نمی‌تواند {0} را بخواند و پاک کند؛ پس پشتیبان رمزنگاری نمی‌شود. به سرور پایگاه داده اجازه دهید در پوشهٔ پشتیبان‌ها بنویسد (docs/deployment/BACKUP_AND_RESTORE.md)." },
     "backup.cut": {
       "en": "The restore was cut before it was done.",
       "fa": "بازگردانی پیش از پایان قطع شد."
@@ -1404,10 +1402,7 @@
       "en": "The files of this backup are not there.",
       "fa": "فایل‌های این پشتیبان موجود نیست."
     },
-    "backup.refused.right": {
-      "en": "The account {0} may not restore a database. Give it the server role dbcreator, or restore by hand (docs/deployment/BACKUP_AND_RESTORE.md).",
-      "fa": "حساب {0} اجازهٔ بازگرداندن پایگاه داده را ندارد. نقش dbcreator را در سرور به آن بدهید یا دستی بازگردانید (docs/deployment/BACKUP_AND_RESTORE.md)."
-    },
+    "backup.refused.right": { "en": "The account {0} may not restore a database. Make it the owner of the database, or restore by hand (docs/deployment/BACKUP_AND_RESTORE.md).", "fa": "حساب {0} اجازهٔ بازگرداندن پایگاه داده را ندارد. آن را مالک پایگاه داده کنید یا دستی بازگردانید (docs/deployment/BACKUP_AND_RESTORE.md)." },
     "backup.refused.space": {
       "en": "There is not enough space in {0}: {1} MB are free, {2} MB are needed.",
       "fa": "در {0} جای کافی نیست: {1} مگابایت خالی است و {2} مگابایت لازم است."

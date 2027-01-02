@@ -14,6 +14,8 @@ namespace PEMS.Persistence.Recovery;
 public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, ILogger<BackupStore> log)
 {
     private const string DatabaseFile = "database.bak", FilesFile = "data.zip", Description = "backup.json", LastRestoreFile = "restore.json";
+    /// <summary>After the name of an encrypted file.</summary>
+    public const string Closed = ".enc";
     private const long Mb = 1 << 20;
 
     // one at a time: two backups at once only slow each other down, and none is made while one is put back
@@ -55,6 +57,7 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
 
     private async Task<BackupInfo> MakeNowAsync(BackupKind kind, string? by, CancellationToken ct)
     {
+        DeleteLeftOpen();
         var now = Clock.UtcNow;
         var (version, migration) = await database.ContentAsync(ct);
         var facts = await database.FactsAsync(ct);
@@ -74,9 +77,9 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
             // the database first: every file it names is then still there when the folders are read
             made = await WithDatabaseAsync(made, facts, ct);
             Describe(made);
-            var read = await database.ReadBackAsync(DatabaseFileOf(made), ct);
-            if (!read) log.LogWarning("The login of the database may not ask SQL Server to read a backup back; {File} counts as not read.", DatabaseFileOf(made));
+            var read = await database.ReadBackAsync(DatabaseFileOf(made), ct) || await RestoresAsync(DatabaseFileOf(made), ct);
             if (places.Folder is not null) made = await WithFilesAsync(made, ct);
+            if (places.Folder is not null && places.Password?.Invoke() is { } password) made = await CloseAsync(made, password, ct);
             made = made with { State = read ? BackupState.Good : BackupState.Unread };
             Describe(made);
             log.LogInformation("Backup {Id} ({Kind}) is written; its database lies in {File}.", made.Id, kind, DatabaseFileOf(made));
@@ -90,6 +93,17 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
                 DeleteFiles(made);
             }
             throw;
+        }
+    }
+
+    /// <summary>A login without the right to ask SQL Server to read a backup restores it into its trial database instead.</summary>
+    private async Task<bool> RestoresAsync(string file, CancellationToken ct)
+    {
+        try { return await database.OnTrialAsync(file, _ => Task.FromResult(true), ct); }
+        catch (SqlException ex) when (DatabaseBackup.IsNoTrial(ex))
+        {
+            log.LogWarning(ex, "The login of the database may neither read a backup back nor restore it into {Trial}; {File} counts as not read.", database.Trial, file);
+            return false;
         }
     }
 
@@ -156,11 +170,16 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     {
         try
         {
-            File.Delete(Path.Combine(FolderOf(backup.Id), FilesFile));
-            File.Delete(Path.Combine(FolderOf(backup.Id), DatabaseFile));
+            foreach (var file in new[] { FilesFile, DatabaseFile })
+            {
+                File.Delete(Path.Combine(FolderOf(backup.Id), file));
+                File.Delete(Path.Combine(FolderOf(backup.Id), file + Closed));
+            }
             if (backup.DatabaseFile is not { } elsewhere) return true;
-            if (!File.Exists(elsewhere)) throw new FileNotFoundException("The file is not on this machine, or its folder is closed to the program.", elsewhere);
+            if (!File.Exists(elsewhere) && !File.Exists(elsewhere + Closed))
+                throw new FileNotFoundException("The file is not on this machine, or its folder is closed to the program.", elsewhere);
             File.Delete(elsewhere);
+            File.Delete(elsewhere + Closed);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -170,6 +189,70 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
         }
     }
 
+    // ---- with a password
+
+    /// <summary>Encrypts both files, reads what was written and deletes the open ones.</summary>
+    private async Task<BackupInfo> CloseAsync(BackupInfo backup, BackupPassword password, CancellationToken ct)
+    {
+        var (key, kept) = password.NewKey(backup.Kind is BackupKind.BeforeUpdate or BackupKind.BeforeRestore ? places.Here : null);
+        foreach (var (purpose, file) in FilesOf(backup))
+            try
+            {
+                Refuse(SpaceRefusal(Path.GetDirectoryName(file)!, new FileInfo(file).Length));
+                await BackupCipher.EncryptAsync(file, file + Closed, key, purpose, ct);
+                if (!await BackupCipher.IsWholeAsync(file + Closed, key, purpose, ct)) throw new InvalidDataException(Say("backup.filesDamaged"));
+                File.Delete(file);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or FileNotFoundException or DirectoryNotFoundException)
+            {
+                throw new IOException(Say("backup.password.closedFile", file), ex);   // only SQL Server reaches it, so it would stay open
+            }
+        return backup with { Lock = kept };
+    }
+
+    /// <summary>The key of a backup, by the password or because it is one this server brings back by itself; null when neither opens it.</summary>
+    public byte[]? KeyOf(BackupInfo backup, string? password)
+        => backup.Lock?.KeyHere(places.Here) ?? (string.IsNullOrEmpty(password) ? null : backup.Lock?.KeyBy(password));
+
+    /// <summary>Does <paramref name="work"/> while the files of the backup lie there open; an encrypted one is closed again afterwards.</summary>
+    private async Task<T> OpenedAsync<T>(BackupInfo backup, byte[]? key, Func<Task<T>> work, bool databaseOnly = false)
+    {
+        if (backup.Lock is null) return await work();
+        key ??= KeyOf(backup, null) ?? throw new InvalidOperationException(Say("backup.password.needed"));
+        var files = FilesOf(backup).Where(f => !databaseOnly || f.Purpose == DatabaseFile).ToList();
+        try
+        {
+            foreach (var (purpose, file) in files)
+            {
+                File.Delete(file);   // what a cut left
+                // SQL Server reads the database with its own account, so that file has the rights of its folder
+                await BackupCipher.DecryptAsync(file + Closed, () => purpose == FilesFile ? places.PrivateFile(file) : File.Create(file), key, purpose, CancellationToken.None);
+            }
+            return await work();
+        }
+        finally
+        {
+            foreach (var (_, file) in files) DeleteOpen(file);
+        }
+    }
+
+    private void DeleteOpen(string file)
+    {
+        try { File.Delete(file); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.LogError(ex, "{File} is not encrypted and could not be deleted; delete it by hand.", file); }
+    }
+
+    /// <summary>A cut may leave open files of an encrypted backup, or those of a backup that never ended. A day later nobody works with them.</summary>
+    private void DeleteLeftOpen()
+    {
+        bool IsOld(string file) => File.Exists(file) && File.GetLastWriteTimeUtc(file) < Clock.UtcNow.AddDays(-1);
+        foreach (var (_, file) in List().Where(b => b.Lock is not null || b.State == BackupState.Broken).SelectMany(FilesOf).Where(f => IsOld(f.File))) DeleteOpen(file);
+    }
+
+    private static string NowOf(BackupInfo backup, string file) => backup.Lock is null ? file : file + Closed;
+
+    private (string Purpose, string File)[] FilesOf(BackupInfo backup) => [(DatabaseFile, DatabaseFileOf(backup)), (FilesFile, Path.Combine(FolderOf(backup.Id), FilesFile))];
+
     // ---- restoring
 
     /// <summary>Why this backup cannot be restored now; null when it can.</summary>
@@ -178,23 +261,26 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     {
         if (backup.State == BackupState.Broken) return DefaultTexts.Text("backup.refused.broken");
         if (backup.Migration is { } last && !known.Contains(last)) return DefaultTexts.Format("backup.refused.newer", backup.Version ?? last);
-        if (!File.Exists(Path.Combine(FolderOf(backup.Id), FilesFile)) || (backup.DatabaseFile is null && !File.Exists(DatabaseFileOf(backup))))
+        // an open database elsewhere may lie where only SQL Server sees it
+        if (FilesOf(backup).Any(f => (backup.Lock is not null || f.File != backup.DatabaseFile) && !File.Exists(NowOf(backup, f.File))))
             return DefaultTexts.Text("backup.refused.files");
         var facts = await database.FactsAsync(ct);
-        if (!await database.MayRestoreAsync(ct)) return DefaultTexts.Format("backup.refused.right", facts.Login);
+        if (!facts.MayRestore) return DefaultTexts.Format("backup.refused.right", facts.Login);
         var (files, rows) = (_files.Size(), await database.SizeAsync(ct));
-        return SpaceRefusal(places.Folder!, rows + files + Math.Max(0, backup.FilesUnpacked - files))
+        return SpaceRefusal(places.Folder!, rows + files + Math.Max(0, backup.FilesUnpacked - files)
+                + (backup.Lock is null ? 0 : (backup.DatabaseBytes ?? 0) + backup.FilesBytes))
             ?? (facts.DataPath is { } data && IsHere(facts) ? SpaceRefusal(data, Math.Max(0, (backup.DatabaseBytes ?? 0) - rows)) : null);
     }
 
     /// <summary>Makes a fresh backup, then puts back the database and the folders of <paramref name="id"/>; when that fails, those of the fresh one. Nobody may
     /// work in the program meanwhile. It is not cancelled: half a restore is the worst of all.</summary>
-    public async Task<RestoreRecord> RestoreAsync(string id, string? by)
+    /// <param name="key">of an encrypted backup that does not open by itself (<see cref="KeyOf"/>).</param>
+    public async Task<RestoreRecord> RestoreAsync(string id, string? by, byte[]? key = null)
     {
         var record = Keep(new RestoreRecord(id, null, Clock.UtcNow, by, RestoreState.Running));
         try
         {
-            await CheckAsync(id);
+            await CheckAsync(id, key);
             record = Keep(record with { Fresh = (await MakeAsync(BackupKind.BeforeRestore, by, CancellationToken.None)).Id });
         }
         catch (Exception ex)
@@ -204,7 +290,7 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
         }
         try
         {
-            await BringBackAsync(id);
+            await BringBackAsync(id, key);
             log.LogInformation("Backup {Id} is restored.", id);
             return Keep(record with { State = RestoreState.Done });
         }
@@ -228,7 +314,7 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     {
         try
         {
-            await BringBackAsync(record.Fresh!);
+            await BringBackAsync(record.Fresh!, null);
             return Keep(record with { State = RestoreState.WentBack });
         }
         catch (Exception ex)
@@ -239,9 +325,16 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     }
 
     /// <summary>Reads the whole backup once more: a disk or a copy may have damaged it since.</summary>
-    private async Task CheckAsync(string id)
+    private async Task CheckAsync(string id, byte[]? key)
     {
         var backup = Needed(id);
+        if (backup.Lock is not null)
+        {
+            key ??= KeyOf(backup, null) ?? throw new InvalidOperationException(Say("backup.password.needed"));
+            foreach (var (purpose, file) in FilesOf(backup))
+                if (!await BackupCipher.IsWholeAsync(file + Closed, key, purpose, CancellationToken.None)) throw new InvalidDataException(Say("backup.filesDamaged"));
+            return;
+        }
         if (await DataArchive.HashAsync(Path.Combine(FolderOf(id), FilesFile), CancellationToken.None) != backup.FilesHash)
             throw new InvalidDataException(Say("backup.filesDamaged"));
         await database.ReadBackAsync(DatabaseFileOf(backup), CancellationToken.None);
@@ -249,25 +342,33 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
 
     private BackupInfo Needed(string id) => Find(id) ?? throw new FileNotFoundException(Say("backup.refused.files"));
 
-    private async Task BringBackAsync(string id)
+    private async Task BringBackAsync(string id, byte[]? key)
     {
         await One.WaitAsync();
         try
         {
-            await database.RestoreAsync(DatabaseFileOf(Needed(id)), CancellationToken.None);
-            await _files.ReadAsync(Path.Combine(FolderOf(id), FilesFile), CancellationToken.None);
+            var backup = Needed(id);
+            await OpenedAsync(backup, key, async () =>
+            {
+                await database.RestoreAsync(DatabaseFileOf(backup), CancellationToken.None);
+                await _files.ReadAsync(Path.Combine(FolderOf(id), FilesFile), CancellationToken.None);
+                return true;
+            });
         }
         finally { One.Release(); }
     }
 
-    // ---- a second database, to try something on real rows
+    // ---- the trial database, to try something on real rows
 
-    /// <summary>Restores the database of a backup into a new database beside the own one and returns its name; the files stay untouched. The login needs the
-    /// right to make a database.</summary>
-    public Task<string> RestoreCopyAsync(BackupInfo backup, CancellationToken ct) => database.RestoreCopyAsync(DatabaseFileOf(backup), ct);
+    public string Trial => database.Trial;
 
-    /// <summary>Drops a database <see cref="RestoreCopyAsync"/> made; any other name is refused.</summary>
-    public Task DropCopyAsync(string name, CancellationToken ct) => database.DropCopyAsync(name, ct);
+    /// <summary>Does <paramref name="work"/> with the connection string of the trial database while it holds the rows of a backup that was just made.</summary>
+    public Task<T> OnTrialAsync<T>(BackupInfo backup, Func<string, Task<T>> work, CancellationToken ct)
+        => OpenedAsync(backup, null, () => database.OnTrialAsync(DatabaseFileOf(backup), work, ct), databaseOnly: true);
+
+    /// <summary>What an update needs of the database server to be safe; null when it is there.</summary>
+    public async Task<TranslatableText?> NoTrialAsync(CancellationToken ct)
+        => await database.FactsAsync(ct) is { MayRestore: true } and ({ OwnsTrial: true } or { MayCreateDatabase: true }) ? null : DefaultTexts.Format("update.trial.none", Trial);
 
     // ---- the files of the folder
 

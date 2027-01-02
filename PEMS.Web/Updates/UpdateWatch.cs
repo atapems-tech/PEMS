@@ -94,7 +94,7 @@ public sealed class UpdateWatch(ProgramUpdates updates, LicenseManager licence, 
         {
             if (!trial.HasExited) trial.Kill(entireProcessTree: true);
         }
-        if (updates.Trial is { State: not TrialState.Refused }) updates.Goes(UpdateStage.Checked, UpdateStage.Tried);
+        if (updates.Trial is { State: TrialState.Passed }) updates.Goes(UpdateStage.Checked, UpdateStage.Tried);
         else updates.Goes(UpdateStage.Checked, UpdateStage.Refused, "Trial", trial.ExitCode.ToString(CultureInfo.InvariantCulture));
     }
 }

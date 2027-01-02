@@ -43,6 +43,9 @@ public sealed class OwnSettings(DataFolders folders, IConfiguration running)
         if (running[key] is { } now && Kept(Secret).ContainsKey(key)) Keep(new Dictionary<string, string>(), new Dictionary<string, string> { [key] = now });
     }
 
+    /// <summary>After the files of a backup came back: these values stay as they were before.</summary>
+    public void KeepAsNow(IEnumerable<string> keys) => Keep(keys.ToDictionary(key => key, key => running[key] ?? ""), new Dictionary<string, string>());
+
     private static string Text(IReadOnlyDictionary<string, string> kept, IReadOnlyDictionary<string, string> given)
     {
         var all = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);

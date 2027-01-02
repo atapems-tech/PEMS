@@ -1,3 +1,4 @@
+using PEMS.Persistence.Initialization;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -168,7 +169,8 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
         await using var c = new SqlConnection(master);
         await c.OpenAsync();
         await using var cmd = c.CreateCommand();
-        cmd.CommandText = $"IF DB_ID(@n) IS NOT NULL BEGIN ALTER DATABASE [{Name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{Name}]; END";
+        cmd.CommandText = $"IF DB_ID(@n) IS NOT NULL BEGIN ALTER DATABASE [{Name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{Name}]; END"
+            + $"; DROP DATABASE IF EXISTS [{DatabaseFacts.TrialOf(Name)}]";   // a backup or a trial of the test makes it
         cmd.Parameters.AddWithValue("@n", Name);
         await cmd.ExecuteNonQueryAsync();
         Audit("DROPPED", Name);

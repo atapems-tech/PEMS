@@ -15,7 +15,7 @@ public sealed class ProgramStart
     public sealed record Step(StartState State, TranslatableText Told, string? Detail);
 
     private readonly TaskCompletionSource _settled = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly TaskCompletionSource<(string Backup, string? By)> _restore = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<(string Backup, string? By, byte[]? Key)> _restore = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile Step _now = new(StartState.Starting, DefaultTexts.Text("start.starting"), null);
 
     private readonly TaskCompletionSource _update = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -27,10 +27,11 @@ public sealed class ProgramStart
     public Task Settled => _settled.Task;
 
     /// <summary>Ends when an administrator asks for the restore of a backup; <see cref="StartWork"/> waits for it.</summary>
-    public Task<(string Backup, string? By)> RestoreAsked => _restore.Task;
+    public Task<(string Backup, string? By, byte[]? Key)> RestoreAsked => _restore.Task;
 
     /// <summary>False when one is asked for already.</summary>
-    public bool AskRestore(string backup, string? by) => _restore.TrySetResult((backup, by));
+    /// <param name="key">of an encrypted backup; only in the memory of this process.</param>
+    public bool AskRestore(string backup, string? by, byte[]? key = null) => _restore.TrySetResult((backup, by, key));
 
     /// <summary>Ends when the time of a prepared update has come.</summary>
     public Task UpdateAsked => _update.Task;

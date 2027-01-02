@@ -1791,6 +1791,7 @@
                     "fields": [
                       { "key": "plan", "label": { "en": "When", "fa": "زمان" } },
                       { "key": "folder", "label": { "en": "Folder", "fa": "پوشه" } },
+                      { "key": "protection", "label": { "en": "Password", "fa": "رمز" } },
                       { "key": "now", "label": { "en": "Now", "fa": "اکنون" } },
                       { "key": "lastRestore", "label": { "en": "Last restore", "fa": "آخرین بازگردانی" } }
                     ]
@@ -1808,7 +1809,10 @@
                     "component": "content-blocks",
                     "inputs": {
                       "id": "backups-links",
-                      "blocks": [{ "href": "/f/backup-plan", "text": { "en": "Change the plan", "fa": "تغییر برنامه" } }]
+                      "blocks": [
+                        { "href": "/f/backup-plan", "text": { "en": "Change the plan", "fa": "تغییر برنامه" } },
+                        { "href": "/f/backup-password", "text": { "en": "Password of the backups", "fa": "رمز پشتیبان‌ها" } }
+                      ]
                     }
                   },
                   {
@@ -1847,6 +1851,12 @@
                       { "key": "by", "width": 130 },
                       { "key": "version", "width": 110 },
                       { "key": "size", "header": { "en": "Size (MB)", "fa": "حجم (مگابایت)" }, "width": 110, "type": "number" },
+                      {
+                        "key": "locked",
+                        "header": { "en": "Password", "fa": "رمز" },
+                        "width": 130,
+                        "labels": { "true": { "en": "Needed", "fa": "لازم است" }, "false": { "en": "Not needed", "fa": "لازم نیست" } }
+                      },
                       { "key": "place", "header": { "en": "Database file", "fa": "فایل پایگاه داده" }, "width": 320 },
                       { "key": "fault", "header": { "en": "What went wrong", "fa": "خطا" }, "width": 260 },
                       {
@@ -1898,6 +1908,67 @@
                 }
               ]
             },
+            "backup-password": {
+              "columns": 1,
+              "title": { "en": "Password of the backups", "fa": "رمز پشتیبان‌ها" },
+              "description": {
+                "en": "Encrypts every new backup, so that a copy of it is of no use to anybody without the password",
+                "fa": "هر پشتیبان تازه را رمزنگاری می‌کند تا کپی آن بدون رمز به کار کسی نیاید"
+              },
+              "submitLabel": { "en": "Save", "fa": "ذخیره" },
+              "load": { "source": "backup-plan", "args": {} },
+              "cancelUrl": "/p/backups",
+              "save": {
+                "handler": "backup.password",
+                "permission": "Definitions.Edit",
+                "stepUp": { "resource": "Backup", "action": "Password" },
+                "success": { "en": "Saved. It counts from the next backup on.", "fa": "ذخیره شد و از پشتیبان بعدی به کار می‌رود." },
+                "redirect": "/p/backups"
+              },
+              "fields": [
+                {
+                  "name": "encrypted",
+                  "kind": "switch",
+                  "label": { "en": "Encrypt new backups with a password", "fa": "رمزنگاری پشتیبان‌های تازه" },
+                  "helpText": {
+                    "en": "The backups that are there stay as they are: each opens with the password it was made with. You need a passkey for this.",
+                    "fa": "پشتیبان‌های موجود همان‌طور می‌مانند: هر کدام با رمز زمان خودش باز می‌شود. برای این کار کلید عبور (passkey) لازم است."
+                  }
+                },
+                {
+                  "name": "password",
+                  "kind": "password",
+                  "autoComplete": "new-password",
+                  "minLength": 12,
+                  "maxLength": 128,
+                  "reveal": true,
+                  "visible": "values.encrypted == 'true'",
+                  "requiredWhen": "values.encrypted == 'true'",
+                  "label": { "en": "New password", "fa": "رمز تازه" },
+                  "helpText": { "en": "At least 12 characters. PEMS does not keep it.", "fa": "دست‌کم ۱۲ نویسه. PEMS آن را نگه نمی‌دارد." }
+                },
+                {
+                  "name": "repeat",
+                  "kind": "password",
+                  "autoComplete": "new-password",
+                  "maxLength": 128,
+                  "visible": "values.encrypted == 'true'",
+                  "requiredWhen": "values.encrypted == 'true'",
+                  "label": { "en": "The password again", "fa": "تکرار رمز" }
+                },
+                {
+                  "name": "understood",
+                  "kind": "switch",
+                  "visible": "values.encrypted == 'true'",
+                  "requiredWhen": "values.encrypted == 'true'",
+                  "label": { "en": "I keep the password in a safe place outside this server", "fa": "رمز را در جای امنی بیرون از این سرور نگه می‌دارم" },
+                  "helpText": {
+                    "en": "If the password is lost, these backups are useless: nobody can open them, the maker of PEMS neither.",
+                    "fa": "اگر رمز گم شود، این پشتیبان‌ها به هیچ کار نمی‌آید: هیچ‌کس، حتی سازندهٔ PEMS، نمی‌تواند آن‌ها را باز کند."
+                  }
+                }
+              ]
+            },
             "backup-restore": {
               "columns": 1,
               "title": { "en": "Restore a backup", "fa": "بازگرداندن پشتیبان" },
@@ -1915,6 +1986,17 @@
               "fields": [
                 { "name": "at", "kind": "dateTime", "readOnly": true, "label": { "en": "Made", "fa": "زمان" } },
                 { "name": "version", "kind": "text", "readOnly": true, "label": { "en": "Version", "fa": "نسخه" } },
+                { "name": "locked", "kind": "switch", "readOnly": true, "label": { "en": "Encrypted with a password", "fa": "با رمز رمزنگاری شده" } },
+                {
+                  "name": "password",
+                  "kind": "password",
+                  "autoComplete": "off",
+                  "maxLength": 128,
+                  "visible": "values.locked == 'true'",
+                  "requiredWhen": "values.locked == 'true'",
+                  "label": { "en": "Password of this backup", "fa": "رمز این پشتیبان" },
+                  "helpText": { "en": "The one that counted when it was made.", "fa": "رمزی که هنگام گرفتن این پشتیبان به کار می‌رفت." }
+                },
                 {
                   "name": "understood",
                   "kind": "switch",
@@ -2331,13 +2413,6 @@
                     "settings": { "tone": "success", "css": "small" },
                     "inputs": { "message": { "en": "Tried.", "fa": "آزموده شد." } },
                     "visible": "params.trial == 'Passed'"
-                  },
-                  {
-                    "id": "trial-not",
-                    "component": "alert",
-                    "settings": { "tone": "warning", "css": "small" },
-                    "inputs": { "message": { "en": "Not tried.", "fa": "آزموده نشد." } },
-                    "visible": "params.trial == 'NotTried'"
                   },
                   {
                     "id": "start",

@@ -206,6 +206,26 @@ Refer to checks, do not copy them. Screens: [README.md](../../README.md) "Manual
   5. Without the variable nothing is checked again.
 - A release always checks and knows no `dev-` key: `Release.ps1` builds it without the file and the code that reads it, and `scan.py` stops a program that has one.
 
+## The test environment of updates
+
+One real installation on the computer of the owner, to see that an update by one file is safe before a client gets it (SCRUM-1589). **It stays**: no clean-up takes any part of it.
+
+| Part | Where |
+|---|---|
+| Branch | `update-test`: `main` and one commit with the next version and a migration of its own. It is never merged into `main`. |
+| Folder | `C:\titan-wt\update-test`: `source` (the checkout of the branch), `versions` (with their installers), `files` (the update files), `program`, `data` (with the backups), `origin` (to start again), `keys` |
+| Databases on `localhost` | `PEMS_NEW_TRY` and `PEMS_NEW_TRY_update_trial`. Every name that starts with `PEMS_NEW_TRY` belongs to it, and nothing else does. |
+| Services | `PEMS-UpdateTest` and `PEMS-UpdateTest-Updater`, `https://localhost:8449` |
+
+Everything goes through `tools/release/UpdateTest.ps1`. *Install*, *Update* and *Again* work on services of Windows, so they need PowerShell as an administrator.
+
+1. **Set it up**, or after a change in `main`: a checkout of `origin/main`, `UpdateTest.ps1 Build`; then the branch, `git merge origin/main`, `UpdateTest.ps1 Build`. Then `UpdateTest.ps1 Install`, once: it runs the installer of the origin on an empty database, so it proves a first installation too. For an origin that is there already, take its folder out of `versions` and remove the old installation in the settings of Windows first.
+2. **Run an update:** `UpdateTest.ps1 Update -File good`, `damaged` or `broken`. `damaged` has to be refused, `broken` has to go back.
+3. **Look at the result:** the script says each stage with its time and compares the rows of every table and every file before and after. After `damaged` and `broken` nothing may be changed. `UpdateTest.ps1 Look` shows what is installed.
+4. **Start again from the origin:** `UpdateTest.ps1 Again`.
+
+It is signed with a key of its own, `dev-update-test`, which the script makes in `keys`. Only a development build trusts such a key; a release knows none. The two real keys are never used here.
+
 ## Cloud sessions
 
 - `apt-get update && apt-get install -y dotnet-sdk-10.0` works through the proxy (the `dot.net` install script does not). For `dotnet ef`: `dotnet tool install dotnet-ef --tool-path <folder> --version 10.0.*`.

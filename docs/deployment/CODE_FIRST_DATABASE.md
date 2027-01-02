@@ -24,9 +24,9 @@ Every attempt is written to `DatabaseUpdateRuns` (trigger, mode, from/to migrati
 
 ## Try an update on a copy
 
-`PEMS.Web.exe trial --result file.json` of the **new** version, with the settings of the installation: it takes a backup and reads it back, restores it as `<database>_trial_<id>`, runs its
-migrations and definitions there, compares rows and values (`TableFingerprints`) and drops the copy. The result says `passed`, `refused` with each loss, or `notTried` when the server has
-no room or the login no right to make a database. The database in use is only read. It needs the role `dbcreator`.
+`PEMS.Web.exe trial --result file.json` of the **new** version, with the settings of the installation: it takes a backup and reads it back, restores it into
+`<database>_update_trial`, runs its migrations and definitions there, compares rows and values (`TableFingerprints`) and empties that database again. The result says `passed`, or `refused` with
+each loss or with what is missing: an update that cannot be tried does not begin. The database in use is only read. The login must own both databases ([INSTALL_GUIDE.md](INSTALL_GUIDE.md), The database).
 
 ## Take up a database without history
 

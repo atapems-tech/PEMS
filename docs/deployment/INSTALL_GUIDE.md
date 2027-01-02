@@ -48,7 +48,7 @@ Only the file from the installed version is taken; another one is refused with t
 **When the page stays closed** and says that the state before is not back either: nothing is lost, the backup `BeforeUpdate` is in the folder `backups`. The reason is the field
 `detail` in `updates\state.json` of the data folder, and the log of the program names it too. Put it right and start the service `PEMS` again: it brings the backup back once more.
 Most often a drive is full: the way back makes a backup of its own first, so it needs free space as large as the database. Make room, but not by deleting in `backups`. The other usual
-reason is that the service account lacks the right `dbcreator`. By hand it goes as in [Backup and restore](BACKUP_AND_RESTORE.md). `PEMS-Updater` writes its log to the event log of Windows.
+reason is that the service account does not own the database. By hand it goes as in [Backup and restore](BACKUP_AND_RESTORE.md). `PEMS-Updater` writes its log to the event log of Windows.
 
 ### Without pages
 
@@ -95,8 +95,8 @@ the server may read `secrets`, `keys` and `seal`.
 | Version | SQL Server 2019 (15.x) or newer, any edition | the install and the update are refused, nothing is changed |
 | Collation | `Persian_100_CI_AS` | another one without regard to case works, but does not sort Persian letters in their order; one that regards case is refused |
 | Compatibility level | 130 or higher | refused |
-| Login | owner (`db_owner`) of its own database, and nothing else on the server | each missing right is named before the first table |
-| A second database | the server right `CREATE ANY DATABASE`, only if you want it | without it an update is not tried on a copy first, and a backup is neither read back by SQL Server nor restored from the page; the page needs the role `dbcreator` for a restore ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)) |
+| Login | owner of its own database, and nothing else on the server; `db_owner` is enough for the work itself, but not for a restore | each missing right is named before the first table |
+| A second database | `<name>_update_trial`, owned by the same login. It is empty, but while an update is tried or a backup is read back | no update by file begins, and no backup is restored from the page ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)) |
 
 **Why this collation.** It knows the order of the Persian letters, takes `Admin` and `admin` for one name as the program does, and sorts English as usual. The
 program uses it when it makes the database itself. The collation of a database that holds data is not changed.
@@ -105,13 +105,15 @@ program uses it when it makes the database itself. The collation of a database t
 
 ```sql
 CREATE DATABASE [pems] COLLATE Persian_100_CI_AS;
+CREATE DATABASE [pems_update_trial];
 CREATE LOGIN [NT SERVICE\PEMS] FROM WINDOWS;        -- or: CREATE LOGIN [pems] WITH PASSWORD = '...';
-USE [pems];
-CREATE USER [NT SERVICE\PEMS] FOR LOGIN [NT SERVICE\PEMS];
-ALTER ROLE db_owner ADD MEMBER [NT SERVICE\PEMS];
--- only if an update shall be tried on a copy first:
--- USE [master]; GRANT CREATE ANY DATABASE TO [NT SERVICE\PEMS];
+ALTER AUTHORIZATION ON DATABASE::[pems] TO [NT SERVICE\PEMS];
+ALTER AUTHORIZATION ON DATABASE::[pems_update_trial] TO [NT SERVICE\PEMS];
 ```
+
+An owner may restore into its database, and only into that one. So the program can go back after an update that failed, and try the next one in the second
+database first, without a right on the other databases of the server. The installer does all this when the service signs in to the database itself. The name
+of the second one is the name of the first one with `_update_trial`; its drive needs room for the rows once more.
 
 **The free edition (Express)** is enough for a small installation. Its limits: one database of at most 10 GB up to SQL Server 2022 and 50 GB from SQL Server
 2025, about 1.4 GB of memory for data, 4 cores. Uploaded files are not in the database. Source: Microsoft, "Editions and supported features of SQL Server",
