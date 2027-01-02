@@ -192,7 +192,7 @@ public class DatabaseUpgradePathSqlTests : IClassFixture<DatabaseUpgradePathSqlT
     /// Applies exactly the release's migration set. Migrations the release never had (merged later with an older timestamp)
     /// are marked as applied while the chain runs, so EF skips them, and unmarked afterwards so the upgrade applies them.
     /// </summary>
-    private static async Task<IReadOnlyList<string>> BringToReleaseAsync(string cs, SupportedReleases.Release release)
+    internal static async Task<IReadOnlyList<string>> BringToReleaseAsync(string cs, SupportedReleases.Release release)
     {
         await using var ctx = ThrowawaySqlServer.NewContext(cs);
         var chain = ctx.Database.GetMigrations().ToList();

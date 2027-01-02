@@ -16,12 +16,13 @@ public static class TableFingerprints
     // what the server works out itself, and what has no bytes to hash
     private static readonly HashSet<string> NotRead = new(StringComparer.Ordinal) { "timestamp", "text", "ntext", "image", "geography", "geometry", "hierarchyid" };
 
-    /// <summary>Every table by <c>schema.table</c>.</summary>
-    public static async Task<Dictionary<string, Table>> ReadAsync(SqlConnection connection, int commandTimeoutSeconds = 600, CancellationToken ct = default)
+    /// <summary>Every table by <c>schema.table</c>. Without <paramref name="byRow"/> a checksum does not know the row of a value, so two databases that gave their
+    /// rows other numbers can be compared.</summary>
+    public static async Task<Dictionary<string, Table>> ReadAsync(SqlConnection connection, int commandTimeoutSeconds = 600, CancellationToken ct = default, bool byRow = true)
     {
         var found = new Dictionary<string, Table>(StringComparer.Ordinal);
         foreach (var table in (await ColumnsAsync(connection, ct)).GroupBy(c => c.Table))
-            found[table.Key] = await ReadAsync(connection, [.. table], commandTimeoutSeconds, ct);
+            found[table.Key] = await ReadAsync(connection, [.. table.Select(c => c with { InKey = c.InKey && byRow })], commandTimeoutSeconds, ct);
         return found;
     }
 
