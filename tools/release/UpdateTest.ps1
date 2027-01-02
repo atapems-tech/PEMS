@@ -3,26 +3,30 @@
   The test environment of updates: a real installation on this computer, updated by one file (docs/guidelines/05, "The test environment of updates").
 
 .DESCRIPTION
-  Prove     everything in one go, about 20 minutes: a clean first installation (one of before is removed), then the three update files, then the origin.
+  Prove     a clean first installation, about 8 minutes; one of before is removed. Without a licence PEMS opens only its setup page, so what comes next is
+            done in the browser: the setup page shows the licence key, the vendor tool makes the licence file for it, and the setup page takes the file
+            and makes the administrator.
+  Updates   after that, about 15 minutes: keeps the installation as it is now, runs the three update files and brings what was kept back.
+  Vendor    opens the vendor tool of this environment in the browser, with its own data and the key of this environment; it ends with Ctrl+C.
   Build     publishes the program of this checkout as its version, signs it with the key of this environment and makes its installer. Run it on
             origin/main first, then on the branch update-test: the second run also makes the update files between the two.
-  Install   runs the installer of the origin, a clean first installation, and keeps its database and data, to start again from them.
+  Install   runs the installer of the origin, a clean first installation.
   Update    gives the installation an update file, as the page does, starts it, waits for the end and compares the data.
             good: a right file; damaged: one byte is different; broken: its program does not open, so the update goes back.
   Look      says what is installed and how the last update ended. It changes nothing.
-  Again     brings back the origin: program, database and data.
+  Again     brings back what Updates kept: program, database and data.
   Remove    removes the installation, its folders and what lies in its database, for a clean first installation.
 
   Every action says which step it is at, what goes on and for how long; the report at the end is also in report.txt of -Root.
 
-  Only the folder -Root and databases whose name starts with PEMS_NEW_TRY are changed. Prove, Install, Update, Again and Remove need an administrator of Windows.
+  Only the folder -Root and databases whose name starts with PEMS_NEW_TRY are changed. Prove, Updates, Install, Update, Again and Remove need an administrator of Windows.
 
 .EXAMPLE
   tools\release\UpdateTest.ps1 Update -File broken
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('Prove', 'Build', 'Install', 'Update', 'Look', 'Again', 'Remove')][string]$Do,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('Prove', 'Updates', 'Vendor', 'Build', 'Install', 'Update', 'Look', 'Again', 'Remove')][string]$Do,
     [ValidateSet('good', 'damaged', 'broken')][string]$File = 'good',
     [string]$Root = 'C:\titan-wt\update-test',
     [string]$Server = 'localhost',
@@ -34,11 +38,12 @@ $ErrorActionPreference = 'Stop'
 if ($Database -notlike 'PEMS_NEW_TRY*') { throw 'Only a database whose name starts with PEMS_NEW_TRY belongs to this environment.' }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $instance = 'PEMS-UpdateTest'
-$versions, $keys, $installed, $data, $kept = 'versions', 'keys', 'program', 'data', 'origin' | ForEach-Object { Join-Path $Root $_ }
+$versions, $vendor, $keys, $installed, $data, $kept = 'versions', 'vendor', 'vendor\keys', 'program', 'data', 'origin' | ForEach-Object { Join-Path $Root $_ }
 $stateFile = Join-Path $data 'updates\state.json'
 $answers = Join-Path $Root 'answers.env'
 $installLog = Join-Path $data 'logs\install.log'
 $address = "https://localhost:$Port"
+$vendorAddress = 'http://127.0.0.1:5290'
 
 # ---------- what the person in front of the window sees
 $script:at, $script:of, $script:since, $script:results, $script:lines = 0, 1, (Get-Date), @(), @()
@@ -74,15 +79,18 @@ function Get-Ready {
     (New-Object Net.WebClient).DownloadString("$address/health/ready") | ConvertFrom-Json
 }
 
+# The setup page makes the licence and the first user together
+function Test-Licensed { (Invoke-Sql 'SELECT COUNT(*) AS n FROM AspNetUsers' $Database).Rows[0].n -gt 0 }
+
 # What stands now, in words
 function Get-Standing {
     if (-not (Get-Service $instance -ErrorAction SilentlyContinue)) { return 'Nothing is installed.' }
-    try { "Version $((Get-Ready).version) is open at $address (user and password: none yet; the setup code is in $data\secrets\setup-code.txt)." }
+    try { "Version $((Get-Ready).version) is open at $address. $(if (Test-Licensed) { 'It has its licence and its administrator.' } else { 'It waits for its licence and its administrator.' })" }
     catch { "The installation is there, but it is not open. Its log is in $data\logs." }
 }
 
 # Runs the steps of an action and closes with the report, also when one of them stops
-function Invoke-All([string]$Intro, [int]$Steps, [scriptblock]$Work) {
+function Invoke-All([string]$Intro, [int]$Steps, [scriptblock]$Work, [string[]]$Next = @()) {
     $begun = Get-Date; $script:of = $Steps; $stopped = $null
     Say $Intro
     Say "Nothing has to be done meanwhile. The bar at the top of the window moves while it works."
@@ -94,8 +102,9 @@ function Invoke-All([string]$Intro, [int]$Steps, [scriptblock]$Work) {
     Say "`nResult:   $(if ($bad.Count -eq 0 -and -not $stopped) { 'everything went as expected.' } else { "$($bad.Count) of $Steps steps did not go as expected." })"
     Say "Took:     $(Get-Span $begun) minutes"
     Say "Now:      $(Get-Standing)"
-    if ($stopped) {
-        Say "Next:     $(if (Test-Path "$kept\version.txt") { "'UpdateTest.ps1 Again' brings the first version back;" } else { '' }) 'UpdateTest.ps1 Prove' begins from nothing. Keep the report for the developer."
+    if (-not $stopped) { foreach ($line in $Next) { Say "Next:     $line" } }
+    else {
+        Say "Next:     $(if (Test-Path "$kept\version.txt") { "'UpdateTest.ps1 Again' brings the version of before the updates back;" } else { '' }) 'UpdateTest.ps1 Prove' begins from nothing. Keep the report for the developer."
         $script:lines += "`nFor the developer: $($stopped | Out-String)$($stopped.ScriptStackTrace)"
     }
     $file = Join-Path $Root 'report.txt'
@@ -128,11 +137,10 @@ function Invoke-Sql([string]$Sql, [string]$On = 'master') {
     finally { $connection.Close() }
 }
 
-# Rows and a checksum of every table, and the hash of every file a user or the installer made; what an update writes itself is left out, and the
-# setup code, which each start makes anew
+# Rows and a checksum of every table, and the hash of every file a user or the installer made; what an update or a start writes itself is left out
 function Get-AllContent {
     $found, $script:rows = [ordered]@{}, 0
-    $own = 'DatabaseUpdateRuns', 'AppliedPackages', '__EFMigrationsHistory', 'AuditLogs', 'SystemLogs'
+    $own = 'DatabaseUpdateRuns', 'AppliedPackages', '__EFMigrationsHistory', 'AuditLogs', 'SystemLogs', 'LicenseSeal', 'LicenseEvent'
     foreach ($t in (Invoke-Sql 'SELECT s.name + ''.'' + t.name AS n, ''['' + s.name + ''].['' + t.name + '']'' AS q FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id WHERE s.name <> ''HangFire'' ORDER BY 1' $Database).Rows) {
         if ($own -contains ($t.n -split '\.')[-1]) { continue }
         $columns = (Invoke-Sql "SELECT '[' + name + ']' AS c FROM sys.columns WHERE object_id = OBJECT_ID(N'$($t.q)') AND system_type_id NOT IN (34, 35, 99, 241) AND is_computed = 0 AND system_type_id <> 189" $Database).Rows.c -join ','
@@ -142,7 +150,7 @@ function Get-AllContent {
         if ($found.Count % 25 -eq 0) { Show-Life "Reading every table to compare it: $($found.Count) so far" }
     }
     foreach ($part in 'settings', 'secrets', 'uploads') {
-        foreach ($f in Get-ChildItem (Join-Path $data $part) -Recurse -File | Where-Object { $_.Name -ne 'setup-code.txt' }) { $found[$f.FullName.Substring($data.Length + 1)] = (Get-FileHash $f.FullName).Hash }
+        foreach ($f in Get-ChildItem (Join-Path $data $part) -Recurse -File) { $found[$f.FullName.Substring($data.Length + 1)] = (Get-FileHash $f.FullName).Hash }
     }
     return $found
 }
@@ -207,9 +215,9 @@ function Wait-Open {
 
 function Install-Origin {
     $origin = Get-ChildItem $versions -Directory | Sort-Object { [version]$_.Name } | Select-Object -First 1
-    [IO.File]::WriteAllLines($answers, [string[]]@("Install__Instance=$instance", 'Install__Test=yes', "Install__ProgramFolder=$installed", "Data__Directory=$data", "Install__Port=$Port",
+    [IO.File]::WriteAllLines($answers, [string[]]@('Install__Agreement=accepted', "Install__Instance=$instance", 'Install__Test=yes', "Install__ProgramFolder=$installed", "Data__Directory=$data", "Install__Port=$Port",
         "Install__Address=$address", "Install__DatabaseServer=$Server", "Install__DatabaseName=$Database", "Install__Firewall=no"))
-    Invoke-Step "Install version $($origin.Name) as a customer does, with the installer" 'PEMS opens on an empty database.' {
+    Invoke-Step "Install version $($origin.Name) as a customer does, with the installer" 'PEMS opens on an empty database, and every address leads to the setup page.' {
         if (Get-Service $instance -ErrorAction SilentlyContinue) { throw "$instance is installed. 'Again' brings its origin back, 'Remove' makes room for a new one." }
         $tables = (Invoke-Sql "SELECT COUNT(*) AS n FROM sys.tables" $Database).Rows[0].n
         if ($tables -gt 0) { throw "$Database has $tables tables. A first installation needs it empty; 'Remove' empties it." }
@@ -225,8 +233,17 @@ function Install-Origin {
             Start-Sleep -Seconds 1
         }
         if ($setup.ExitCode -ne 0) { throw "The installer ended with $($setup.ExitCode) and took its work back; its log is $installLog, or install.log in $env:TEMP." }
-        Wait-Open | Out-Null
-        Show-Life 'Keeping the database and the data, to begin again from them'
+        $version = (Wait-Open).version
+        @{ Passed = $version -eq $origin.Name -and -not (Test-Licensed); Happened = "Version $version is open at $address and waits for its licence and its administrator." }
+    }
+}
+
+# The installation as it is now, with its licence, its users and their work
+function Save-Origin {
+    $version = (Wait-Open).version
+    Invoke-Step "Keep version $version with its database and data" 'Everything of now is kept, to come back to it.' {
+        if (-not (Test-Licensed)) { throw "PEMS takes no update without a licence. Open $address first: its page takes the licence file and makes the administrator." }
+        Show-Life 'Keeping the database and the data'
         [IO.File]::WriteAllText((Join-Path $data 'uploads\update-test.txt'), 'A file of a user.')
         Stop-Installation
         New-Item $kept -ItemType Directory -Force | Out-Null
@@ -234,10 +251,10 @@ function Install-Origin {
         icacls $kept /grant "${engine}:(OI)(CI)M" | Out-Null
         Invoke-Sql "BACKUP DATABASE [$Database] TO DISK = N'$kept\database.bak' WITH COPY_ONLY, INIT, CHECKSUM" | Out-Null
         Copy-Folder $data "$kept\data"
-        [IO.File]::WriteAllText("$kept\version.txt", $origin.Name)
+        [IO.File]::WriteAllText("$kept\version.txt", $version)
         foreach ($s in $instance, "$instance-Updater") { Start-Service $s }
-        $version = (Wait-Open).version
-        @{ Passed = $version -eq $origin.Name; Happened = "Version $version is open at $address." }
+        $open = (Wait-Open).version
+        @{ Passed = $open -eq $version; Happened = "Version $open is kept and open again." }
     }
 }
 
@@ -270,7 +287,7 @@ function Update-Installation([string]$With) {
 
 function Restore-Origin {
     $version = (Get-Content "$kept\version.txt" -Raw).Trim()
-    Invoke-Step "Bring version $version back, as it was installed" 'The first version is open again, ready for the next test.' {
+    Invoke-Step "Bring version $version back, as it was kept" 'The version of before the updates is open again with its licence, its users and their work.' {
         Show-Life 'Stopping the services'
         Stop-Installation
         foreach ($s in @($instance, 'PEMS.Web.exe'), @("$instance-Updater", 'PEMS.Updater.exe')) {
@@ -309,6 +326,8 @@ switch ($Do) {
         try {
             $version = ([xml](Get-Content 'Directory.Build.props' -Raw)).SelectSingleNode('/Project/PropertyGroup/Version').InnerText.Trim()
             Invoke-Tool 'Key' { Invoke-Vendor keys $keys }
+            [IO.File]::WriteAllLines((Join-Path $vendor 'vendor.env'), [string[]]@('# The vendor tool of the test environment', 'VendorTool__Mode=true', "VendorTool__DataDirectory=$vendor",
+                'VendorTool__OperatorName=update-test', 'VendorTool__TransferCap=2', "VendorTool__Urls=$vendorAddress"))
             Copy-Item (Join-Path $keys 'development-keys.json') 'PEMS.Licensing\Crypto' -Force   # git ignores it, and a release is built without it
             $program = Join-Path $versions "$version\program"
             if (Test-Path $program) { Remove-Item $program -Recurse -Force }
@@ -319,6 +338,7 @@ switch ($Do) {
                 }
             }
             Copy-Item 'THIRD-PARTY-NOTICES.txt' $program
+            Add-Content (Join-Path $program 'env\production.env') "`nLicensing__Enforce=true" -Encoding ASCII   # a release checks its licence always; this one is none
             Invoke-Tool 'List' { python tools/release/release_list.py $program --symbols (Join-Path $versions "$version\symbols") }
             Invoke-Tool 'Signature' { Invoke-Vendor sign $keys $program }
 
@@ -351,12 +371,26 @@ switch ($Do) {
     'Prove' {
         Assert-Administrator
         $there = (Get-Service $instance -ErrorAction SilentlyContinue) -or (Invoke-Sql 'SELECT COUNT(*) AS n FROM sys.tables' $Database).Rows[0].n -gt 0
-        Invoke-All "This proves the installer and the updates of PEMS on this computer, in $(5 + $there) steps and about 20 minutes. Only the test installation in $Root is touched." (5 + $there) {
+        Invoke-All "This installs PEMS on this computer as at a customer, in $(1 + $there) steps and about 8 minutes. Only the test installation in $Root is touched." (1 + $there) {
             if ($there) { Remove-Installation }
             Install-Origin
+        } @("Before a licence: only the setup page opens. In the browser, open $address and copy the licence key it shows.",
+            "For the licence file: 'UpdateTest.ps1 Vendor' opens the vendor tool at $vendorAddress; its passphrase is in $keys\passphrase.txt.",
+            'The same setup page takes the file and makes the administrator; then everything opens.',
+            "After the licence: the updates, on the page of PEMS with the files in $Root\files, or all three at once with 'UpdateTest.ps1 Updates'.")
+    }
+    'Updates' {
+        Assert-Administrator
+        Invoke-All "This runs the three update files on the test installation, in 5 steps and about 15 minutes, and brings back what is there now." 5 {
+            Save-Origin
             foreach ($one in 'damaged', 'broken', 'good') { Update-Installation $one }
             Restore-Origin
         }
+    }
+    'Vendor' {
+        $env:VENDOR_ENV_FILE = Join-Path $vendor 'vendor.env'
+        Push-Location (Join-Path $repo 'tools\PemsVendorTool')   # its pages take their styles from here
+        try { Start-Process $vendorAddress; dotnet run } finally { Pop-Location }
     }
     'Install' { Assert-Administrator; Invoke-All 'This installs the first version, in about 4 minutes.' 1 { Install-Origin } }
     'Update' { Assert-Administrator; Invoke-All 'This updates the test installation, in about 5 minutes.' 1 { Update-Installation $File } }

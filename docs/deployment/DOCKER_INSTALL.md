@@ -60,8 +60,8 @@ sha256sum pems-web-2027.1.0.tar.gz > pems-web-2027.1.0.tar.gz.sha256
    With `dbcreator` the program makes its database, and restores a backup from its page.
 5. `docker compose up -d --wait`. The first start installs the database and takes some minutes; `docker compose logs -f pems-web` shows it.
 6. Let the proxy with the certificate send its address to `127.0.0.1:8080`, such as for Caddy: `reverse_proxy 127.0.0.1:8080`. Sign-in works only over https.
-7. Open the address. The page asks for the setup code: `sudo cat /opt/pems/data/secrets/setup-code.txt`. Then the steps of
-   [the first administrator](INSTALL_GUIDE.md#the-first-administrator), the licence among them.
+7. Open the address. One page shows the licence key and takes the licence file with the first administrator:
+   [the first administrator](INSTALL_GUIDE.md#the-first-administrator).
 
 The local AI (Ollama) is not in the kit. To use one, write `Ollama__Url=http://<server>:11434` into `/opt/pems/data/settings/site.env` and start the program again.
 

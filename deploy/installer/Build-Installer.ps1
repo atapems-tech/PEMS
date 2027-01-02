@@ -38,9 +38,18 @@ if (-not $MakeNsis) {
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutFile)
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
 
-& $MakeNsis /V3 /INPUTCHARSET UTF8 "/DVERSION=$Version" "/DFILEVERSION=$Version.0" "/DPROGRAM=$program" "/DOUTFILE=$out" "/DSIGNED=$([int]$signed)" `
+# The agreement lies in the program, whose page shows it too; an installer reads a text with every letter only as UTF-16
+$agreements = Join-Path ([IO.Path]::GetTempPath()) "pems-agreement-$PID"
+New-Item -ItemType Directory -Force $agreements | Out-Null
+foreach ($name in 'agreement.en.txt', 'agreement.fa.txt') {
+    [IO.File]::WriteAllText((Join-Path $agreements $name), ([IO.File]::ReadAllText((Join-Path $program "wwwroot\agreement\$name")) -replace "\r?\n", "`r`n"), [Text.Encoding]::Unicode)
+}
+
+& $MakeNsis /V3 /INPUTCHARSET UTF8 "/DVERSION=$Version" "/DFILEVERSION=$Version.0" "/DPROGRAM=$program" "/DOUTFILE=$out" "/DSIGNED=$([int]$signed)" "/DAGREEMENTS=$agreements" `
     (Join-Path $PSScriptRoot 'PEMS.nsi')
-if ($LASTEXITCODE -ne 0) { throw "makensis ended with $LASTEXITCODE." }
+$ended = $LASTEXITCODE
+Remove-Item $agreements -Recurse -Force
+if ($ended -ne 0) { throw "makensis ended with $ended." }
 
 if (-not $signed) { Write-Warning 'The list of the files is not signed: this installer is for a trial, not for a client.' }
 Get-FileHash -LiteralPath $out -Algorithm SHA256 | Select-Object Path, Hash

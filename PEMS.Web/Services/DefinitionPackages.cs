@@ -16,8 +16,8 @@ using PEMS.Web.Api.V1;
 namespace PEMS.Web.Services;
 
 /// <summary>The one service of definition packages; see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context. The signature of a
-/// package is checked with the update keys of the product, in a test with other ones.</summary>
-public sealed class DefinitionPackages(IDefinitionService definitions, PEMSDbContext db, UpdateKeys? updateKeys = null)
+/// package is checked with the keys the product trusts, in a test with other ones.</summary>
+public sealed class DefinitionPackages(IDefinitionService definitions, PEMSDbContext db, TrustedKeySet? trusted = null)
     : IDefinitionPackages
 {
     /// <summary>The end of the name of an exported definitions package.</summary>
@@ -106,7 +106,7 @@ public sealed class DefinitionPackages(IDefinitionService definitions, PEMSDbCon
     {
         try
         {
-            var content = MigrationPackage.Read(package, updateKeys ?? UpdateKeys.Embedded);
+            var content = MigrationPackage.Read(package, trusted ?? TrustedKeySet.OfThisBuild);
             if (content.List.Kind == PackageKind.Update) throw new PackageRefusedException(DefaultTexts.Text("update.ownPage"));
             if (CoreFit.Problem(content.List, ProductVersion) is { } doesNotFit) throw new PackageRefusedException(doesNotFit);
             var items = new List<DefinitionPackageItem>();

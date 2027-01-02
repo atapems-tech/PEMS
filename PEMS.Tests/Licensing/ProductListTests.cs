@@ -11,7 +11,7 @@ namespace PEMS.Tests.Licensing;
 /// what its list says. Keys and folders are made in the test.</summary>
 public sealed class ProductListTests : IDisposable
 {
-    private readonly TestUpdateKey _key = new();
+    private readonly TestSigningKey _key = new();
     private readonly string _folder = Directory.CreateTempSubdirectory("pems-list-").FullName;
 
     public void Dispose()
@@ -37,7 +37,7 @@ public sealed class ProductListTests : IDisposable
         File.WriteAllText(at, text);
     }
 
-    private LicenseFailure Refused(ProductList list, UpdateKeys? trust = null)
+    private LicenseFailure Refused(ProductList list, TrustedKeySet? trust = null)
         => ProductListFile.ReadSigned(ListSigner.Sign(ProductListFile.ToBytes(list), _key.Signer), trust ?? _key.Trust).Failure;
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class ProductListTests : IDisposable
         var content = ProductListFile.ToBytes(Version("2027.1.0", FileOf("PEMS.Web.exe", "program")));
         var read = ProductListFile.ReadSigned(ListSigner.Sign(content, _key.Signer), _key.Trust).Value!;
         Assert.Equal(content, ProductListFile.ToBytes(read.List));
-        Assert.Equal((ProductListFile.Hash(content), TestUpdateKey.KeyId), (read.Hash, read.SignedBy));
+        Assert.Equal((ProductListFile.Hash(content), TestSigningKey.KeyId), (read.Hash, read.SignedBy));
         Assert.Equal(read.Hash, ProductListFile.ReadUnsigned(content).Value!.Hash);   // the signature does not change it
     }
 
@@ -64,30 +64,30 @@ public sealed class ProductListTests : IDisposable
         Assert.Equal(("Shop 1.1.0: New.", "SCRUM-7"), (list.Changes!.En, list.Changes.Issues.Single()));
     }
 
+    /// <summary>One key signs every kind, and each kind has its own prefix below the signature (SCRUM-1596).</summary>
     [Fact]
-    public void An_update_key_and_a_licence_key_never_stand_in_for_each_other()
+    public void A_file_of_one_kind_never_stands_in_for_another_signed_with_the_same_key()
     {
+        string[] kinds = [FileFormats.Licence, FileFormats.List, FileFormats.Report, FileFormats.Request, FileFormats.Seal];
         var content = ProductListFile.ToBytes(Version("2027.1.0"));
-        var asLicence = SignedFileCodec.Create(FileFormats.Licence, content, FileFormats.AlgVendor, _key.Signer.KeyId, _key.Signer.Sign);
-        Assert.Equal(LicenseFailure.UnknownFormat, ProductListFile.ReadSigned(asLicence, _key.Trust).Failure);
-
-        // the same key and content, only the name of the format changed: the prefix below the signature is another one
-        var renamed = asLicence.Replace($"\"{FileFormats.Licence}\"", $"\"{FileFormats.List}\"");
-        Assert.Equal(LicenseFailure.BadSignature, ProductListFile.ReadSigned(renamed, _key.Trust).Failure);
-        var licenceKeys = new TrustedKeySet([new TrustedKey(_key.Signer.KeyId, _key.Signer.PublicKey)]);
-        var list = ListSigner.Sign(content, _key.Signer).Replace($"\"{FileFormats.List}\"", $"\"{FileFormats.Licence}\"");
-        Assert.Equal(LicenseFailure.BadSignature, licenceKeys.Open(list, FileFormats.Licence).Failure);
-
-        // a key that is only in the licence list signs no version
-        using var licence = new TestUpdateKey();
-        Assert.Equal(LicenseFailure.UnknownKey, Refused(Version("2027.1.0"), new UpdateKeys([new TrustedKey("another", licence.Signer.PublicKey)])));
-        Assert.Empty(TrustedKeySet.LoadEmbedded().Keys.Select(k => k.PublicKey).Intersect(UpdateKeys.Embedded.Keys.Select(k => k.PublicKey)));
+        foreach (var made in kinds)
+        {
+            var file = SignedFileCodec.Create(made, content, FileFormats.AlgVendor, _key.Signer.KeyId, _key.Signer.Sign);
+            Assert.True(_key.Trust.Open(file, made).Ok);
+            foreach (var wanted in kinds.Where(k => k != made))
+            {
+                Assert.Equal(LicenseFailure.UnknownFormat, _key.Trust.Open(file, wanted).Failure);
+                Assert.Equal(LicenseFailure.BadSignature, _key.Trust.Open(file.Replace($"\"{made}\"", $"\"{wanted}\""), wanted).Failure);   // only the name of the kind changed
+            }
+        }
+        using var stranger = new TestSigningKey();
+        Assert.Equal(LicenseFailure.UnknownKey, Refused(Version("2027.1.0"), new TrustedKeySet([new TrustedKey("another", stranger.Signer.PublicKey)])));
     }
 
     [Fact]
     public void A_retired_key_signs_only_what_was_built_before()
     {
-        UpdateKeys Until(int day) => new([new TrustedKey(TestUpdateKey.KeyId, _key.Signer.PublicKey, new DateTimeOffset(2027, 1, day, 0, 0, 0, TimeSpan.Zero))]);
+        TrustedKeySet Until(int day) => new([new TrustedKey(TestSigningKey.KeyId, _key.Signer.PublicKey, new DateTimeOffset(2027, 1, day, 0, 0, 0, TimeSpan.Zero))]);
         Assert.Equal(LicenseFailure.None, Refused(Version("2027.1.0"), Until(21)));
         Assert.Equal(LicenseFailure.KeyRetired, Refused(Version("2027.1.0"), Until(19)));
         Assert.Equal(LicenseFailure.KeyRetired, Refused(Version("2027.1.0") with { BuildDate = null }, Until(21)));

@@ -70,9 +70,12 @@ public sealed partial class InstallAnswers(IReadOnlyDictionary<string, string> g
     public IEnumerable<string> Secrets => new[] { Value("DatabasePassword"), CertificatePassword }.OfType<string>();
 
     /// <summary>What cannot be used, one line each.</summary>
-    public IReadOnlyList<string> Wrong()
+    /// <param name="first">A first installation, which needs the agreement.</param>
+    public IReadOnlyList<string> Wrong(bool first = false)
     {
         var wrong = given.Keys.Where(k => !Known.Contains(k)).Select(k => $"{k} is not an answer the installer knows.").ToList();
+        if (first && Value("Agreement") != "accepted")
+            wrong.Add(@"Install__Agreement: read the licence agreement (wwwroot\agreement in the program folder) and write accepted when you accept it.");
         if (!InstanceName().IsMatch(Instance)) wrong.Add("Install__Instance: letters, digits and -, a letter first, at most 32.");
         if (Port is < 1 or > 65535) wrong.Add("Install__Port: a number from 1 to 65535.");
         if (Address is not { Scheme: "https" }) wrong.Add("Install__Address: https and the name of the server, without a path.");
@@ -114,8 +117,8 @@ public sealed partial class InstallAnswers(IReadOnlyDictionary<string, string> g
 
     private static readonly HashSet<string> Known = new(new[]
     {
-        "Instance", "Test", "ProgramFolder", "Address", "Port", "Certificate", "CertificateFile", "CertificatePassword", "Firewall", "DatabaseServer", "DatabaseName",
-        "DatabaseUser", "DatabasePassword",
+        "Agreement", "Instance", "Test", "ProgramFolder", "Address", "Port", "Certificate", "CertificateFile", "CertificatePassword", "Firewall", "DatabaseServer",
+        "DatabaseName", "DatabaseUser", "DatabasePassword",
     }.Select(name => Prefix + name).Append(DataFolders.Setting), StringComparer.OrdinalIgnoreCase);
 
     private string? Value(string name) => Raw(Prefix + name);

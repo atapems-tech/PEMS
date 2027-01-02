@@ -13,7 +13,7 @@ namespace PEMS.Tests.Deployment;
 public sealed class MigrationPackageTests : IDisposable
 {
     private const string DataFile = "data/departments.json", Definition = "definitions/0001-core.page.departments.json";
-    private readonly TestUpdateKey _key = new();
+    private readonly TestSigningKey _key = new();
 
     public void Dispose() => _key.Dispose();
 
@@ -37,7 +37,7 @@ public sealed class MigrationPackageTests : IDisposable
 
     private PackageAction Action(byte[] package, DatabaseState db) => MigrationPackage.Detect(MigrationPackage.Read(package, _key.Trust), db).Action;
 
-    private string Refusal(byte[] package, UpdateKeys? trust = null)
+    private string Refusal(byte[] package, TrustedKeySet? trust = null)
         => Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(package, trust ?? _key.Trust)).Message;
 
     [Fact]
@@ -70,10 +70,10 @@ public sealed class MigrationPackageTests : IDisposable
     [Fact]
     public void A_package_signed_by_a_key_nobody_trusts_is_refused()
     {
-        using var other = new TestUpdateKey();   // the same name, another key
+        using var other = new TestSigningKey();   // the same name, another key
         Assert.Contains("signature", Refusal(other.Sign(MigrationPackage.Build(List(PackageKind.Feed), Data()))));
-        Assert.Contains("not trusted", Refusal(Signed(PackageKind.Feed), new UpdateKeys([new TrustedKey("another", _key.Signer.PublicKey)])));
-        Assert.Contains("trusts no key", Refusal(Signed(PackageKind.Feed), TestUpdateKey.Nobody));
+        Assert.Contains("not trusted", Refusal(Signed(PackageKind.Feed), new TrustedKeySet([new TrustedKey("another", _key.Signer.PublicKey)])));
+        Assert.Contains("trusts no key", Refusal(Signed(PackageKind.Feed), TestSigningKey.Nobody));
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class MigrationPackageTests : IDisposable
     [Fact]
     public void A_definitions_package_may_be_unsigned_and_becomes_an_import_into_the_change_set()   // SCRUM-1272
     {
-        var content = MigrationPackage.Read(Unsigned(), TestUpdateKey.Nobody);   // no key is needed
+        var content = MigrationPackage.Read(Unsigned(), TestSigningKey.Nobody);   // no key is needed
         Assert.False(content.IsSigned);
         Assert.Equal([Definition], content.Files.Keys);
         Assert.Equal(PackageAction.Import, MigrationPackage.Detect(content, Installed()).Action);

@@ -10,7 +10,7 @@ namespace PEMS.Tests.Deployment;
 /// <summary>SCRUM-584: the vendor panel builds a package that the migrator accepts after the vendor tool signed it, and not before.</summary>
 public sealed class PackageBuilderTests : IDisposable
 {
-    private readonly TestUpdateKey _key = new();
+    private readonly TestSigningKey _key = new();
 
     public void Dispose() => _key.Dispose();
 

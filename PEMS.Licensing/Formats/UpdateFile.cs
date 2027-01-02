@@ -48,11 +48,11 @@ public static class UpdateFile
     }
 
     /// <summary>The list of an update file, signed by a key that may sign updates. It is the quick look: <see cref="Check"/> reads the files.</summary>
-    public static (ReadList? List, UpdateRefusal? Refusal) Read(string path, UpdateKeys keys) => InZip(path, zip => Read(zip, keys));
+    public static (ReadList? List, UpdateRefusal? Refusal) Read(string path, TrustedKeySet keys) => InZip(path, zip => Read(zip, keys));
 
     /// <summary>Reads the whole file: it belongs to the version in <paramref name="installed"/>, and with the files there it gives every file of its list, no
     /// other one. Null when it does.</summary>
-    public static UpdateRefusal? Check(string path, string installed, UpdateKeys keys) => InZip(path, zip =>
+    public static UpdateRefusal? Check(string path, string installed, TrustedKeySet keys) => InZip(path, zip =>
     {
         var (update, refusal) = Read(zip, keys);
         if (refusal is not null) return (update, refusal);
@@ -70,7 +70,7 @@ public static class UpdateFile
 
     /// <summary>Makes the program folder of the target beside the old one: what the file brings, the rest copied from <paramref name="installed"/>. A folder that
     /// is not exactly what the list says is refused.</summary>
-    public static UpdateRefusal? Unpack(string path, string installed, string folder, UpdateKeys keys) => InZip(path, zip =>
+    public static UpdateRefusal? Unpack(string path, string installed, string folder, TrustedKeySet keys) => InZip(path, zip =>
     {
         var (update, refusal) = Read(zip, keys);
         if (refusal is not null) return (update, refusal);
@@ -103,7 +103,7 @@ public static class UpdateFile
         catch (InvalidDataException e) { return (null, new(UpdateProblem.NotAFile, e.Message)); }
     }
 
-    private static (ReadList? List, UpdateRefusal? Refusal) Read(ZipArchive zip, UpdateKeys keys)
+    private static (ReadList? List, UpdateRefusal? Refusal) Read(ZipArchive zip, TrustedKeySet keys)
     {
         var read = ProductListFile.ReadSigned(TextOf(zip, ProductListFile.Signed), keys);
         if (!read.Ok) return (null, new(UpdateProblem.List, $"{read.Failure} {read.Detail}".Trim()));

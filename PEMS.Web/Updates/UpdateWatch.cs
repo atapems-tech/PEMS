@@ -57,19 +57,19 @@ public sealed class UpdateWatch(ProgramUpdates updates, LicenseManager licence, 
             updates.Goes(UpdateStage.Uploaded, UpdateStage.Refused, fault, detail);
             return;
         }
-        var list = UpdateFile.Read(file, UpdateKeys.Embedded).List!.List;
+        var list = UpdateFile.Read(file, TrustedKeySet.OfThisBuild).List!.List;
         updates.Goes(UpdateStage.Uploaded, UpdateStage.Checked, with: s => s with { From = list.From!.Product, To = list.Product });
     }
 
     private async Task<(string Fault, string? Detail)?> RefusalAsync(string file, CancellationToken ct)
     {
-        var (read, wrong) = UpdateFile.Read(file, UpdateKeys.Embedded);
+        var (read, wrong) = UpdateFile.Read(file, TrustedKeySet.OfThisBuild);
         if (wrong is not null) return (wrong.Problem.ToString(), wrong.Detail);
         var list = read!.List;
         if (Way(list, updates.Version) is { } way) return way;
-        if (UpdateFile.Check(file, updates.Program, UpdateKeys.Embedded) is { } broken) return (broken.Problem.ToString(), broken.Detail);
+        if (UpdateFile.Check(file, updates.Program, TrustedKeySet.OfThisBuild) is { } broken) return (broken.Problem.ToString(), broken.Detail);
 
-        var installed = ProductFolder.ListOf(updates.Program, UpdateKeys.Embedded).Value!.List.Parts;
+        var installed = ProductFolder.ListOf(updates.Program, TrustedKeySet.OfThisBuild).Value!.List.Parts;
         var all = list.Parts.Concat(installed.Where(p => p.Kind != ListPart.Core && list.Parts.All(n => n.Name != p.Name)));
         if (VersionOrder.Misfit(all, list.Product) is { } part) return ("Misfit", $"{part.Name} {part.Version}");
         if (!await licence.MayInstallAsync(list, ct)) return ("Licence", list.BuildDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));

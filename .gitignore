@@ -404,7 +404,6 @@ PEMS.Web/filestore/
 # Licence vendor tool: local settings, ledger and encrypted keys never go to git
 vendor.env
 vendor-data/
-update-key-*.json
 vendor-key-*.json
 # The public part of a developer's own key, for a development build only (docs/guidelines/05)
 development-keys.json

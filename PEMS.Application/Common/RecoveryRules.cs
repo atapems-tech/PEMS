@@ -18,9 +18,10 @@ public static class RecoveryMethods
 
     /// <summary>The code of the setup page, which makes the first administrator of a new installation.</summary>
     public const string SetupCode = "SetupCode";
+    public const string Licence = "Licence";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { SecondAdminReset, RecoveryCode, BreakGlass, VendorToken,
-        AdminConsole, ForgotPassword, SetupCode };
+        AdminConsole, ForgotPassword, SetupCode, Licence };
 
     public static bool IsKnown(string? method) => method != null && All.Contains(method);
 }
@@ -46,6 +47,7 @@ public static class RecoveryResults
 public static class RecoveryFailureReasons
 {
     public const string InvalidCode = "InvalidCode";
+    public const string LicenceRefused = "LicenceRefused";
     public const string SelfResetNotAllowed = "SelfResetNotAllowed";
     public const string TargetNotAdmin = "TargetNotAdmin";
     public const string ActorNotAdmin = "ActorNotAdmin";
@@ -60,7 +62,7 @@ public static class RecoveryFailureReasons
 
     private static readonly HashSet<string> Known = new(StringComparer.Ordinal)
     {
-        InvalidCode, SelfResetNotAllowed, TargetNotAdmin, ActorNotAdmin, UnknownTarget, NetworkNotAllowed, WindowClosed,
+        InvalidCode, LicenceRefused, SelfResetNotAllowed, TargetNotAdmin, ActorNotAdmin, UnknownTarget, NetworkNotAllowed, WindowClosed,
         RateLimited, TokenInvalid, PasswordRejected, SessionRevocationFailed, Other
     };
 

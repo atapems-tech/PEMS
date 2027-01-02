@@ -1121,8 +1121,8 @@
   <data name="Lic_Fail_UnsupportedCriticalField" xml:space="preserve"><value>این مجوز به نسخه‌ی جدیدتر محصول نیاز دارد.</value></data>
   <data name="Lic_Fail_NotYetValid" xml:space="preserve"><value>مجوز هنوز معتبر نشده است.</value></data>
   <data name="Lic_Fail_Expired" xml:space="preserve"><value>مجوز قبلاً منقضی شده است.</value></data>
-  <data name="Lic_Fail_NonceMismatch" xml:space="preserve"><value>این مجوز برای کلید دیگری ساخته شده است. کلیدی را بفرستید که صفحه‌ی مجوز اکنون نشان می‌دهد.</value></data>
-  <data name="Lic_Fail_NonceUnknown" xml:space="preserve"><value>کلیدی در انتظار مجوز نیست. کلیدی را بفرستید که صفحه‌ی مجوز اکنون نشان می‌دهد.</value></data>
+  <data name="Lic_Fail_NonceMismatch" xml:space="preserve"><value>این مجوز برای کلید دیگری ساخته شده است. کلیدی را بفرستید که PEMS اکنون نشان می‌دهد.</value></data>
+  <data name="Lic_Fail_NonceUnknown" xml:space="preserve"><value>کلیدی در انتظار مجوز نیست. کلیدی را بفرستید که PEMS اکنون نشان می‌دهد.</value></data>
   <data name="Lic_Fail_RequestMismatch" xml:space="preserve"><value>این مجوز با کلید این نصب مطابقت ندارد.</value></data>
   <data name="Lic_Fail_InstallMismatch" xml:space="preserve"><value>این مجوز برای نصب دیگری صادر شده است.</value></data>
   <data name="Lic_Fail_FingerprintInvalid" xml:space="preserve"><value>این دستگاه با دستگاهی که مجوز برایش صادر شده مطابقت ندارد.</value></data>
@@ -1130,7 +1130,7 @@
   <data name="Lic_Fail_NotNewer" xml:space="preserve"><value>مجوز جدیدتری قبلاً نصب شده است.</value></data>
   <data name="Lic_Fail_UnsafeArchive" xml:space="preserve"><value>فایل zip قابل قبول نیست.</value></data>
   <data name="Lic_Fail_NoLicenceInArchive" xml:space="preserve"><value>فایل zip مجوزی ندارد.</value></data>
-  <data name="Lic_Fail_SealInvalid" xml:space="preserve"><value>این نصب هنوز کلید معتبر ندارد. صفحه‌ی مجوز را باز کنید و کلیدی را که نشان می‌دهد بفرستید.</value></data>
+  <data name="Lic_Fail_SealInvalid" xml:space="preserve"><value>این نصب کلید معتبر نداشت. کلیدی را بفرستید که PEMS اکنون نشان می‌دهد.</value></data>
   <data name="Licence" xml:space="preserve"><value>مجوز</value></data>
   <data name="Password_Reused" xml:space="preserve"><value>رمز عبور جدید باید با رمز فعلی و {0} رمز قبلی شما متفاوت باشد.</value></data>
   <data name="Nav_ProcurementSupplyChain" xml:space="preserve"><value>تدارکات و زنجیره تأمین</value></data>

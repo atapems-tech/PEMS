@@ -5,11 +5,11 @@ Without the installer, the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md)
 
 ## With the installer
 
-`PEMS-Setup-<version>.exe` asks, in Persian or English, for the program folder, the data folder, the database, the address and the certificate. **Test** tries
+`PEMS-Setup-<version>.exe` shows the licence agreement first; it can be accepted when it was read to its end. Then it asks, in Persian or English, for the program folder, the data folder, the database, the address and the certificate. **Test** tries
 the database at once, and before anything is changed the whole server is checked. Then it copies the program to `versions\<version>`, makes the Windows service
-`PEMS` with an account of its own (`NT SERVICE\PEMS`), gives this account the data folder and nobody else, opens the port when you want it, starts the program
+`PEMS` with an account of its own (`NT SERVICE\PEMS`), gives this account the data folder and the key of the installation and nobody else, opens the port when you want it, starts the program
 and waits until it is ready. A second, small service, `PEMS-Updater`, runs as Windows itself: it alone may write the program folder, puts a signed new version
-beside the running one, changes over, and changes back when the new one does not start. It knows no database. Each step is shown with its number while it works, and the last page is a report: the address, the folders, the log and the setup code for the first administrator, or, when it stopped, the reason, how the server stands and what to do next. When a step fails, the steps before it are taken back.
+beside the running one, changes over, and changes back when the new one does not start. It knows no database. Each step is shown with its number while it works, and the last page is a report: the address, the folders, the log and the licence key to send to the supplier, or, when it stopped, the reason, how the server stands and what to do next. When a step fails, the steps before it are taken back.
 
 | Question | Good to know |
 |---|---|
@@ -52,9 +52,10 @@ reason is that the service account does not own the database. By hand it goes as
 
 ### Without pages
 
-Write the answers in a file, one per line, then start the installer as an administrator. What you leave out has the value of the pages.
+Write the answers in a file, one per line, then start the installer as an administrator. What you leave out has the value of the pages; only the first line has to be there: it says that you accept the licence agreement.
 
 ```
+Install__Agreement=accepted
 Data__Directory=D:\PEMS-data
 Install__Address=https://pems.example.com
 Install__Port=443
@@ -76,7 +77,9 @@ same without the installer: `PEMS.Web.exe install --answers C:\answers.env`, als
 ### Making the installer
 
 `deploy/installer/Build-Installer.ps1 -Version 1.2.3 -ProgramFolder <finished program> -OutFile <folder>\PEMS-Setup-1.2.3.exe` needs NSIS 3 on the machine that
-builds. The licence agreement is `deploy/installer/agreement.fa.txt` and `agreement.en.txt`; change both together and raise the version in their first lines.
+builds. The licence agreement is `agreement.fa.txt` and `agreement.en.txt` in
+`PEMS.Web/wwwroot/agreement`; change both together and raise the version in their first lines. An installation keeps which version was accepted and when in its settings,
+and the page *Licence* shows it. It is a note for the people there: nothing checks it and it is sent to nobody.
 
 ## The two folders
 
@@ -151,21 +154,22 @@ curl.exe http://localhost:<port>/health/ready
 
 ### The first administrator
 
-There is no default password. While the database has no user, every address leads to `/setup`. The page asks for the setup code, which a start writes to
-`secrets\setup-code.txt` in the data folder (`App_Data\setup-code.txt` of the program without one); only administrators of the server can read it:
+There is no default password. While the database has no user, every address leads to `/setup`, one page with one button:
 
-```powershell
-Get-Content D:\PEMS-data\secrets\setup-code.txt
-```
+1. Copy the licence key it shows (the last page of the installer shows the same one) and send it to your supplier. The key stays the same, so the page can be closed.
+2. With the licence file you get back, open the page again. Give the file, a user name, an e-mail address and a password.
 
-Enter the code, a user name, an e-mail address and a password. The file is deleted then and the page does not exist any more. After five wrong codes the page
-waits ten minutes; a new start makes a new code. Each attempt stands in Security Events.
+Both are made together or not at all: a refused file says why and leaves no account. Afterwards the page does not exist any more. After five refused files it waits
+ten minutes. Each attempt stands in Security Events.
+
+A program that checks no licence (development, demo, staging) asks for a setup code in place of the file. Each start makes a new one in `secrets\setup-code.txt` of the
+data folder (`App_Data\setup-code.txt` of the program without one); only administrators of the server can read it.
 
 With `Seed__Admin__Password` in the secrets file the program makes the administrator itself and asks for a new password at the first sign-in.
 
 ### The steps after it
 
-The administrator is signed in and led on: the licence (only where it is checked), the general settings, and a passkey and recovery codes for the own account.
+The administrator is signed in and led on: the general settings, and a passkey and recovery codes for the own account.
 Each step can be left for later; the home page leads back to the first one that is left, also after a new start.
 
 The general settings are the address people type, which passkeys need, and the mail server. They are saved in `settings\installation.env` and

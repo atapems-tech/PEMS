@@ -25,7 +25,7 @@ internal static class UpdaterProgram
         builder.Services.AddWindowsService(service => service.ServiceName = "PEMS Updater");
         builder.Services.AddSingleton<IServices, WindowsServices>();
         builder.Services.AddSingleton<ILocalProgram, LocalProgram>();
-        builder.Services.AddSingleton(UpdateKeys.Embedded);
+        builder.Services.AddSingleton(TrustedKeySet.OfThisBuild);
         builder.Services.AddSingleton(new ProgramFolder(programs));
         builder.Services.AddHostedService<UpdaterService>();
         builder.Build().Run();
@@ -48,7 +48,7 @@ public sealed record ProgramFolder(string Root)
 }
 
 /// <summary>Looks at the state of the update every two seconds and does its part of it (<see cref="UpdaterWork"/>).</summary>
-public sealed class UpdaterService(ProgramFolder folder, IServices services, ILocalProgram program, UpdateKeys keys, ILogger<UpdaterService> log) : BackgroundService
+public sealed class UpdaterService(ProgramFolder folder, IServices services, ILocalProgram program, TrustedKeySet keys, ILogger<UpdaterService> log) : BackgroundService
 {
     private static readonly TimeSpan Look = TimeSpan.FromSeconds(2), AfterFault = TimeSpan.FromSeconds(30);
 

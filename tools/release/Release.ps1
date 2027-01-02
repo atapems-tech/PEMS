@@ -101,6 +101,6 @@ finally { Pop-Location }
 
 Write-Host ''
 Write-Host "Version $Version is built and not signed yet: $release"
-Write-Host 'Next, on the computer that has the update key:'
+Write-Host 'Next, on the computer that has the signing key:'
 Write-Host "  1. dotnet run --project tools/PemsVendorTool -- sign `"$program`" --key <key file>"
 Write-Host "  2. tools\release\Release.ps1 -Version $Version -SetupOnly"

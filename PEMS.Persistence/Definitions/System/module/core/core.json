@@ -4544,7 +4544,8 @@
                       { "key": "daysLeft", "label": { "en": "Days left", "fa": "روز باقی‌مانده" }, "type": "number" },
                       { "key": "updatesUntil", "label": { "en": "Updates until", "fa": "به‌روزرسانی تا" }, "type": "date" },
                       { "key": "installation", "label": { "en": "Number of this installation", "fa": "شناسه‌ی این نصب" }, "mono": true },
-                      { "key": "machine", "label": { "en": "Number of this machine", "fa": "شناسه‌ی این دستگاه" }, "mono": true }
+                      { "key": "machine", "label": { "en": "Number of this machine", "fa": "شناسه‌ی این دستگاه" }, "mono": true },
+                      { "key": "agreement", "label": { "en": "Licence agreement", "fa": "قرارداد مجوز استفاده" } }
                     ]
                   },
                   {
@@ -4576,6 +4577,18 @@
                     "label": { "en": "Upload the licence file", "fa": "بارگذاری فایل مجوز" },
                     "icon": "bi-upload",
                     "href": "/f/license-upload"
+                  },
+                  {
+                    "id": "agreement",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "license-agreement",
+                      "blocks": [
+                        { "level": 2, "text": { "en": "Licence agreement", "fa": "قرارداد مجوز استفاده" } },
+                        { "href": "/agreement/agreement.fa.txt", "text": { "en": "Text in Persian", "fa": "متن فارسی" } },
+                        { "href": "/agreement/agreement.en.txt", "text": { "en": "Text in English", "fa": "متن انگلیسی" } }
+                      ]
+                    }
                   }
                 ]
               }

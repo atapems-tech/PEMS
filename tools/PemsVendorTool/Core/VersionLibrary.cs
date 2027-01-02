@@ -24,7 +24,7 @@ public sealed class VersionLibrary(string directory, VersionLedger ledger, TimeP
         if (File.Exists(unsigned))
         {
             RefuseWrong(ListIn(ProductListFile.ReadUnsigned(File.ReadAllBytes(unsigned))).List);
-            if (signer is null) throw new InvalidOperationException("The version is not signed yet: give the update key and its passphrase.");
+            if (signer is null) throw new InvalidOperationException("The version is not signed yet: give the passphrase of the signing key.");
             ListSigner.SignFolder(program, signer);
         }
         var read = ListIn(ProductFolder.ListOf(program, ledger.Keys()));

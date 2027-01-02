@@ -2,7 +2,7 @@
 @model ImportModel
 @{ ViewData["Title"] = "Import"; }
 <h1>Import already issued licences</h1>
-<p>For licences issued before this ledger existed (plan row #341). The signature of each must verify with one of this tool's licence keys. A zip may hold many of them;
+<p>For licences issued before this ledger existed (plan row #341). The signature of each must verify with one of this tool's signing keys. A zip may hold many of them;
 a wrong one does not stop the others.</p>
 @if (Model.Message is not null) { <p class="warn">@Model.Message</p> }
 @if (Model.Results.Count > 0)

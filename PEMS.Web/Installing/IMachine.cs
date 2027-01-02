@@ -20,6 +20,8 @@ public interface IMachine
     void Protect(string folder, IReadOnlyList<string> accounts, bool readers = false);
     /// <summary>One more account that may change the files of a folder; false when Windows does not know it.</summary>
     bool Allow(string folder, string account);
+    /// <summary>The licence key pair of the installation, made when it is missing, and the account of the service may use it.</summary>
+    void LetUseLicenceKey(string instance, string account);
 
     /// <summary>The database, made when it is missing, and the account of the service as its owner; by the rights of whoever installs.</summary>
     Task OpenDatabaseAsync(string connectionString, string account, CancellationToken ct);

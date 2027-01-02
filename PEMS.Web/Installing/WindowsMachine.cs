@@ -5,6 +5,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.ServiceProcess;
 using Microsoft.Win32;
+using PEMS.Licensing.Crypto;
 using PEMS.Persistence.Initialization;
 using PEMS.Shared.Updates;
 
@@ -106,6 +107,8 @@ public sealed class WindowsMachine : IMachine, IDisposable
         }
         catch (IdentityNotMappedException) { return false; }   // the answer: Windows does not know this account
     }
+
+    public void LetUseLicenceKey(string instance, string account) => new CngInstallKeyStore(instance).LetIn(account);
 
     public Task OpenDatabaseAsync(string connectionString, string account, CancellationToken ct) => DatabaseAccess.LetInAsync(connectionString, account, ct);
 

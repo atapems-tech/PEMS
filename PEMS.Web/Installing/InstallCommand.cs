@@ -12,8 +12,9 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Installing;
 
 /// <summary><c>PEMS.Web.exe install|repair|remove --answers file [--language=fa] [--page=file]</c>: what the installer does, without its pages.
-/// Ends with 0 when it worked, 1 when it was stopped and taken back, 2 when it was not understood. <c>propose</c> changes nothing: it says the port and the database an installation with this name
-/// gets. The file <c>--page</c> gets what the last page of the installer shows: the address in the first line, empty when it stopped, and the report.</summary>
+/// Ends with 0 when it worked, 1 when it was stopped and taken back, 2 when it was not understood. <c>propose</c> changes nothing: it says the port and the
+/// database an installation with this name gets. The file <c>--page</c> gets what the last page of the installer shows: the address in the first line, empty
+/// when it stopped, and the report.</summary>
 public static class InstallCommand
 {
     private const int Good = 0, Stopped = 1, NotUnderstood = 2;
@@ -36,7 +37,7 @@ public static class InstallCommand
             return NotUnderstood;
         }
         var answers = InstallAnswers.Read(file);
-        if (answers.Wrong() is { Count: > 0 } wrong)
+        if (answers.Wrong(first: what == "install") is { Count: > 0 } wrong)
         {
             foreach (var line in wrong) await screen.WriteLineAsync(line);
             return NotUnderstood;
@@ -94,8 +95,9 @@ public static class InstallCommand
         report.Add(Text("log", log.Keep()));
         log.Show(report[^1]);
         if (page is not null) await File.WriteAllLinesAsync(page, report.Select(log.In).Prepend(address), new UnicodeEncoding(false, false), ct);
-        var code = Path.Combine(new DataFolders(answers.DataFolder).Secrets!, SetupCode.FileName);
-        if (address.Length > 0 && File.Exists(code)) log.Show(Text("code", address + SetupGate.Address, (await File.ReadAllTextAsync(code, ct)).Trim()));
+        foreach (var (name, file) in new[] { ("key", SetupCode.KeyFileName), ("code", SetupCode.FileName) })
+            if (address.Length > 0 && Path.Combine(new DataFolders(answers.DataFolder).Secrets!, file) is var needed && File.Exists(needed))
+                log.Show(Text(name, address + SetupGate.Address, (await File.ReadAllTextAsync(needed, ct)).Trim()));
         return good ? Good : Stopped;
     }
 
