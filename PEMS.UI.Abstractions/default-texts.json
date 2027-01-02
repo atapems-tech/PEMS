@@ -1219,8 +1219,8 @@
       "fa": "تنظیم Security__TrustedProxies قابل خواندن نیست: {0}"
     },
     "environment.proxy.stop.do": {
-      "en": "Write networks such as 10.0.0.5/32, separated by commas.",
-      "fa": "شبکه‌ها را مانند 10.0.0.5/32 و با ویرگول جدا بنویسید."
+      "en": "Write networks such as 192.0.2.5/32, separated by commas.",
+      "fa": "شبکه‌ها را مانند 192.0.2.5/32 و با ویرگول جدا بنویسید."
     },
     "environment.time.server.good": {
       "en": "The clock of this server: {0}, time zone {1}.",

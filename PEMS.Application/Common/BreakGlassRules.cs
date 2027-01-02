@@ -43,7 +43,7 @@ public static class BreakGlassRules
         foreach (var part in csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (!IPNetwork.TryParse(part, out var network))
-                throw new InvalidOperationException($"Security:BreakGlass:ManagementNetworks has an invalid network '{part}' (use CIDR, e.g. 10.0.0.0/24).");
+                throw new InvalidOperationException($"Security:BreakGlass:ManagementNetworks has an invalid network '{part}' (use CIDR, e.g. 192.0.2.0/24).");
             list.Add(network);
         }
         return list;
