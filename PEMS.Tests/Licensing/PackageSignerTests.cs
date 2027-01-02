@@ -30,7 +30,7 @@ public sealed class PackageSignerTests : IDisposable
         var versions = new VersionLedger(_vendor.Ledger);
         var clients = new ClientLedger(_vendor.Ledger, versions, _vendor.Time);
         var signer = new PackageSigner(versions, clients, _vendor.Time);
-        var site = new Deployment("CUST-0001", "Main site", null, "2027.1.0", "", new DateOnly(2026, 11, 1));
+        var site = new VendorTool::PemsVendorTool.Core.Deployment("CUST-0001", "Main site", null, "2027.1.0", "", new DateOnly(2026, 11, 1));
         var folder = Path.Combine(_vendor.Dir, "packages");
 
         var file = signer.Sign(site, Module("2027.1.0"), _key.Signer, folder, "tester");

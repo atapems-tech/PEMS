@@ -72,7 +72,7 @@ public sealed class VersionReportTests : IDisposable
     [Fact]
     public async Task The_licence_says_whose_report_it_is_and_another_installation_cannot_use_it()
     {
-        var request = await _install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
+        var request = await _install.Manager.CurrentRequestAsync();
         _vendor.Issue(request.FileText);
         var licence = _vendor.Ledger.Licences("CUST-0001").Single().LicenceId;
 
