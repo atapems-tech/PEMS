@@ -2,7 +2,6 @@ using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Licensing.Evaluation;
-using PEMS.Licensing.Formats;
 using PEMS.Web.Licensing;
 using PEMS.Web.Services;
 
@@ -35,7 +34,7 @@ public sealed class UploadOpensTests : IDisposable
         var http = new DefaultHttpContext();
         (http.Request.Method, http.Request.Path, http.Response.Body) = ("POST", "/a/anything", new MemoryStream());
         var passed = false;
-        await new LicenseGateMiddleware(_ => { passed = true; return Task.CompletedTask; }).InvokeAsync(http, _state);
+        await new LicenseGateMiddleware(_ => { passed = true; return Task.CompletedTask; }).InvokeAsync(http, _state, SurfaceAndPackageTests.NoFirstRun());
         return passed;
     }
 
@@ -46,8 +45,7 @@ public sealed class UploadOpensTests : IDisposable
         Assert.Equal(LicenseState.ActivationRequired, _state.Current.State);
         Assert.False(await PassesAsync());
 
-        var request = await _page.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-0001", null);
-        var licence = _vendor.Issue(Encoding.UTF8.GetString(request.Bytes!));
+        var licence = _vendor.Issue(await _page.KeyAsync(), _vendor.Options() with { CustomerRef = "CUST-0001" });
         Assert.True((await _page.ApplyAsync(Encoding.UTF8.GetBytes(licence))).Success);
         Assert.True(await PassesAsync());
 

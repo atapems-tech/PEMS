@@ -40,14 +40,20 @@ public sealed class ClientLedger
     /// <summary>Enters that a client got a file of the library.</summary>
     public void Deliver(string customerRef, string version, string file, DateOnly date, string way, string operatorName)
     {
-        RefuseUnknown(customerRef);
         var artifact = _versions.Artifacts(version).FirstOrDefault(a => a.Path == file)
             ?? throw new InvalidOperationException($"Version {version} of the library has no file {file}.");
         if (string.IsNullOrWhiteSpace(way)) throw new InvalidOperationException("Say in which way the client got it.");
-        _ledger.Record(operatorName, "delivery", customerRef, $"version={version};file={file};sha256={artifact.Sha256};date={Ledger.Day(date)};way={way}",
+        DeliverMade(customerRef, version, file, artifact.Sha256, date, way, operatorName);
+    }
+
+    /// <summary>Enters a file that was made for the client and is not in the library, as an update file.</summary>
+    public void DeliverMade(string customerRef, string version, string file, string sha256, DateOnly date, string way, string operatorName)
+    {
+        RefuseUnknown(customerRef);
+        _ledger.Record(operatorName, "delivery", customerRef, $"version={version};file={file};sha256={sha256};date={Ledger.Day(date)};way={way}",
             _time.GetUtcNow(), (c, t) => Ledger.Exec(c, t,
                 "INSERT INTO deliveries(customer_ref,version,file,sha256,date,way,result) VALUES($c,$v,$f,$s,$d,$w,$r)",
-                ("$c", customerRef), ("$v", version), ("$f", file), ("$s", artifact.Sha256), ("$d", Ledger.Day(date)), ("$w", way), ("$r", Results[0])));
+                ("$c", customerRef), ("$v", version), ("$f", file), ("$s", sha256), ("$d", Ledger.Day(date)), ("$w", way), ("$r", Results[0])));
     }
 
     /// <summary>Enters what came of a delivery.</summary>
@@ -70,6 +76,14 @@ public sealed class ClientLedger
             "INSERT OR REPLACE INTO deployments(customer_ref,site,install_id,version,modules,since) VALUES($c,$s,$i,$v,$m,$d)",
             ("$c", deployment.CustomerRef), ("$s", deployment.Site), ("$i", deployment.InstallId), ("$v", deployment.Version), ("$m", deployment.Modules),
             ("$d", Ledger.Day(deployment.Since))));
+    }
+
+    /// <summary>Enters the server a licence was made for, with the version its request names.</summary>
+    public void Licensed(LedgerRow licence, string site, string version, string operatorName)
+    {
+        var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+        var since = Deployments().FirstOrDefault(d => d.InstallId == licence.InstallId && d.Version == version)?.Since ?? today;
+        Deploy(new Deployment(licence.CustomerRef, site.Trim(), licence.InstallId, version, licence.Modules, since), operatorName);
     }
 
     private static string Said(Deployment? d)

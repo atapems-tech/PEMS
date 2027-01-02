@@ -63,9 +63,9 @@ The service of Windows, IIS and Docker start the program again by themselves. St
 Afterwards: what was entered after the moment of the backup is only in the fresh one. The backup of an older version is brought to this version at the
 start; one of a newer version is refused.
 
-**The licence** notices that an older database came back, and the page *Licence* says so. The program goes on for the grace time
-(`Licensing__RestoreGraceHours`, 72 hours). Within it download a request file of the type *Restore* on that page, send it to the vendor and upload the
-licence that comes back. The same is true after a restore by hand.
+**The licence** stays as it is: the page tells it about the restore. After a restore by hand it notices that an older database came back, and the page
+*Licence* says so. The program goes on for the grace time (`Licensing__RestoreGraceHours`, 72 hours). Within it send the key of that page to the vendor and
+upload the licence file that comes back.
 
 ## "A backup was not restored to the end"
 
@@ -98,7 +98,7 @@ Also the way without the role `dbcreator`, and the way to another server.
 3. Put the connection of the new server into `secrets\installation.secrets.env`: the one of the backup names the old server.
 4. Start the program. On Windows the keys of the sign-in cookies belong to the old machine: everybody signs in again.
 5. Move the licence. It belongs to the old machine, so the page *Licence* asks for a new one:
-   1. Download a request file of the type *Transfer* there, with the reason.
+   1. Copy the key that stands there.
    2. Send it to the vendor, and upload the licence that comes back on the same page.
    3. Switch the old server off for good: one licence counts for one installation.
 

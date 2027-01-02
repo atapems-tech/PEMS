@@ -618,6 +618,10 @@
       "when": { "type": "string", "description": { "en": "The row stands when this expression holds.", "fa": "ردیف وقتی می‌آید که این عبارت برقرار باشد." } },
       "columns": { "type": "object", "required": true, "description": { "en": "Column name to a text (fa, en) with {figure} in it, to a list of such texts with when (the ones that stand are joined), or to an expression.", "fa": "نام ستون به متنی (fa، en) با {figure} در آن، به فهرستی از چنین متن‌هایی با when (آن‌ها که برقرارند به هم می‌پیوندند)، یا به یک عبارت." }, "additionalProperties": { "type": ["string", "object", "array"], "additionalProperties": { "type": "string" }, "items": { "type": "object", "properties": { "when": { "type": "string", "description": { "en": "The expression that makes this the text.", "fa": "عبارتی که این متن را برمی‌گزیند." } } }, "additionalProperties": { "type": "string" } } } }
     } },
+    "source:server-checks": { "type": "object", "description": { "en": "The checks of the server, made when they are asked for.", "fa": "بررسی‌های سرور، که هنگام پرسیدن انجام می‌شوند." }, "properties": {} },
+    "source:update-history": { "type": "object", "description": { "en": "What was installed here, the newest first.", "fa": "آنچه اینجا نصب شده است، تازه‌ترین در ابتدا." }, "properties": {} },
+    "source:backups": { "type": "object", "description": { "en": "The backups of this installation, the newest first.", "fa": "پشتیبان‌های این نصب، تازه‌ترین در ابتدا." }, "properties": {} },
+    "source:backup-plan": { "type": "object", "description": { "en": "The plan of the backups and what is running.", "fa": "برنامهٔ پشتیبان‌گیری و کار در حال انجام." }, "properties": {} },
     "source:global-search": { "type": "object", "description": { "en": "The hits of the global search as rows, at most 15 of one type.", "fa": "نتیجه‌های جست‌وجوی سراسری به شکلِ ردیف، حداکثر ۱۵ مورد از هر نوع." }, "properties": {} },
     "source:notifications": { "type": "object", "description": { "en": "The notifications of the signed-in user, or their number.", "fa": "اعلان‌های کاربر، یا تعدادشان." }, "properties": {
       "count": { "type": "boolean", "description": { "en": "One row with the number of unread notifications instead of the list.", "fa": "به‌جای فهرست، یک ردیف با شمار اعلان‌های خوانده‌نشده." } }
@@ -2283,6 +2287,11 @@
       "transaction": { "type": "boolean", "description": { "en": "true: all steps are saved together or not at all.", "fa": "true: همهٔ گام‌ها با هم ذخیره می‌شوند یا هیچ‌کدام." } },
       "failure": { "type": "object", "description": { "en": "The refusal when the database could not save the steps; all of them were rolled back.", "fa": "متن رد هنگامی که پایگاه داده نتوانست گام‌ها را ثبت کند؛ همه بازگردانده شده‌اند." }, "minProperties": 1, "additionalProperties": { "type": "string" } }
     } },
+    "action:backup.make": { "type": "object", "description": { "en": "Makes a backup of the database and the data folder in the background.", "fa": "در پس‌زمینه از پایگاه داده و پوشهٔ داده پشتیبان می‌گیرد." }, "properties": {} },
+    "action:backup.plan": { "type": "object", "description": { "en": "Saves the plan of the backups.", "fa": "برنامهٔ پشتیبان‌گیری را ذخیره می‌کند." }, "properties": {} },
+    "action:backup.restore": { "type": "object", "description": { "en": "Begins to put a backup back.", "fa": "بازگردانی یک پشتیبان را آغاز می‌کند." }, "properties": {} },
+    "action:update.begin": { "type": "object", "description": { "en": "Begins the update that is ready, now or at a time.", "fa": "به‌روزرسانی آماده را آغاز می‌کند، اکنون یا در زمانی دیگر." }, "properties": {} },
+    "action:version.report": { "type": "object", "description": { "en": "Downloads the signed report of the versions for the supplier.", "fa": "گزارش امضاشدهٔ نسخه‌ها را برای فروشنده می‌دهد." }, "properties": {} },
     "action:change-set.export": { "type": "object", "description": { "en": "Downloads a change set as a package for another installation.", "fa": "یک دستهٔ تغییر را به شکلِ بسته برای نصبی دیگر می‌دهد." }, "properties": {} },
     "action:change-set.publish": { "type": "object", "description": { "en": "Publishes every draft of a change set together.", "fa": "همهٔ پیش‌نویس‌های یک دستهٔ تغییر را با هم منتشر می‌کند." }, "properties": {} },
     "action:change-set.ready": { "type": "object", "description": { "en": "Hands a change set over for publishing.", "fa": "دستهٔ تغییر را برای انتشار تحویل می‌دهد." }, "properties": {} },
@@ -3501,6 +3510,7 @@
     } },
     "formField.upload": { "type": "object", "description": { "en": "The place where files are dropped.", "fa": "جایی که فایل‌ها رها می‌شوند." }, "properties": {
       "maxMb": { "type": "integer", "description": { "en": "The largest file, in megabytes.", "fa": "بزرگ‌ترین فایل، به مگابایت." } },
+      "piecesTo": { "type": "string", "description": { "en": "A local address that takes a very large file in pieces before the form posts.", "fa": "نشانی محلی که فایل خیلی بزرگ را پیش از ارسال فرم تکه‌تکه می‌گیرد." } },
       "choose": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that chooses a file.", "fa": "متن دکمه‌ی انتخاب فایل." } },
       "remove": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that removes a file.", "fa": "متن دکمه‌ی برداشتن فایل." } }
     } },

@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ["PEMS.Web", "PEMS.Application", "PEMS.Persistence", "PEMS.UI", "PEMS.UI.Abstractions", "PEMS.Domain", "PEMS.Tests", "PEMS.UI.Tests", "tools"]
+FOLDERS = ["PEMS.Web", "PEMS.Application", "PEMS.Persistence", "PEMS.UI", "PEMS.UI.Abstractions", "PEMS.Domain", "PEMS.Shared", "PEMS.Licensing", "PEMS.Updater", "PEMS.Tests", "PEMS.UI.Tests", "tools"]
 KINDS = {".cs", ".razor", ".js", ".py"}
 SKIP = re.compile(r"/(Migrations|wwwroot/lib|vendor|js-tests)/|\.min\.js$|\.(Designer|g)\.cs$")
 SAID = [re.compile(p, re.S) for p in (r"<summary>(.*?)</summary>", r"@\*(.*?)\*@", r"/\*+(.*?)\*/", r'"""(.*?)"""', r"\A\s*((?://[^\n]*\n)+)")]

@@ -378,6 +378,8 @@ graphify-out/cache/
 
 # Environment secrets (never commit): real values live in env/<name>.secrets.env, templates are *.secrets.env.example
 env/*.secrets.env
+deploy/docker/production/.env
+deploy/docker/production/*.secrets.env
 
 # Generated Jira import files (the plan itself is plan/rows/*.md)
 plan/jira-import.csv
@@ -404,6 +406,11 @@ vendor.env
 vendor-data/
 update-key-*.json
 vendor-key-*.json
+# The public part of a developer's own key, for a development build only (docs/guidelines/05)
+development-keys.json
+
+# The codes of the first start and the settings of a program without a data folder
+PEMS.Web/App_Data/
 
 # graphify transient state (rebuilt by every update, never versioned)
 graphify-out/.graphify_build_state.json

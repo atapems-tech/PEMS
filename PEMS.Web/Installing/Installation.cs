@@ -1,6 +1,9 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using PEMS.Domain.Common;
 using PEMS.Shared.Configuration;
+using PEMS.Shared.Updates;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Configuration;
 
 namespace PEMS.Web.Installing;
@@ -9,9 +12,7 @@ namespace PEMS.Web.Installing;
 /// data folder. A step that fails takes back the steps before it. The data folder and the database are never deleted.</summary>
 public sealed class Installation(InstallAnswers answers, IMachine machine, InstallLog log, string source, Version version)
 {
-    public const string InstanceVariable = "PEMS_INSTANCE";
-    public const string RecordName = "installation.env";
-    public const string Program = "PEMS.Web.exe";
+    public const string InstanceVariable = "PEMS_INSTANCE", TestVariable = "PEMS_TEST";
 
     private static readonly TimeSpan ReadyTime = TimeSpan.FromMinutes(20), WaitingTime = TimeSpan.FromMinutes(2);
     private const int Stops = 5;
@@ -24,8 +25,9 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
 
     public static string AccountOf(string service) => $@"NT SERVICE\{service}";
 
-    public string VersionFolder => Path.Combine(answers.ProgramFolder, "versions", version.ToString());
-    private string Record => Path.Combine(answers.ProgramFolder, RecordName);
+    public string VersionFolder => Path.Combine(answers.ProgramFolder, InstalledNames.Versions, version.ToString());
+    private string Record => Path.Combine(answers.ProgramFolder, InstalledNames.Record);
+    private string Updater => InstalledNames.UpdaterOf(answers.Instance);
     private string Kept => VersionFolder + ".old";
     private string Rule => answers.Instance + " web server";
 
@@ -33,6 +35,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
     {
         if (machine.HasService(answers.Instance))
             throw new InvalidOperationException($"There is already a service {answers.Instance}: repair or remove it, or give this installation another name.");
+        if (machine.Installed().Select(InCommon).FirstOrDefault(what => what is not null) is { } common) throw new InvalidOperationException(common);
         await StepAsync($"Copying the program to {VersionFolder}", CopyProgram, TakeProgramBack);
         await StepAsync($"Making the service {answers.Instance}", () => MakeServiceAsync(ct), () => machine.DeleteServiceAsync(answers.Instance));
         await StepAsync($"Making the data folder {_data.Root}", MakeData);
@@ -45,8 +48,32 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
             await StepAsync($"Opening the port {answers.Port} in the firewall", () => machine.OpenPortAsync(Rule, answers.Port, ct),
                 () => machine.ClosePortAsync(Rule));
         await StepAsync("Starting the program; the first start makes the tables and takes a few minutes", () => StartAsync(ct));
+        await StepAsync($"Making the service {Updater}", () => MakeUpdaterAsync(ct), () => machine.DeleteServiceAsync(Updater));
+        await StepAsync($"Putting {answers.MenuName} in the start menu", PutInMenu, () => { machine.TakeFromMenu(answers.MenuName); return Task.CompletedTask; });
         File.WriteAllText(Record, answers.Record());
     });
+
+    /// <summary>What this installation would have in common with another one of the server, in words; null when nothing.</summary>
+    private string? InCommon(InstallAnswers other)
+    {
+        static bool Same(string one, string two) => one.Equals(two, StringComparison.OrdinalIgnoreCase);
+        if (Same(answers.Instance, other.Instance)) return null;   // what is left of this one
+        var what = Same(answers.ProgramFolder, other.ProgramFolder) ? "the program folder " + other.ProgramFolder
+            : Same(answers.DataFolder, other.DataFolder) ? "the data folder " + other.DataFolder
+            : answers.Port == other.Port ? $"the port {other.Port}"
+            : Same(answers.DatabaseServer, other.DatabaseServer) && Same(answers.DatabaseName, other.DatabaseName) ? "the database " + other.DatabaseName : null;
+        return what is null ? null : $"The installation {other.Instance} has {what} already; each installation needs its own.";
+    }
+
+    private Task PutInMenu()
+    {
+        machine.PutInMenu(answers.MenuName, answers.Address!);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The name of the product in the title of a page: a test installation says what it is.</summary>
+    public static string TitleOf(IConfiguration settings) => settings[TestVariable] != "yes" ? "PEMS"
+        : $"PEMS ({DefaultTexts.In(DefaultTexts.Text("installation.test"), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)})";
 
     /// <summary>The files of the program, the service and the rights as an installation makes them; settings, data and database stay.</summary>
     public Task RepairAsync(CancellationToken ct) => AllOrNothingAsync(async () =>
@@ -54,7 +81,9 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         if (!Directory.Exists(VersionFolder))
             throw new InvalidOperationException($"Version {version} is not in {answers.ProgramFolder}; repair it with the installer of the version that is there.");
         if (machine.HasService(answers.Instance))
-            await StepAsync($"Stopping the service {answers.Instance}", () => machine.StopServiceAsync(answers.Instance), StartAgain);
+            await StepAsync($"Stopping the service {answers.Instance}", () => machine.StopServiceAsync(answers.Instance), () => StartAgain(answers.Instance));
+        if (machine.HasService(Updater))   // it lies in the same folder
+            await StepAsync($"Stopping the service {Updater}", () => machine.StopServiceAsync(Updater), () => StartAgain(Updater));
         await StepAsync("Copying the files of the program again", CopyProgram, TakeProgramBack);
         await StepAsync($"Making the service {answers.Instance}", async () =>
         {
@@ -63,13 +92,21 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         });
         await StepAsync("Setting the rights of the data folder", MakeData);
         await StepAsync("Starting the program", () => StartAsync(ct));
+        await StepAsync($"Making the service {Updater}", async () =>
+        {
+            await machine.DeleteServiceAsync(Updater);
+            await MakeUpdaterAsync(ct);
+        });
+        await StepAsync($"Putting {answers.MenuName} in the start menu", PutInMenu);
     });
 
     public async Task RemoveAsync()
     {
         log.Say($"Removing the service {answers.Instance}");
+        await machine.DeleteServiceAsync(Updater);
         await machine.DeleteServiceAsync(answers.Instance);
         if (answers.Firewall) await machine.ClosePortAsync(Rule);
+        machine.TakeFromMenu(answers.MenuName);
         File.Delete(Record);
         log.Say($"Your data stays: the folder {_data.Root} and the database {answers.DatabaseName} on {answers.DatabaseServer}. "
             + "Delete them yourself when nobody needs them.");
@@ -133,18 +170,31 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         if (Directory.Exists(Kept)) Directory.Move(Kept, VersionFolder);
     }
 
-    private Task StartAgain()
+    private Task StartAgain(string service)
     {
-        if (machine.HasService(answers.Instance)) machine.StartService(answers.Instance);
+        if (machine.HasService(service)) machine.StartService(service);
         return Task.CompletedTask;
     }
 
     private Task MakeServiceAsync(CancellationToken ct)
-        => machine.MakeServiceAsync(answers.Instance, Path.Combine(VersionFolder, Program), new Dictionary<string, string>
+        => machine.MakeServiceAsync(answers.Instance, Path.Combine(VersionFolder, InstalledNames.Program), new Dictionary<string, string>(Names())
         {
             [EnvFiles.EnvNameVariable] = "production", ["ASPNETCORE_ENVIRONMENT"] = Environments.Production,
-            [DataFolders.Setting.Replace(":", "__")] = _data.Root!, [InstanceVariable] = answers.Instance,
+            [DataFolders.Setting.Replace(":", "__")] = _data.Root!,
         }, ct);
+
+    private Dictionary<string, string> Names()
+    {
+        var names = new Dictionary<string, string> { [InstanceVariable] = answers.Instance };
+        if (answers.IsTest) names[TestVariable] = "yes";
+        return names;
+    }
+
+    private async Task MakeUpdaterAsync(CancellationToken ct)
+    {
+        await machine.MakeServiceAsync(Updater, Path.Combine(VersionFolder, InstalledNames.Updater), Names(), ct, ofWindows: true);
+        machine.StartService(Updater);
+    }
 
     private Task MakeData()
     {

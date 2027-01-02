@@ -53,7 +53,17 @@ public sealed class VersionLibrary(string directory, VersionLedger ledger, TimeP
     }
 
     /// <summary>The signed list of a version, read with the keys this tool knows.</summary>
-    public ProductList ListOf(string version) => ListIn(ProductFolder.ListOf(Folder(Root, version), ledger.Keys())).List;
+    public ProductList ListOf(string version) => Read(version).List;
+
+    /// <summary>The same with the hash of its content.</summary>
+    public ReadList Read(string version) => ListIn(ProductFolder.ListOf(Folder(Root, version), ledger.Keys()));
+
+    /// <summary>The signed list as it was released.</summary>
+    public string SignedListOf(string version) => File.ReadAllText(Path.Combine(Folder(Root, version), ProductListFile.Signed));
+
+    /// <summary>Where a file of a program lies; one that is missing or changed is refused.</summary>
+    public string PathOf(ListFile file) => InFiles(Root, file.Sha256) is var path && IsRight(path, file.Sha256)
+        ? path : throw new InvalidOperationException($"{file.Path} is missing or changed in the library: check the library.");
 
     /// <summary>The modules of a version with their own versions, as a deployment names them; empty for a version the library does not have.</summary>
     public string ModulesOf(string version) => ledger.Version(version) is null

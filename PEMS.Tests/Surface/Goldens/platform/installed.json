@@ -1,0 +1,87 @@
+{
+  "addresses": {
+    "/d/installed-versions": {
+      "key": "installed-versions",
+      "kind": "data-source",
+      "provider": "installed-versions",
+      "providerRoles": [
+        "SystemAdmin"
+      ],
+      "serves": "grid"
+    },
+    "/p/installed-versions": {
+      "key": "installed-versions",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "actions",
+        "report",
+        "versions",
+        "history"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/updates"
+          }
+        },
+        "history": {
+          "component": "table"
+        },
+        "report": {
+          "component": "action-button",
+          "label": {
+            "en": "Report for the supplier",
+            "fa": "گزارش برای فروشنده"
+          }
+        },
+        "versions": {
+          "component": "table"
+        }
+      },
+      "permission": "core.database-update-run.read",
+      "problems": {
+        "Instance \"history\": the fill cannot be read here.": true,
+        "Instance \"versions\": the fill cannot be read here.": true
+      },
+      "title": {
+        "en": "Versions and updates",
+        "fa": "نسخه‌ها و به‌روزرسانی‌ها"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "installed-versions"
+    ],
+    "page": [
+      "installed-versions"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/installed",
+  "menus": {},
+  "roles": {
+    "SystemAdmin": {
+      "may": {
+        "/d/installed-versions": true,
+        "/p/installed-versions": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/installed-versions": {
+          "actions": true,
+          "history": true,
+          "report": true,
+          "versions": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

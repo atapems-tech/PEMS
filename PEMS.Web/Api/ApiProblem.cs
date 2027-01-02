@@ -91,6 +91,9 @@ public static class ApiProblem
         return problem;
     }
 
+    /// <summary>The licence of the installation does not allow the request now; <paramref name="state"/> is the state it is in.</summary>
+    public static ObjectResult Licence(string state) => Build(403, "licence", "The licence of this installation does not allow this request.", detail: state);
+
     public static ObjectResult Server() => Build(500, "server-error", "The server could not complete the request.");
 
     public static ObjectResult Build(int status, string code, string title, IReadOnlyList<ApiFieldError>? errors = null, string? detail = null)

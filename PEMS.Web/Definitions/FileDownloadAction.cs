@@ -18,6 +18,7 @@ namespace PEMS.Web.Definitions;
 public sealed class FileDownloadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.download";
+    public bool OnlyReads => true;
     public const int DefaultMaxMb = 50;
     private static readonly Regex Prefix = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
 

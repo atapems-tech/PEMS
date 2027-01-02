@@ -34,6 +34,7 @@
     <ProjectReference Include="..\PEMS.Migrations\PEMS.Migrations.csproj" />
     <ProjectReference Include="..\PEMS.Web\PEMS.Web.csproj" />
     <ProjectReference Include="..\PEMS.Licensing\PEMS.Licensing.csproj" />
+    <ProjectReference Include="..\PEMS.Updater\PEMS.Updater.csproj" />
     <!-- Test-only reference: the vendor tool is exercised here but must never be referenced by PEMS.Web (PackageScanTests). -->
     <ProjectReference Include="..\tools\PemsVendorTool\PemsVendorTool.csproj" Aliases="VendorTool" />
   </ItemGroup>

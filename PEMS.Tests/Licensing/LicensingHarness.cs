@@ -134,7 +134,7 @@ public sealed class VendorSide : IDisposable
 
     public IssueOptions Options(string type = LicenseTypes.Lifetime, DateTimeOffset? notAfter = null, DateTimeOffset? updatesUntil = null, string? note = null, params string[] allowed)
         => new("FAKE-EDITION", new List<string> { "FAKE-MODULE-A" }, new Dictionary<string, int> { ["sites"] = 1 }, type,
-            Time.GetUtcNow().AddMinutes(-1), notAfter, updatesUntil, allowed.Length == 0 ? new List<string> { "physical", "vm", "container" } : allowed.ToList(), note);
+            Time.GetUtcNow().AddMinutes(-1), notAfter, updatesUntil, allowed.Length == 0 ? new List<string> { "physical", "vm", "container" } : allowed.ToList(), note, "CUST-0001");
 
     public string Issue(string requestText, IssueOptions? options = null)
     {

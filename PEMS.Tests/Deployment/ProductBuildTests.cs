@@ -21,6 +21,17 @@ public partial class ProductBuildTests
         Assert.Matches("^[0-9a-f]{40}$", build.Commit);
     }
 
+    [Fact]
+    public void Only_the_script_of_a_release_builds_a_program_that_always_checks_its_licence()
+    {
+        Assert.False(ProductBuild.Of(typeof(PEMS.Web.Services.DefinitionPackages).Assembly).IsRelease);
+        string Text(params string[] path) => File.ReadAllText(Path.Combine([Root, .. path]));
+        Assert.Contains("-p:PemsRelease=true", Text("tools", "release", "Release.ps1"));
+        Assert.DoesNotContain("PemsRelease", Text(".github", "workflows", "deploy-site.yml"));
+        // and only there the key of a developer is left out, with the code that reads it
+        Assert.Equal(2, Text("PEMS.Licensing", "PEMS.Licensing.csproj").Split("'$(PemsRelease)' != 'true'").Length - 1);
+    }
+
     [Theory]
     [InlineData("typeof(X).Assembly.GetName().Version", true)]
     [InlineData("File.GetLastWriteTimeUtc(assembly.Location)", true)]

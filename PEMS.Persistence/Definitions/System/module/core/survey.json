@@ -9,7 +9,7 @@
     "en": "Whether the Surveys module is switched on in this installation. With enabled false every definition whose key starts with \"survey-\" or \"survey.\" is hidden; nothing is deleted. Its data lives in the models survey.questionnaire, question, campaign, campaign-question, response and answer (schema [survey])."
   },
   "payload": {
-    "module": { "slug": "survey", "enabled": true },
+    "module": { "slug": "survey", "enabled": true, "license": "survey" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "columns-campaign-results": [

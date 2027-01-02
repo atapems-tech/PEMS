@@ -2,7 +2,7 @@
 .SYNOPSIS
   Makes the installer of PEMS (one exe, Persian and English) from a finished program folder.
 .DESCRIPTION
-  The program folder is a self-contained win-x64 publish with PEMS.Web.exe, env\production.env and the list of its files: pems-list.json when it is signed for
+  The program folder is a self-contained win-x64 publish with PEMS.Web.exe, PEMS.Updater.exe, env\production.env and the list of its files: pems-list.json when it is signed for
   handing out, or pems-list.unsigned.json for a trial, which the first page of the installer then says. NSIS 3 (https://nsis.sourceforge.io) has to be installed;
   this script downloads nothing. It holds no secret, and no certificate or private key comes into the installer.
 .EXAMPLE
@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 # the library of the releases takes it only under this name
 if ((Split-Path $OutFile -Leaf) -cne "PEMS-Setup-$Version.exe") { throw "-OutFile has to end with PEMS-Setup-$Version.exe." }
 $program = (Resolve-Path -LiteralPath $ProgramFolder).ProviderPath
-foreach ($needed in 'PEMS.Web.exe', 'env\production.env') {
+foreach ($needed in 'PEMS.Web.exe', 'PEMS.Updater.exe', 'env\production.env') {
     if (-not (Test-Path -LiteralPath (Join-Path $program $needed))) { throw "The program folder has no $needed." }
 }
 $signed = Test-Path -LiteralPath (Join-Path $program 'pems-list.json')

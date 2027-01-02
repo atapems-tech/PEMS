@@ -68,6 +68,7 @@
     <ItemGroup>
       <AssemblyMetadata Include="BuildDate" Value="$(BuildDate)" />
       <AssemblyMetadata Include="Commit" Value="$(SourceCommit)" />
+      <AssemblyMetadata Include="Release" Value="true" Condition="'$(PemsRelease)' == 'true'" />
     </ItemGroup>
   </Target>
 

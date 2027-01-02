@@ -18,11 +18,11 @@
         {
             maxBytes = Options.MaxMb is > 0 ? Options.MaxMb.Value * 1024L * 1024L : (long?)null,
             maxMb = Options.MaxMb,
-            accept = Options.Accept,
+            accept = Options.Accept, piecesTo = Options.PiecesTo,
             multiple = Options.Multiple,
             texts = new { drop = Locale.Text(t.Drop), choose = Locale.Text(t.Choose), tooBig = Locale.Text(t.TooBig), wrongType = Locale.Text(t.WrongType),
             remove = Locale.Text(t.Remove), preview = Locale.Text(t.Preview), noPreview = Locale.Text(t.NoPreview), download = Locale.Text(t.Download),
-            close = Locale.Text(t.Close) }
+            close = Locale.Text(t.Close), notSent = Options.PiecesTo is null ? null : Locale.Text(t.NotSent) }
         };
         return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });

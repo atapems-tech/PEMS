@@ -1268,6 +1268,9 @@
       "part-catalogue.technical-class",
       "part-catalogue.type-designation"
     ],
+    "module": [
+      "part-catalogue"
+    ],
     "permission-set": [
       "part-catalogue-access"
     ],
@@ -3053,8 +3056,21 @@
       }
     }
   },
-  "group": "platform/part",
-  "menus": {},
+  "group": "part-catalogue",
+  "menus": {
+    "part-catalogue.limits": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Part catalogue limits",
+        "fa": "حدهای کاتالوگ قطعات"
+      },
+      "titleKey": "Part catalogue limits",
+      "url": "/part-catalogue/limits"
+    }
+  },
   "roles": {
     "(nothing)": {
       "may": {},
@@ -5449,7 +5465,9 @@
         "POST /api/v1/part-catalogue/limits": true,
         "PUT /api/v1/part-catalogue/limits/{id}": true
       },
-      "menu": {},
+      "menu": {
+        "part-catalogue.limits": true
+      },
       "shows": {
         "/p/part-catalogue.limits": {
           "grid": {
@@ -5544,7 +5562,9 @@
         "POST /api/v1/part-catalogue/limits": true,
         "PUT /api/v1/part-catalogue/limits/{id}": true
       },
-      "menu": {},
+      "menu": {
+        "part-catalogue.limits": true
+      },
       "shows": {
         "/p/part-catalogue.limits": {
           "grid": {

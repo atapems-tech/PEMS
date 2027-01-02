@@ -2923,6 +2923,9 @@
     "model": [
       "barcode.identity"
     ],
+    "module": [
+      "barcode"
+    ],
     "page": [
       "barcode-bulk",
       "barcode-scan",
@@ -3008,7 +3011,7 @@
       }
     }
   },
-  "group": "platform/barcode",
+  "group": "barcode",
   "menus": {},
   "roles": {
     "(nothing)": {

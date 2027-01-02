@@ -1,6 +1,7 @@
 // PEMS.UI uploader: <div data-pems-upload data-config="{...}"><input type="file"></div> is written by pems-field for a file field with an uploader
 // (FieldDescriptor.Upload). The input stays the real, posting control; this file adds drag and drop onto the box, a row per file with its icon and size, a
-// preview (images, PDF, text), a remove button, and checks the size and the type before the post.
+// preview (images, PDF, text), a remove button, and checks the size and the type before the post. With "piecesTo" the file goes there in pieces when the
+// form is sent, and the form posts without it.
 (function () {
     'use strict';
 
@@ -128,13 +129,51 @@
         ['input', 'change'].forEach(function (name) { u.input.dispatchEvent(new Event(name, { bubbles: true })); });
     }
 
+    // ---- a file that is larger than a request may be
+
+    var PIECE = 4 * 1048576, TRIES = 5, WAIT_MS = 2000;
+
+    /** One piece; a connection that is gone for a moment is tried again, each piece knows its place. */
+    function sendPiece(u, file, at, tries) {
+        var url = u.cfg.piecesTo + '?at=' + at + '&whole=' + file.size;
+        return window.PemsFetch.request(url, { method: 'POST', body: file.slice(at, at + PIECE), headers: { 'Content-Type': 'application/octet-stream' }, timeout: 120000 })
+            .catch(function (e) {
+                if (tries <= 1 || e.status === 409) throw e;
+                return new Promise(function (go) { setTimeout(go, WAIT_MS); }).then(function () { return sendPiece(u, file, at, tries - 1); });
+            });
+    }
+
+    function sendPieces(u, file, at) {
+        u.sent.value = at / file.size;
+        return at >= file.size ? Promise.resolve() : sendPiece(u, file, at, TRIES).then(function () { return sendPieces(u, file, at + PIECE); });
+    }
+
+    function sendFirst(u, e) {
+        var file = filesOf(u)[0];
+        if (!file || u.input.disabled) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!u.sent.hidden) return;   // on its way
+        u.sent.hidden = false;
+        u.sent.setAttribute('aria-label', file.name);
+        u.message.textContent = '';
+        sendPieces(u, file, 0).then(function () {
+            u.input.disabled = true;
+            u.input.form.requestSubmit();
+        }, function (err) {
+            err.reported = true;
+            u.sent.hidden = true;
+            u.message.textContent = u.texts.notSent;
+        });
+    }
+
     function initUpload(root) {
         var input = root.querySelector('input[type="file"]'), cfg = {};
         if (!input || root.hasAttribute('data-pems-upload-ready')) return;
         root.setAttribute('data-pems-upload-ready', '');
         try { cfg = JSON.parse(root.getAttribute('data-config') || '{}'); } catch (e) { /* no settings: no limits */ }
         var texts = cfg.texts || {}, shell = tpl('up-root', { drop: texts.drop, choose: texts.choose }), zone = slot(shell, 'zone');
-        var u = { root: root, input: input, cfg: cfg, texts: texts, list: slot(shell, 'list'), message: slot(shell, 'message') };
+        var u = { root: root, input: input, cfg: cfg, texts: texts, list: slot(shell, 'list'), message: slot(shell, 'message'), sent: slot(shell, 'sent') };
         root.appendChild(shell);
         root.classList.add('is-enhanced');
         slot(shell, 'choose').addEventListener('click', function (e) { e.stopPropagation(); input.click(); });
@@ -143,6 +182,7 @@
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (type, i) {
             zone.addEventListener(type, function (e) { e.preventDefault(); zone.classList.toggle('is-over', i < 2); });
         });
+        if (cfg.piecesTo) input.form.addEventListener('submit', function (e) { sendFirst(u, e); }, true);
         zone.addEventListener('drop', function (e) {
             var dropped = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
             if (!dropped.length) return;

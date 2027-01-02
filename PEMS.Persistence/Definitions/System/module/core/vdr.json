@@ -9,7 +9,7 @@
     "fa": "مدارک سازندگان (VDR)، با ارسال‌ها و بررسی‌هایشان."
   },
   "payload": {
-    "module": { "slug": "vdr", "enabled": true },
+    "module": { "slug": "vdr", "enabled": true, "license": "vdr" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "words-of-a-comment": [

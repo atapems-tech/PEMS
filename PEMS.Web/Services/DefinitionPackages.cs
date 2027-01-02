@@ -107,6 +107,7 @@ public sealed class DefinitionPackages(IDefinitionService definitions, PEMSDbCon
         try
         {
             var content = MigrationPackage.Read(package, updateKeys ?? UpdateKeys.Embedded);
+            if (content.List.Kind == PackageKind.Update) throw new PackageRefusedException(DefaultTexts.Text("update.ownPage"));
             if (CoreFit.Problem(content.List, ProductVersion) is { } doesNotFit) throw new PackageRefusedException(doesNotFit);
             var items = new List<DefinitionPackageItem>();
             foreach (var (path, bytes) in content.Files.Where(f => f.Key.StartsWith(MigrationPackage.DefinitionsFolder, StringComparison.Ordinal))

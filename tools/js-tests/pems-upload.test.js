@@ -32,4 +32,26 @@ const row = slotOf(shell, 'list').children[0];
 assert.strictEqual(row.values.name, 'scan.pdf');
 slotOf(row, 'remove').dispatchEvent({ type: 'click' });
 assert.deepStrictEqual(heard.slice(2), ['input ', 'change ']);
-console.log('upload ok');
+
+// a large file goes in pieces when the form is sent, then the form posts without it
+const big = element('root'), bigInput = big.querySelector('input[type="file"]'), form = element('form'), asked = [];
+let again = 0;
+big.attributes['data-config'] = JSON.stringify({ piecesTo: '/take', texts: {} });
+bigInput.files = [{ name: 'a.zip', size: 9 * 1048576, slice: (from, to) => to - from }];
+bigInput.form = Object.assign(form, { requestSubmit: () => again++ });
+page.run({
+    window: { PemsTemplate: { clone: element, fill: (el, values) => Object.assign(el, { values }) } },
+    fetch: (url) => { asked.push(url); return Promise.resolve({ ok: true, status: 204, headers: { get: () => null } }); },
+    AbortController: class { abort() {} }, setTimeout, clearTimeout, Event: class {}, DataTransfer: function () {}, MutationObserver: function () { this.observe = () => {}; },
+    document: { readyState: 'complete', body: {}, querySelector: () => null, querySelectorAll: () => [big] }
+}, 'pems-upload.js');
+slotOf(big.children[0], 'sent').hidden = true;
+let held = 0;
+form.dispatchEvent({ type: 'submit', preventDefault: () => held++, stopImmediatePropagation() {} });
+setTimeout(() => {
+    assert.deepStrictEqual(asked, ['/take?at=0&whole=9437184', '/take?at=4194304&whole=9437184', '/take?at=8388608&whole=9437184']);
+    assert.deepStrictEqual([held, again, bigInput.disabled], [1, 1, true]);
+    form.dispatchEvent({ type: 'submit', preventDefault: () => held++, stopImmediatePropagation() {} });
+    assert.strictEqual(held, 1);   // now it posts
+    console.log('upload ok');
+}, 20);

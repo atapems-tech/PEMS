@@ -5,6 +5,7 @@
 @inject IStringLocalizer<SharedResource> Localizer
 @inject PEMS.UI.Abstractions.IPemsLocale Words
 @inject PEMS.Application.Definitions.IDefinitionStore DefinitionStore
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
 @{
     // an engine text by its key; an administrator may change it (the page definition-texts)
     string T(string key) => Words.Text(PEMS.UI.Abstractions.DefaultTexts.Text(key));
@@ -35,7 +36,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <title>@(LocalizedPageTitle(ViewData["Title"]?.ToString())) - PEMS</title>
+    <title>@(LocalizedPageTitle(ViewData["Title"]?.ToString())) - @(PEMS.Web.Installing.Installation.TitleOf(Settings))</title>
     <link rel="manifest" href="~/manifest.json" />
     <meta name="theme-color" content="#0d6efd" />
     <script type="importmap"></script>

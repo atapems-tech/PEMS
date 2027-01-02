@@ -21,7 +21,9 @@
         "actions": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/server-settings"
+            "blocks[0].href": "/updates",
+            "blocks[1].href": "/p/installed-versions",
+            "blocks[2].href": "/server-settings"
           }
         },
         "checks": {

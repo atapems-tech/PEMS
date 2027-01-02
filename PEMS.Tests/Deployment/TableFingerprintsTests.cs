@@ -22,6 +22,23 @@ public sealed class TableFingerprintsTests
     }
 
     [Fact]
+    public void What_lies_in_the_archive_now_is_not_lost()   // SCRUM-1584
+    {
+        var before = new Dictionary<string, Table> { ["desk.task"] = Before };
+        Assert.Empty(TableFingerprints.Lost(before, new Dictionary<string, Table> { ["archive.desk.task"] = Before }));
+        Assert.Empty(TableFingerprints.Lost(before, new Dictionary<string, Table> { ["desk.task"] = Before with { Rows = 1 }, ["archive.desk.task"] = Before with { Rows = 1 } }));
+        Assert.Equal(["desk.task: 2 rows before, 0 now"],
+            TableFingerprints.Lost(before, new Dictionary<string, Table> { ["desk.task"] = Before with { Rows = 0 }, ["archive.desk.task"] = Before with { Rows = 1 } }));
+    }
+
+    [Fact]
+    public void A_statement_of_a_migration_means_the_column_it_names_with_its_table()
+    {
+        var meant = TableFingerprints.NamedIn(TableFingerprints.Batches("UPDATE [desk].[task] SET [size] = 1;\r\nGO\r\n\r\nDROP TABLE [desk].[old];\nGO\n"));
+        Assert.Equal((true, false, false, true), (meant("desk.task", "size"), meant("desk.task", "name"), meant("desk.task", null), meant("desk.old", null)));
+    }
+
+    [Fact]
     public void A_new_column_new_rows_another_type_and_what_was_meant_are_not()
     {
         Assert.Empty(Lost(Before, Rows(2, ("name", "nvarchar(0,0)", 5), ("size", "int(10,0)", 7), ("due", "date(10,0)", null))));

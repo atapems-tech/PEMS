@@ -5767,6 +5767,9 @@
       "ai.table-batch",
       "ai.table-row"
     ],
+    "module": [
+      "ai"
+    ],
     "page": [
       "ai-extraction",
       "ai-extraction-review",
@@ -6331,7 +6334,7 @@
       }
     }
   },
-  "group": "platform/ai",
+  "group": "ai",
   "menus": {
     "admin.aiextraction": {
       "kind": "Link",

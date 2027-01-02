@@ -70,6 +70,7 @@ docker compose --env-file env/docker.secrets.env up --build
 ```
 
 Starts `pems-web` (port 8080), SQL Server and Ollama, all published on `127.0.0.1` only. Check: `docker compose --env-file env/docker.secrets.env config` lists the three ports as `127.0.0.1:...`, and `docker compose ps` shows `127.0.0.1:1433->1433/tcp`. See
+[docs/deployment/DOCKER_INSTALL.md](docs/deployment/DOCKER_INSTALL.md) for a client with Docker,
 [docs/deployment/LINUX_VM_DEPLOYMENT.md](docs/deployment/LINUX_VM_DEPLOYMENT.md) for the Linux VM kit and
 [docs/deployment/PEMS_UAT_DEPLOYMENT_RUNBOOK.md](docs/deployment/PEMS_UAT_DEPLOYMENT_RUNBOOK.md) for UAT.
 

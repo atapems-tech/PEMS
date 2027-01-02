@@ -1,16 +1,18 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
+using PEMS.Licensing.Formats;
 using PEMS.Licensing.Seal;
 
 namespace PemsVendorTool.Core;
 
 public sealed record CustomerRow(string CustomerRef, string Name, string? Note);
 
+/// <summary>An issued licence. <see cref="Test"/>: for a test installation of the client, which is no transfer.</summary>
 public sealed record LedgerRow(
     long IssueSeq, string LicenceId, string CustomerRef, string InstallId, string FpHash, string SigningKeyId, string Edition,
     string Modules, string Type, DateTimeOffset NotBefore, DateTimeOffset? NotAfter, DateTimeOffset? UpdatesUntil, string Status,
     DateTimeOffset IssuedUtc, string RequestNonce, string RequestType, int TransferCount, long MaxCounter, string AuditHeadSeen,
-    string? Note, bool Imported);
+    string? Note, bool Imported, bool Test = false);
 
 /// <summary>An entry of the audit log. <see cref="Detail"/> is the text behind <see cref="DataHash"/>; entries of an earlier tool have none.</summary>
 public sealed record AuditRow(long Seq, DateTimeOffset Utc, string Operator, string Action, string Subject, string DataHash, string PrevHash, string EntryHash,
@@ -38,14 +40,16 @@ public sealed class Ledger
                 fp_hash TEXT NOT NULL, signing_key_id TEXT NOT NULL, edition TEXT NOT NULL, modules TEXT NOT NULL, type TEXT NOT NULL,
                 not_before TEXT NOT NULL, not_after TEXT, updates_until TEXT, status TEXT NOT NULL, issued_utc TEXT NOT NULL,
                 request_nonce TEXT NOT NULL, request_type TEXT NOT NULL, transfer_count INTEGER NOT NULL, max_counter INTEGER NOT NULL,
-                audit_head_seen TEXT NOT NULL, note TEXT, licence_text TEXT NOT NULL, imported INTEGER NOT NULL DEFAULT 0);
+                audit_head_seen TEXT NOT NULL, note TEXT, licence_text TEXT NOT NULL, imported INTEGER NOT NULL DEFAULT 0,
+                test INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS nonces(nonce TEXT PRIMARY KEY, install_id TEXT NOT NULL, request_type TEXT NOT NULL, seen_utc TEXT NOT NULL,
                 counter INTEGER NOT NULL, audit_head TEXT NOT NULL, customer_ref TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, utc TEXT NOT NULL, operator TEXT NOT NULL, action TEXT NOT NULL,
                 subject TEXT NOT NULL, data_hash TEXT NOT NULL, prev_hash TEXT NOT NULL, entry_hash TEXT NOT NULL, detail TEXT);
             """);
-        if (Read("SELECT 1 FROM pragma_table_info('audit') WHERE name='detail'", r => r.GetInt32(0)).Count == 0)
-            Exec(c, null, "ALTER TABLE audit ADD COLUMN detail TEXT");   // a ledger of an earlier tool
+        foreach (var (table, column, type) in new[] { ("audit", "detail", "TEXT"), ("licences", "test", "INTEGER NOT NULL DEFAULT 0") })
+            if (Read($"SELECT 1 FROM pragma_table_info('{table}') WHERE name='{column}'", r => r.GetInt32(0)).Count == 0)
+                Exec(c, null, $"ALTER TABLE {table} ADD COLUMN {column} {type}");   // a ledger of an earlier tool
     }
 
     public SqliteConnection Open()
@@ -76,16 +80,24 @@ public sealed class Ledger
     public IReadOnlyList<CustomerRow> Customers()
         => Read("SELECT customer_ref,name,note FROM customers ORDER BY customer_ref", r => new CustomerRow(r.GetString(0), r.GetString(1), Text(r, 2)));
 
-    // ---- nonces and witness
-    public bool NonceSeen(string nonce)
+    /// <summary>The client of this name; a new one is registered with the next free number and an audit entry.</summary>
+    public CustomerRow ClientNamed(string name, string op, DateTimeOffset now)
     {
-        using var c = Open();
-        using var cmd = Cmd(c, null, "SELECT 1 FROM nonces WHERE nonce=$n", ("$n", nonce));
-        return cmd.ExecuteScalar() is not null;
+        var known = Customers();
+        if (known.FirstOrDefault(c => string.Equals(c.Name, name.Trim(), StringComparison.OrdinalIgnoreCase)) is { } same) return same;
+        var reference = Enumerable.Range(1, known.Count + 1).Select(n => $"CUST-{n:0000}").First(r => known.All(c => c.CustomerRef != r));
+        return Register(new CustomerRow(reference, name.Trim(), null), op, now);
     }
 
+    public CustomerRow Register(CustomerRow row, string op, DateTimeOffset now)
+    {
+        Record(op, "customer_add", row.CustomerRef, "name=" + row.Name, now, (c, t) => AddCustomer(c, t, row, now));
+        return row;
+    }
+
+    // ---- nonces and witness
     public void RegisterNonce(SqliteConnection c, SqliteTransaction t, string nonce, string installId, string requestType, DateTimeOffset now, long counter, string head, string customerRef)
-        => Exec(c, t, "INSERT INTO nonces(nonce,install_id,request_type,seen_utc,counter,audit_head,customer_ref) VALUES($n,$i,$q,$u,$c,$h,$r)",
+        => Exec(c, t, "INSERT OR REPLACE INTO nonces(nonce,install_id,request_type,seen_utc,counter,audit_head,customer_ref) VALUES($n,$i,$q,$u,$c,$h,$r)",
             ("$n", nonce), ("$i", installId), ("$q", requestType), ("$u", Iso(now)), ("$c", counter), ("$h", head), ("$r", customerRef));
 
     /// <summary>Highest counter the vendor has seen for an Install ID (the vendor-side restore witness, design 4.4).</summary>
@@ -107,14 +119,14 @@ public sealed class Ledger
     public void InsertLicence(SqliteConnection c, SqliteTransaction t, LedgerRow row, string licenceText)
         => Exec(c, t, """
             INSERT INTO licences(issue_seq,licence_id,customer_ref,install_id,fp_hash,signing_key_id,edition,modules,type,not_before,not_after,updates_until,status,
-                issued_utc,request_nonce,request_type,transfer_count,max_counter,audit_head_seen,note,licence_text,imported)
-            VALUES($s,$id,$c,$i,$f,$k,$e,$m,$ty,$nb,$na,$uu,$st,$iu,$rn,$rt,$tc,$mc,$ah,$no,$lt,$im)
+                issued_utc,request_nonce,request_type,transfer_count,max_counter,audit_head_seen,note,licence_text,imported,test)
+            VALUES($s,$id,$c,$i,$f,$k,$e,$m,$ty,$nb,$na,$uu,$st,$iu,$rn,$rt,$tc,$mc,$ah,$no,$lt,$im,$te)
             """,
             ("$s", row.IssueSeq), ("$id", row.LicenceId), ("$c", row.CustomerRef), ("$i", row.InstallId), ("$f", row.FpHash), ("$k", row.SigningKeyId),
             ("$e", row.Edition), ("$m", row.Modules), ("$ty", row.Type), ("$nb", Iso(row.NotBefore)), ("$na", row.NotAfter is null ? null : Iso(row.NotAfter.Value)),
             ("$uu", row.UpdatesUntil is null ? null : Iso(row.UpdatesUntil.Value)), ("$st", row.Status), ("$iu", Iso(row.IssuedUtc)),
             ("$rn", row.RequestNonce), ("$rt", row.RequestType), ("$tc", row.TransferCount), ("$mc", row.MaxCounter), ("$ah", row.AuditHeadSeen),
-            ("$no", row.Note), ("$lt", licenceText), ("$im", row.Imported ? 1 : 0));
+            ("$no", row.Note), ("$lt", licenceText), ("$im", row.Imported ? 1 : 0), ("$te", row.Test ? 1 : 0));
 
     public void SetStatus(SqliteConnection c, SqliteTransaction t, string licenceId, string status)
         => Exec(c, t, "UPDATE licences SET status=$s WHERE licence_id=$id", ("$s", status), ("$id", licenceId));
@@ -123,6 +135,9 @@ public sealed class Ledger
         => Exec(c, t, "UPDATE licences SET customer_ref=$c, note=$n WHERE licence_id=$id", ("$c", customerRef), ("$n", note), ("$id", licenceId));
 
     public LedgerRow? GetLicence(string licenceId) => Query("WHERE licence_id=$id", ("$id", licenceId)).FirstOrDefault();
+
+    /// <summary>The licence a request was answered with; a licence that was withdrawn is no answer.</summary>
+    public LedgerRow? AnswerTo(string nonce) => Query("WHERE request_nonce=$n AND status<>'revoked'", ("$n", nonce)).LastOrDefault();
 
     public string? GetLicenceText(string licenceId)
     {
@@ -134,6 +149,11 @@ public sealed class Ledger
     public IReadOnlyList<LedgerRow> Licences(string? customerRef = null)
         => customerRef is null ? Query("") : Query("WHERE customer_ref=$c", ("$c", customerRef));
 
+    /// <summary>The last licence of the installation a request comes from, or the one it follows.</summary>
+    public LedgerRow? LastOf(RequestPayload request)
+        => Query("WHERE install_id=$i", ("$i", request.Install.InstallId)).LastOrDefault()
+            ?? (request.PreviousLicenceId is { } id ? GetLicence(id) : null);
+
     /// <summary>Licences with the same fingerprint hash under another Install ID, or the same Install ID under another customer (clone flags, design 9.2).</summary>
     public IReadOnlyList<LedgerRow> CloneCandidates(string installId, string fpHash, string customerRef)
         => Query("WHERE (fp_hash=$f AND install_id<>$i) OR (install_id=$i AND customer_ref<>$c)", ("$f", fpHash), ("$i", installId), ("$c", customerRef));
@@ -141,11 +161,11 @@ public sealed class Ledger
     private List<LedgerRow> Query(string where, params (string, object?)[] args)
         => Read("""
             SELECT issue_seq,licence_id,customer_ref,install_id,fp_hash,signing_key_id,edition,modules,type,not_before,not_after,updates_until,status,
-                issued_utc,request_nonce,request_type,transfer_count,max_counter,audit_head_seen,note,imported FROM licences
+                issued_utc,request_nonce,request_type,transfer_count,max_counter,audit_head_seen,note,imported,test FROM licences
             """ + " " + where + " ORDER BY issue_seq",
             r => new LedgerRow(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.GetString(7),
                 r.GetString(8), Parse(r.GetString(9)), ParseOr(r, 10), ParseOr(r, 11), r.GetString(12), Parse(r.GetString(13)), r.GetString(14), r.GetString(15),
-                r.GetInt32(16), r.GetInt64(17), r.GetString(18), Text(r, 19), r.GetInt32(20) == 1), args);
+                r.GetInt32(16), r.GetInt64(17), r.GetString(18), Text(r, 19), r.GetInt32(20) == 1, r.GetInt32(21) == 1), args);
 
     // ---- audit chain
     public AuditRow Audit(SqliteConnection c, SqliteTransaction t, string op, string action, string subject, string data, DateTimeOffset now)

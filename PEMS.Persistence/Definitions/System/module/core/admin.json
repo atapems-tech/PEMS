@@ -1609,6 +1609,8 @@
                   {
                     "id": "actions",
                     "blocks": [
+                      { "href": "/updates", "text": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" } },
+                      { "href": "/p/installed-versions", "text": { "en": "Versions and updates", "fa": "نسخه‌ها و به‌روزرسانی‌ها" } },
                       { "href": "/server-settings", "text": { "en": "Settings of the server", "fa": "تنظیمات سرور" } },
                       { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }
                     ]
@@ -1634,8 +1636,118 @@
               }
             }
           },
+          "forms": {
+            "update-start": {
+              "columns": 1,
+              "title": { "en": "Begin the update", "fa": "آغاز به‌روزرسانی" },
+              "description": { "en": "Installs the version that was sent and tried", "fa": "نسخه‌ای را که فرستاده و آزموده شده نصب می‌کند" },
+              "submitLabel": { "en": "Update", "fa": "به‌روزرسانی" },
+              "cancelUrl": "/updates",
+              "save": {
+                "handler": "update.begin",
+                "permission": "Definitions.Edit",
+                "stepUp": { "resource": "Update", "action": "Begin" },
+                "redirect": "/updates"
+              },
+              "fields": [
+                {
+                  "name": "at",
+                  "kind": "dateTime",
+                  "label": { "en": "Begin at (optional)", "fa": "زمان آغاز (اختیاری)" },
+                  "helpText": {
+                    "en": "The time of the server. Left empty, it begins in one minute. All users are told. PEMS closes, makes a backup and opens again by itself; if the new version does not open, the one before it comes back. You need a passkey for this.",
+                    "fa": "به وقت سرور. اگر خالی بماند، یک دقیقهٔ دیگر آغاز می‌شود. به همهٔ کاربران خبر داده می‌شود. PEMS بسته می‌شود، پشتیبان می‌گیرد و خودش دوباره باز می‌شود؛ اگر نسخهٔ تازه باز نشود، نسخهٔ پیشین برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
+                  }
+                }
+              ]
+            }
+          },
           "sources": {
             "server-checks": { "description": { "en": "The checks of the server, made when they are opened", "fa": "بررسی‌های سرور، هنگام باز کردن صفحه" }, "provider": "server-checks" }
+          }
+        }
+      },
+      "admin.installed-versions": {
+        "title": { "en": "Versions and updates", "fa": "نسخه‌ها و به‌روزرسانی‌ها" },
+        "description": {
+          "en": "The version of the program and of each module, and what was installed here with its result",
+          "fa": "نسخهٔ برنامه و هر ماژول، و آنچه اینجا نصب شده با نتیجهٔ آن"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "installed-versions" },
+          "pages": {
+            "installed-versions": {
+              "layout": "detail-page",
+              "permission": "core.database-update-run.read",
+              "parts": {
+                "header": [
+                  {
+                    "id": "actions",
+                    "blocks": [
+                      { "href": "/updates", "text": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" } },
+                      { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }
+                    ]
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "report",
+                    "component": "action-button",
+                    "settings": {},
+                    "action": "version-report",
+                    "label": { "en": "Report for the supplier", "fa": "گزارش برای فروشنده" },
+                    "icon": "bi-file-earmark-arrow-down"
+                  },
+                  {
+                    "id": "versions",
+                    "component": "table",
+                    "view": {
+                      "id": "installed-versions",
+                      "title": { "en": "Installed", "fa": "نصب‌شده" },
+                      "columns": [
+                        { "key": "name", "header": { "en": "Part", "fa": "بخش" } },
+                        { "key": "version", "header": { "en": "Version", "fa": "نسخه" } },
+                        { "key": "changes", "header": { "en": "What is new", "fa": "تازه‌ها" } }
+                      ]
+                    },
+                    "bindings": { "fill": { "source": "/d/installed-versions", "into": "rows", "top": 200 } }
+                  },
+                  {
+                    "id": "history",
+                    "component": "table",
+                    "view": {
+                      "id": "update-history",
+                      "title": { "en": "Updates and packages", "fa": "به‌روزرسانی‌ها و بسته‌ها" },
+                      "columns": [
+                        { "key": "at", "header": { "en": "When", "fa": "زمان" } },
+                        { "key": "what", "header": { "en": "What", "fa": "چه چیزی" } },
+                        { "key": "from", "header": { "en": "From", "fa": "از نسخهٔ" } },
+                        { "key": "to", "header": { "en": "Version", "fa": "نسخه" } },
+                        { "key": "result", "header": { "en": "Result", "fa": "نتیجه" } },
+                        { "key": "why", "header": { "en": "Note", "fa": "توضیح" } },
+                        { "key": "by", "header": { "en": "By", "fa": "توسط" } }
+                      ]
+                    },
+                    "bindings": { "fill": { "source": "/d/update-history", "into": "rows", "top": 200 } }
+                  }
+                ]
+              }
+            }
+          },
+          "sources": {
+            "installed-versions": { "description": { "en": "The program and its modules with their versions", "fa": "برنامه و ماژول‌های آن با نسخه‌هایشان" }, "provider": "installed-versions" },
+            "update-history": { "description": { "en": "What was installed here, the newest first", "fa": "آنچه اینجا نصب شده، تازه‌ترین در ابتدا" }, "provider": "update-history" }
+          },
+          "actions": {
+            "version-report": {
+              "title": { "en": "Report for the supplier", "fa": "گزارش برای فروشنده" },
+              "description": {
+                "en": "Downloads a signed file with the versions, what was changed here and the result of each update; it names no person",
+                "fa": "یک فایل امضاشده با نسخه‌ها، تغییرهای اینجا و نتیجهٔ هر به‌روزرسانی می‌دهد؛ نام هیچ شخصی در آن نیست"
+              },
+              "handler": "version.report",
+              "permission": "Definitions.Edit"
+            }
           }
         }
       },
@@ -2002,17 +2114,24 @@
                     "settings": { "css": "subtitle" },
                     "inputs": {
                       "text": {
-                        "en": "Make a request file on the licence page, send it to your supplier and upload the licence you get back. The program opens at once. This can wait: the other steps work without a licence. Open the address of the program to come back here.",
-                        "fa": "در صفحه‌ی مجوز فایل درخواست بسازید، آن را برای فروشنده بفرستید و مجوزی را که می‌گیرید بارگذاری کنید؛ سامانه همان لحظه باز می‌شود. این کار می‌تواند بماند: مرحله‌های دیگر بدون مجوز هم کار می‌کنند. برای برگشتن به اینجا نشانی سامانه را باز کنید."
+                        "en": "Copy the key of this installation, send it to your supplier, and upload the licence file you get back. The program opens at once. This can wait: the other steps work without a licence, and the key stays the same.",
+                        "fa": "کلید این نصب را کپی کنید، برای فروشنده بفرستید و فایل مجوزی را که می‌گیرید بارگذاری کنید؛ سامانه همان لحظه باز می‌شود. این کار می‌تواند بماند: مرحله‌های دیگر بدون مجوز هم کار می‌کنند و کلید همان می‌ماند."
                       }
                     },
                     "visible": "params.licensed != 'yes'"
                   },
                   {
-                    "id": "open",
+                    "id": "key",
+                    "component": "secret-reveal",
+                    "settings": { "compact": true },
+                    "inputs": { "download": "pems-key.pemsreq", "items": [] },
+                    "visible": "params.licensed != 'yes'"
+                  },
+                  {
+                    "id": "upload",
                     "component": "button",
                     "settings": { "css": "w-100 mb-3" },
-                    "inputs": { "label": { "en": "Open the licence page", "fa": "باز کردن صفحه‌ی مجوز" }, "href": "/p/license" },
+                    "inputs": { "label": { "en": "Upload the licence file", "fa": "بارگذاری فایل مجوز" }, "href": "/f/license-upload" },
                     "visible": "params.licensed != 'yes'"
                   },
                   {
@@ -2101,6 +2220,199 @@
                         "fields": []
                       }
                     }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.updates": {
+        "title": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" },
+        "description": {
+          "en": "Send the update file, see what it brings, begin now or at a time",
+          "fa": "فرستادن فایل به‌روزرسانی، دیدن تغییرها و آغاز آن، همین حالا یا در زمان دلخواه"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "updates", "program": true },
+          "pages": {
+            "updates": {
+              "title": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" },
+              "layout": "one-panel",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2, "css": "h5 mb-3" },
+                    "inputs": { "text": { "en": "Update of PEMS", "fa": "به‌روزرسانی PEMS" }, "icon": "bi-cloud-arrow-up" }
+                  },
+                  { "id": "version", "component": "text", "inputs": { "text": { "en": "Installed version:", "fa": "نسخهٔ نصب‌شده:" }, "value": "{{params.version}}" } },
+                  {
+                    "id": "until",
+                    "component": "text",
+                    "settings": { "css": "small" },
+                    "inputs": {
+                      "text": { "en": "Your licence covers versions built up to:", "fa": "مجوز شما نسخه‌های ساخته‌شده تا این تاریخ را در بر می‌گیرد:" },
+                      "value": "{{params.until}}"
+                    },
+                    "visible": "params.until != ''"
+                  },
+                  {
+                    "id": "impossible",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "This installation is not updated from this page: it was not made by the installer. A container gets its new version as a new image.",
+                        "fa": "این سامانه از این صفحه به‌روز نمی‌شود: با نصب‌کننده نصب نشده است. در کانتینر، نسخهٔ تازه یک image تازه است."
+                      }
+                    },
+                    "visible": "params.phase == 'impossible'"
+                  },
+                  {
+                    "id": "done",
+                    "component": "alert",
+                    "settings": { "tone": "success", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The update is done. Please look at the pages you use most, and send the report on Versions and updates to your supplier.",
+                        "fa": "به‌روزرسانی انجام شد. لطفاً صفحه‌هایی را که بیشتر به کار می‌برید ببینید و گزارشِ صفحهٔ «نسخه‌ها و به‌روزرسانی‌ها» را برای فروشنده بفرستید."
+                      }
+                    },
+                    "visible": "params.ended == 'Done'"
+                  },
+                  {
+                    "id": "ended",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": { "message": { "en": "The update did not take place.", "fa": "به‌روزرسانی انجام نشد." } },
+                    "visible": "params.ended == 'Refused' or params.ended == 'WentBack'"
+                  },
+                  {
+                    "id": "lines",
+                    "component": "text",
+                    "settings": { "css": "small" },
+                    "inputs": { "text": { "en": "What was found:", "fa": "آنچه دیده شد:" }, "value": "{{params.lines}}" },
+                    "visible": "params.lines != ''"
+                  },
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the update", "fa": "مرحله‌های به‌روزرسانی" }, "steps": [] }
+                  },
+                  {
+                    "id": "busy",
+                    "component": "text",
+                    "inputs": {
+                      "text": {
+                        "en": "The file is being checked and the new version tried. You can go on working; this page follows by itself.",
+                        "fa": "فایل بررسی و نسخهٔ تازه آزموده می‌شود. می‌توانید به کارتان ادامه دهید؛ این صفحه خودش تازه می‌شود."
+                      }
+                    },
+                    "visible": "params.phase == 'busy'"
+                  },
+                  {
+                    "id": "to",
+                    "component": "text",
+                    "inputs": { "text": { "en": "New version:", "fa": "نسخهٔ تازه:" }, "value": "{{params.to}}" },
+                    "visible": "params.phase == 'ready' or params.phase == 'planned'"
+                  },
+                  {
+                    "id": "changes",
+                    "component": "text",
+                    "settings": { "css": "small text-muted" },
+                    "inputs": { "text": { "en": "No changes are named.", "fa": "تغییری نام برده نشده است." } },
+                    "visible": "params.phase == 'ready'"
+                  },
+                  {
+                    "id": "trial",
+                    "component": "alert",
+                    "settings": { "tone": "success", "css": "small" },
+                    "inputs": { "message": { "en": "Tried.", "fa": "آزموده شد." } },
+                    "visible": "params.trial == 'Passed'"
+                  },
+                  {
+                    "id": "trial-not",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": { "message": { "en": "Not tried.", "fa": "آزموده نشد." } },
+                    "visible": "params.trial == 'NotTried'"
+                  },
+                  {
+                    "id": "start",
+                    "component": "button",
+                    "settings": { "css": "my-2" },
+                    "inputs": { "label": { "en": "Begin the update", "fa": "آغاز به‌روزرسانی" }, "icon": "bi-cloud-arrow-up", "href": "/f/update-start" },
+                    "visible": "params.phase == 'ready'"
+                  },
+                  {
+                    "id": "planned",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The update begins by itself. All users were told. It begins at:",
+                        "fa": "به‌روزرسانی خودش آغاز می‌شود. به همهٔ کاربران خبر داده شد. زمان آغاز:"
+                      }
+                    },
+                    "visible": "params.phase == 'planned'"
+                  },
+                  {
+                    "id": "at",
+                    "component": "text",
+                    "inputs": { "text": { "en": "Time of the server:", "fa": "به وقت سرور:" }, "value": "{{params.at}}" },
+                    "visible": "params.phase == 'planned'"
+                  },
+                  {
+                    "id": "send",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "send",
+                        "title": { "en": "Send an update file", "fa": "فرستادن فایل به‌روزرسانی" },
+                        "titleHidden": true,
+                        "action": "/updates/check",
+                        "submitLabel": { "en": "Send and check", "fa": "فرستادن و بررسی" },
+                        "submit": { "icon": "bi-upload" },
+                        "fields": [
+                          {
+                            "name": "file",
+                            "kind": "file",
+                            "required": true,
+                            "accept": ".pemsupdate",
+                            "upload": { "piecesTo": "/updates/file" },
+                            "label": { "en": "Update file", "fa": "فایل به‌روزرسانی" },
+                            "helpText": {
+                              "en": "The file you got from your supplier (.pemsupdate). Nothing is installed before you say so.",
+                              "fa": "فایلی که از فروشنده گرفته‌اید (.pemsupdate). پیش از تأیید شما چیزی نصب نمی‌شود."
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "visible": "params.phase == 'free'"
+                  },
+                  {
+                    "id": "give-up",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "give-up",
+                        "title": { "en": "Give the update up", "fa": "صرف‌نظر از به‌روزرسانی" },
+                        "titleHidden": true,
+                        "action": "/updates/give-up",
+                        "submitLabel": { "en": "Do not update", "fa": "به‌روزرسانی نکن" },
+                        "submit": { "css": "btn-outline-secondary" },
+                        "fields": []
+                      }
+                    },
+                    "visible": "params.phase == 'busy' or params.phase == 'ready' or params.phase == 'planned'"
+                  },
+                  {
+                    "id": "versions",
+                    "component": "link",
+                    "inputs": { "text": { "en": "Versions and updates", "fa": "نسخه‌ها و به‌روزرسانی‌ها" }, "href": "/p/installed-versions" }
                   }
                 ]
               }
@@ -2305,6 +2617,15 @@
                           "text": {
                             "en": "You do not have permission to open this page. Ask an administrator if you need access.",
                             "fa": "اجازه‌ی باز کردن این صفحه را ندارید. در صورت نیاز به دسترسی، با مدیر سیستم تماس بگیرید."
+                          }
+                        },
+                        {
+                          "codes": [402],
+                          "icon": "bi-key",
+                          "title": { "en": "A valid licence is needed", "fa": "مجوز معتبر لازم است" },
+                          "text": {
+                            "en": "This installation has no valid licence for this page now. Ask a system administrator to open the page Licence.",
+                            "fa": "این نصب اکنون مجوز معتبری برای این صفحه ندارد. از مدیر سامانه بخواهید صفحه‌ی «مجوز» را باز کند."
                           }
                         },
                         {

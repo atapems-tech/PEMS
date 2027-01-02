@@ -22,6 +22,12 @@ decides what the next run is:
 
 Every attempt is written to `DatabaseUpdateRuns` (trigger, mode, from/to migration, result, error, who).
 
+## Try an update on a copy
+
+`PEMS.Web.exe trial --result file.json` of the **new** version, with the settings of the installation: it takes a backup and reads it back, restores it as `<database>_trial_<id>`, runs its
+migrations and definitions there, compares rows and values (`TableFingerprints`) and drops the copy. The result says `passed`, `refused` with each loss, or `notTried` when the server has
+no room or the login no right to make a database. The database in use is only read. It needs the role `dbcreator`.
+
 ## Take up a database without history
 
 A database restored without `__EFMigrationsHistory` is taken up by a confirmed action, never by itself:

@@ -1,6 +1,11 @@
+using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using PEMS.Licensing;
 using PEMS.Licensing.Evaluation;
+using PEMS.Web.Configuration;
 using PEMS.Web.Licensing;
+using PEMS.Web.Security;
 
 namespace PEMS.Tests.Licensing;
 
@@ -8,16 +13,24 @@ public class SurfaceAndPackageTests
 {
     [Theory]
     [InlineData("/Account/Login", true)] [InlineData("/account/logout", true)] [InlineData("/Admin/License", false)] [InlineData("/p/license", true)] [InlineData("/f/license-upload", true)] [InlineData("/f/license-requests", false)]
-    [InlineData("/p/quick-setup", true)] [InlineData("/setup", true)] [InlineData("/first-run/next/Licence", true)] [InlineData("/AccountRecovery", true)] [InlineData("/break-glass", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
+    [InlineData("/p/quick-setup", false)] [InlineData("/setup", true)] [InlineData("/first-run/next/Licence", false)] [InlineData("/p/help", true)] [InlineData("/p/help-admin", false)] [InlineData("/AccountRecovery", true)] [InlineData("/break-glass", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
     [InlineData("/", false)] [InlineData("/Equipment", false)] [InlineData("/Admin/Users", false)] [InlineData("/p/licenses", false)]
     [InlineData("/Accounting", false)] [InlineData("/api/work-orders", false)] [InlineData(null, false)]
     public void Only_allowlisted_surfaces_are_free(string? path, bool free)
         => Assert.Equal(free, LicenceFreeSurfaces.IsFree(path));
 
+    [Theory]
+    [InlineData("/first-run", true)] [InlineData("/server-settings", true)] [InlineData("/Equipment", false)]
+    public void The_steps_of_a_new_installation_are_free_until_it_is_finished(string path, bool free)
+        => Assert.Equal((free, false), (LicenceFreeSurfaces.IsFree(path, firstRun: true), LicenceFreeSurfaces.IsFree(path)));
+
     private static LicenseStatus Status(LicenseState state) =>
         new(state, new[] { "x" }, null, null, null, null, null, null, null, null);
 
-    private static async Task<DefaultHttpContext> Run(LicenseState state, string method, string path, string accept = "text/html")
+    internal static FirstRun NoFirstRun() => new(new DataFolders(null), new Microsoft.Extensions.Hosting.Internal.HostingEnvironment { ContentRootPath = Path.GetTempPath() },
+        new LicensingSettings(true, "auto", 6, 24, 5, 30, 72, "", "1.0.0", "2026-10-31"), Microsoft.Extensions.Logging.Abstractions.NullLogger<FirstRun>.Instance);
+
+    private static async Task<DefaultHttpContext> Run(LicenseState state, string method, string path, string accept = "text/html", string? role = null)
     {
         var holder = new LicenseStateHolder();
         holder.Set(Status(state));
@@ -26,9 +39,10 @@ public class SurfaceAndPackageTests
         context.Request.Path = path;
         context.Request.Headers.Accept = accept;
         context.Response.Body = new MemoryStream();
+        if (role is not null) context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "test"));
         var reached = false;
         var middleware = new LicenseGateMiddleware(_ => { reached = true; return Task.CompletedTask; });
-        await middleware.InvokeAsync(context, holder);
+        await middleware.InvokeAsync(context, holder, NoFirstRun());
         context.Items["reached"] = reached;
         return context;
     }
@@ -42,7 +56,7 @@ public class SurfaceAndPackageTests
     public async Task Restricted_is_read_only_and_the_licence_page_stays_open()
     {
         Assert.True((bool)(await Run(LicenseState.Restricted, "GET", "/Equipment")).Items["reached"]!);
-        var write = await Run(LicenseState.Restricted, "POST", "/Equipment/Create");
+        var write = await Run(LicenseState.Restricted, "POST", "/Equipment/Create", accept: "application/json");
         Assert.False((bool)write.Items["reached"]!);
         Assert.Equal(403, write.Response.StatusCode);
         Assert.True((bool)(await Run(LicenseState.Restricted, "POST", "/a/license-upload")).Items["reached"]!);
@@ -59,7 +73,14 @@ public class SurfaceAndPackageTests
 
         var api = await Run(LicenseState.ActivationRequired, "GET", "/api/x", accept: "application/json");
         Assert.Equal(403, api.Response.StatusCode);
-        Assert.Equal("ActivationRequired", api.Response.Headers["X-Licence-State"].ToString());
+        api.Response.Body.Position = 0;
+        var problem = (await JsonDocument.ParseAsync(api.Response.Body)).RootElement;
+        Assert.Equal("urn:pems:problem:licence", problem.GetProperty("type").GetString());
+        Assert.Equal("ActivationRequired", problem.GetProperty("detail").GetString());
+
+        // who may not open the licence page is told whom to ask
+        Assert.Equal(402, (await Run(LicenseState.ActivationRequired, "GET", "/Equipment", role: "Viewer")).Response.StatusCode);
+        Assert.Equal(302, (await Run(LicenseState.ActivationRequired, "GET", "/Equipment", role: "SystemAdmin")).Response.StatusCode);
     }
 
     // ---- package scan (plan rows #110, #119 as far as they are testable without the release workflow)

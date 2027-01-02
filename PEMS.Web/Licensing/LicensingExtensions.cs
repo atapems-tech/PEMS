@@ -5,7 +5,9 @@ using PEMS.Licensing.Fingerprint;
 using PEMS.Licensing.Seal;
 using PEMS.Persistence.Licensing;
 using PEMS.Shared.Configuration;
+using PEMS.Web.Checks;
 using PEMS.Web.Configuration;
+using PEMS.Web.Installing;
 
 namespace PEMS.Web.Licensing;
 
@@ -16,7 +18,7 @@ public static class LicensingExtensions
     {
         var build = ProductBuild.Of(typeof(LicensingExtensions).Assembly);
         var settings = new LicensingSettings(
-            configuration.RequiredBool("Licensing:Enforce"),
+            configuration.RequiredBool("Licensing:Enforce") || build.IsRelease,
             SealDirectory(configuration),
             configuration.RequiredInt("Licensing:PeriodicCheckHours"),
             configuration.RequiredInt("Licensing:HeartbeatHours"),
@@ -24,14 +26,15 @@ public static class LicensingExtensions
             configuration.RequiredInt("Licensing:WarningDays"),
             configuration.RequiredInt("Licensing:RestoreGraceHours"),
             configuration.Required("Licensing:HostMachineIdPath"),
-            build.Version.ToString(), $"{build.BuildDate:O}");
+            build.Version.ToString(), $"{build.BuildDate:O}",
+            configuration[Installation.InstanceVariable] ?? InstallAnswers.DefaultInstance);
 
         services.AddSingleton(settings);
-        services.AddSingleton(TrustedKeySet.LoadEmbedded());
+        services.AddSingleton(TrustedKeySet.OfThisBuild());
         services.AddSingleton<LicenseStateHolder>();
 
         var directory = settings.ResolveSealDirectory();
-        services.AddSingleton<IInstallKeyStore>(OperatingSystem.IsWindows() ? new CngInstallKeyStore() : new FileInstallKeyStore(directory));
+        services.AddSingleton<IInstallKeyStore>(OperatingSystem.IsWindows() ? new CngInstallKeyStore(settings.Instance) : new FileInstallKeyStore(directory));
         services.AddSingleton(sp => new SealService(
             new ISealStore[] { new DbSealStore(sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<TimeProvider>()),
                 new FileSealStore(directory) },
@@ -41,8 +44,10 @@ public static class LicensingExtensions
         services.AddSingleton(sp => new LicenseManager(settings, sp.GetRequiredService<SealService>(), sp.GetRequiredService<IInstallKeyStore>(),
             () => OperatingSystem.IsWindows() ? new WindowsSignalSource() : new LinuxSignalSource("/", settings.HostMachineIdPath),
             sp.GetRequiredService<TrustedKeySet>()));
+        services.AddSingleton(DatabaseServerChecks.Running(configuration));
         services.AddSingleton<LicenceChecker>();
-        services.AddSingleton<LicensePeriodicJob>();
+        services.AddScoped<LicenceReminder>();
+        services.AddScoped<LicensePeriodicJob>();
         services.AddHostedService<LicenseStartupService>();
         return services;
     }
@@ -56,7 +61,7 @@ public static class LicensingExtensions
         return setting.Equals("auto", StringComparison.OrdinalIgnoreCase) ? folders.Seal! : folders.PathOf(setting, folders.Root);
     }
 
-    /// <summary>Adds V2 only when enforcement is on; a developer machine has Enforce=false.</summary>
+    /// <summary>Adds V2 only when the licence is checked: in a release, and where a development build is set so.</summary>
     public static void UsePemsLicensing(this WebApplication app)
     {
         if (app.Services.GetRequiredService<LicensingSettings>().Enforce) app.UseMiddleware<LicenseGateMiddleware>();

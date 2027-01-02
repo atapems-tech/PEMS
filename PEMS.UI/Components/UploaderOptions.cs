@@ -22,6 +22,7 @@ public sealed record UploaderTexts
     public TranslatableText NoPreview { get; init; } = DefaultTexts.Text("ui.uploader.noPreview");
     public TranslatableText Download { get; init; } = DefaultTexts.Text("ui.uploader.download");
     public TranslatableText Close { get; init; } = DefaultTexts.Text("ui.uploader.close");
+    public TranslatableText NotSent { get; } = DefaultTexts.Text("ui.uploader.notSent");
 
     public static UploaderTexts Default => new();
 }
@@ -40,6 +41,8 @@ public sealed record UploaderOptions : FrameOptions
     public Size Size { get; init; } = Size.Medium;
     /// <summary>The largest single file in MB; the page leaves it out and the tag helper fills it from the upload setting.</summary>
     public int? MaxMb { get; init; }
+    /// <summary>The address that takes the file in pieces before the form posts.</summary>
+    public string? PiecesTo { get; init; }
     public UploaderTexts? Texts { get; init; }
     public string? Css { get; init; }
 }

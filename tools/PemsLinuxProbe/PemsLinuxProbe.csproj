@@ -9,12 +9,14 @@
     <!-- Diagnostic probe run INSIDE the target container image (framework-dependent; uses the image's ASP.NET runtime):
            ocr         - exercises the same Tesseract 5.2.0 wrapper as PEMS.AI but REPORTS errors (the app's OCR service swallows them)
            dp-decrypt  - proves a DataProtection key ring can decrypt a stored provider credential (prints OK/FAIL only, never plaintext)
+           signals     - names what the licence can read of the machine, so a kit is known to show the host
          Not part of PEMS.slnx; never shipped in the application package. -->
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Tesseract" Version="5.2.0" />
+    <ProjectReference Include="..\..\PEMS.Licensing\PEMS.Licensing.csproj" />
   </ItemGroup>
 
 </Project>

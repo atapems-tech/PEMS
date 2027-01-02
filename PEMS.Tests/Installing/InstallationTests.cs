@@ -24,6 +24,7 @@ public sealed class InstallationTests : IDisposable
     {
         Directory.CreateDirectory(Path.Combine(Source, "env"));
         File.WriteAllText(Path.Combine(Source, "PEMS.Web.exe"), "new");
+        File.WriteAllText(Path.Combine(Source, "PEMS.Updater.exe"), "new");
         File.WriteAllText(Path.Combine(Source, "env", "production.env"), "A=1");
     }
 
@@ -37,10 +38,17 @@ public sealed class InstallationTests : IDisposable
         public Dictionary<string, IReadOnlyList<string>> Rights { get; } = new();
         public (string, string?)? State { get; set; } = ("Ready", null);
 
+        public List<InstallAnswers> Others { get; } = [];
+        public Dictionary<string, Uri> Menu { get; } = new();
+
+        public IReadOnlyList<InstallAnswers> Installed() => Others;
+        public void PutInMenu(string name, Uri address) => Menu[name] = address;
+        public void TakeFromMenu(string name) => Menu.Remove(name);
         public bool HasService(string name) => Services.ContainsKey(name);
-        public Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct)
+        public Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct, bool ofWindows = false)
         {
             Assert.True(File.Exists(program));
+            Assert.Equal(name.EndsWith("-Updater", StringComparison.Ordinal), ofWindows);
             Services.Add(name, environment);
             return Task.CompletedTask;
         }
@@ -75,6 +83,7 @@ public sealed class InstallationTests : IDisposable
 
         Assert.True(File.Exists(Installed));
         Assert.Equal(("production", Data, "PEMS"), (_machine.Services["PEMS"]["PEMS_ENV"], _machine.Services["PEMS"]["Data__Directory"], _machine.Services["PEMS"]["PEMS_INSTANCE"]));
+        Assert.Equal(["PEMS", "PEMS-Updater"], _machine.Services.Keys.Order());
         Assert.Equal([@"NT SERVICE\PEMS"], _machine.Rights[Data]);
         Assert.Empty(_machine.Databases);   // an account of SQL Server was given
         var kept = Kept();
@@ -122,6 +131,37 @@ public sealed class InstallationTests : IDisposable
         Assert.NotEmpty(Kept());
         Assert.Contains(Data, _screen.ToString());
         Assert.Contains("PEMSDB", _screen.ToString());
+    }
+
+    [Fact]
+    public async Task A_test_beside_the_real_one_has_its_own_parts_and_says_that_it_is_a_test()   // SCRUM-1582
+    {
+        var first = new InstallAnswers(new Dictionary<string, string> { ["Install:Address"] = "https://pems.example.com" });
+        Assert.Equal((443, "PEMSDB", "PEMS"), (first.Port, first.DatabaseName, first.MenuName));
+        _machine.Others.Add(first);
+        var test = Answers(("Install:Instance", "PEMS-Test"), ("Install:Test", "yes"));
+        Assert.Equal(("PEMSDB_Test", "PEMS-Test"), (test.DatabaseName, test.ForChecks()["PEMS_INSTANCE"]));
+        Assert.True(test.Port >= 8443);
+
+        await Of(test).InstallAsync(default);
+
+        Assert.All(new[] { "PEMS-Test", "PEMS-Test-Updater" }, name => Assert.Equal(("PEMS-Test", "yes"), (_machine.Services[name]["PEMS_INSTANCE"], _machine.Services[name]["PEMS_TEST"])));
+        Assert.Equal(["PEMS (PEMS-Test) - test"], _machine.Menu.Keys);
+        var record = InstallAnswers.Read(Path.Combine(Programs, "installation.env"));
+        Assert.Equal((true, test.Port), (record.IsTest, record.Port));
+        await Of(record).RemoveAsync();
+        Assert.Empty(_machine.Menu);
+    }
+
+    [Theory]
+    [InlineData("Install:Port", "443")]
+    [InlineData("Install:DatabaseName", "PEMSDB")]
+    public async Task What_another_installation_has_is_not_taken(string name, string value)
+    {
+        _machine.Others.Add(new InstallAnswers(new Dictionary<string, string>()));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Of(Answers(("Install:Instance", "PEMS-Test"), (name, value))).InstallAsync(default));
+        Assert.Empty(_machine.Services);
+        Assert.False(Directory.Exists(Programs));
     }
 
     [Theory]

@@ -6,6 +6,7 @@ using PEMS.Web.Configuration;
 using PEMS.Web.Hubs;
 using PEMS.Web.Installing;
 using PEMS.Web.Licensing;
+using PEMS.Web.Updates;
 
 if (args is [CheckCommand.Name, ..])   // the checks of this server; nothing is started
 {
@@ -38,6 +39,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<PEMS.Application.Interfaces.INotificationBroadcaster, SignalRNotificationBroadcaster>();
 builder.Services.AddPemsDatabaseUpdate(builder.Configuration);
 builder.Services.AddPemsLicensing(builder.Configuration);
+builder.Services.AddPemsUpdates(builder.Configuration);
 builder.Services.AddPemsUi();
 builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredWords, PEMS.Web.Localization.StoredWords>();
 builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredMarkup, PEMS.Web.Localization.StoredMarkup>();
@@ -49,6 +51,7 @@ builder.AddPemsSignIn();
 builder.AddPemsServices();
 builder.AddPemsFiles();
 builder.Services.AddPemsAi(builder.Configuration);
+if (TrialCommand.Knows(args)) return await TrialCommand.RunAsync(args, builder);   // a new version on a copy of the database; nothing is started
 StartWork.Register(builder.Services);   // last: what was added before it starts after the database is ready
 
 var app = builder.Build();

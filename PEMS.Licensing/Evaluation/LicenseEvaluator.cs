@@ -58,7 +58,7 @@ public static class LicenseEvaluator
                 else if (licence.Validity.NotAfter is { } end)
                 {
                     if (now >= end) Raise(LicenseState.Restricted, LicenseReasons.Expired);
-                    else if ((end - now).TotalDays <= settings.WarningDays) Raise(LicenseState.ActiveWarning, LicenseReasons.Expiring);
+                    else if (licence.Type == LicenseTypes.Trial || (end - now).TotalDays <= settings.WarningDays) Raise(LicenseState.ActiveWarning, LicenseReasons.Expiring);
                 }
             }
 
@@ -70,6 +70,9 @@ public static class LicenseEvaluator
         if (expires.HasValue) daysLeft = (int)Math.Ceiling((expires.Value - now).TotalDays);
 
         return new LicenseStatus(state, reasons, licence?.LicenceId, licence?.Type, licence?.Grant.Edition, expires, daysLeft,
-            licence?.Maintenance.UpdatesUntil, seal?.InstallId, input.FingerprintShort);
+            licence?.Maintenance.UpdatesUntil, seal?.InstallId, input.FingerprintShort)
+        {
+            Modules = licence?.Grant.Modules ?? [], ModuleUpdates = licence?.Maintenance.Modules ?? [],
+        };
     }
 }

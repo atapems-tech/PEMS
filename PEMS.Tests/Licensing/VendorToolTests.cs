@@ -8,8 +8,7 @@ namespace PEMS.Tests.Licensing;
 
 public class VendorToolTests
 {
-    private static async Task<string> RequestText(CustomerInstall install, string type = RequestTypes.Activation, string customer = "CUST-0001")
-        => (await install.Manager.CreateRequestAsync(type, customer, "ORD-1", null)).FileText;
+    private static async Task<string> RequestText(CustomerInstall install) => (await install.Manager.CurrentRequestAsync()).FileText;
 
     [Fact]
     public async Task Changing_one_byte_of_the_request_makes_the_vendor_tool_reject_it()
@@ -31,16 +30,22 @@ public class VendorToolTests
     }
 
     [Fact]
-    public async Task A_nonce_can_be_issued_only_once()
+    public async Task A_key_has_one_licence_and_a_lost_file_is_given_again_as_it_was()
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
         var text = await RequestText(install);
-        vendor.Issue(text);
-        var second = vendor.Validator.Validate(text, vendor.Time.GetUtcNow());
-        Assert.Contains(second.Items, i => i.Name == "nonce" && i.Status == CheckStatus.Fail);
-        var result = vendor.Issuer.Issue(text, vendor.Options(), vendor.Signer, "tester");
-        Assert.False(result.Issued);
+        var licence = vendor.Issue(text);
+        Assert.False(vendor.Issuer.Issue(text, vendor.Options(), vendor.Signer, "tester").Issued);
+
+        var given = vendor.Issuer.GivenFor(vendor.Validator.Validate(text, vendor.Time.GetUtcNow()));
+        Assert.Equal(licence, vendor.Issuer.GiveAgain(given!, "tester"));
+        Assert.Single(vendor.Ledger.Licences());
+        Assert.Equal("give_again", vendor.Ledger.AuditLog().Last().Action);
+        Assert.Null(vendor.Issuer.GivenFor(vendor.Validator.Validate(ActivationFlowTests.FlipSignature(text), vendor.Time.GetUtcNow())));
+
+        vendor.Issuer.Revoke(given!.LicenceId, "wrong last day", "tester");       // a corrected licence for the same key
+        Assert.NotEqual(licence, vendor.Issue(text));
     }
 
     [Fact]
@@ -48,8 +53,11 @@ public class VendorToolTests
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
-        var report = vendor.Validator.Validate(await RequestText(install, customer: "CUST-9999"), vendor.Time.GetUtcNow());
+        var report = vendor.Validator.Validate(await RequestText(install), vendor.Time.GetUtcNow(), "CUST-9999");
         Assert.Contains(report.Items, i => i.Name == "customer" && i.Status == CheckStatus.Fail);
+
+        var unnamed = (await install.Manager.CurrentRequestAsync()).Key;
+        Assert.False(vendor.Issuer.Issue(unnamed, vendor.Options() with { CustomerRef = null }, vendor.Signer, "tester").Issued);
     }
 
     [Fact]
@@ -77,7 +85,7 @@ public class VendorToolTests
         Assert.False(result.Issued);
         Assert.Contains("no user limit", result.Error!, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(vendor.Ledger.Licences());
-        Assert.False(vendor.Ledger.NonceSeen(result.Report.Payload!.Nonce));
+        Assert.Null(vendor.Ledger.WitnessFor(result.Report.Payload!.Install.InstallId));
     }
 
     [Fact]
@@ -110,35 +118,69 @@ public class VendorToolTests
         using var first = new CustomerInstall(vendor.Trusted);
         vendor.Issue(await RequestText(first));
         using var clone = new CustomerInstall(vendor.Trusted);                // same fake hardware, new Install ID
-        var report = vendor.Validator.Validate(await RequestText(clone), vendor.Time.GetUtcNow());
+        var report = vendor.Validator.Validate(await RequestText(clone), vendor.Time.GetUtcNow(), "CUST-0001");
         Assert.Contains(report.Items, i => i.Name == "clone_flags" && i.Status == CheckStatus.Warn);
     }
 
     [Fact]
-    public async Task A_counter_behind_the_ledger_is_flagged_unless_it_is_a_restore_request()
+    public async Task A_counter_behind_the_ledger_is_flagged()
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
-        var first = await install.Manager.CreateRequestAsync(RequestTypes.Activation, "CUST-0001", "ORD-1", null);
-        await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(vendor.Issue(first.FileText)));
+        await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(vendor.Issue(await RequestText(install))));
         var snapshotDb = install.Db.Content;
         var snapshotFile = await File.ReadAllTextAsync(Path.Combine(install.Dir, "install.seal"));
 
         for (var n = 0; n < 5; n++) { install.Rebuild(); await install.Manager.CheckAsync(CheckReason.Startup); }
-        var advanced = await install.Manager.CreateRequestAsync(RequestTypes.Renewal, "CUST-0001", "ORD-1", null);
-        vendor.Issue(advanced.FileText);                                      // the ledger now knows the high counter
+        vendor.Issue(await RequestText(install));                             // the ledger now knows the high counter
 
         install.Db.Content = snapshotDb;                                      // a full image restore: both stores go back together
         await File.WriteAllTextAsync(Path.Combine(install.Dir, "install.seal"), snapshotFile);
         install.Rebuild();
 
-        var stale = await install.Manager.CreateRequestAsync(RequestTypes.Renewal, "CUST-0001", "ORD-1", null);
-        var flagged = vendor.Validator.Validate(stale.FileText, vendor.Time.GetUtcNow());
+        var flagged = vendor.Validator.Validate(await RequestText(install), vendor.Time.GetUtcNow());
         Assert.Contains(flagged.Items, i => i.Name == "witness" && i.Status == CheckStatus.Warn);
+    }
 
-        var restore = await install.Manager.CreateRequestAsync(RequestTypes.Restore, "CUST-0001", "ORD-1", "restored image");
-        var expected = vendor.Validator.Validate(restore.FileText, vendor.Time.GetUtcNow());
-        Assert.Contains(expected.Items, i => i.Name == "witness" && i.Status == CheckStatus.Pass);
+    [Fact]
+    public async Task A_test_installation_of_a_client_is_no_transfer_and_leaves_the_licence_of_its_server()
+    {
+        using var vendor = new VendorSide(transferCap: 0);
+        using var install = new CustomerInstall(vendor.Trusted);
+        await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(vendor.Issue(await RequestText(install))));
+        install.Signals = FakeSignals.OtherMachine();                         // the copy of the server on another machine
+        install.Rebuild();
+        var text = await RequestText(install);
+        Assert.Contains(vendor.Validator.Validate(text, vendor.Time.GetUtcNow()).Items, i => i is { Name: "transfer_cap", Status: CheckStatus.Warn });
+
+        vendor.Issue(text, vendor.Options() with { Test = true });
+        Assert.Equal([("active", false, 0), ("active", true, 0)], vendor.Ledger.Licences().Select(l => (l.Status, l.Test, l.TransferCount)));
+    }
+
+    [Fact]
+    public async Task The_page_begins_with_the_last_licence_and_a_new_client_gets_the_next_number()
+    {
+        using var vendor = new VendorSide();
+        using var install = new CustomerInstall(vendor.Trusted);
+        var text = await RequestText(install);
+        LicenceForm Form()
+        {
+            var request = vendor.Validator.Validate(text, vendor.Time.GetUtcNow()).Payload!;
+            return LicenceForm.For(request, vendor.Ledger.LastOf(request), null);
+        }
+        var form = Form();
+        Assert.Equal(("", true, "physical"), (form.CustomerRef, form.AllModules, form.Deployment.Single()));
+        Assert.Throws<FormatException>(() => form.ToOptions(vendor.Time.GetUtcNow()));
+
+        var client = vendor.Ledger.ClientNamed("Another Example Co", "tester", vendor.Time.GetUtcNow());
+        Assert.Equal((client, "CUST-0002"), (vendor.Ledger.ClientNamed("another example co ", "tester", vendor.Time.GetUtcNow()), client.CustomerRef));
+        (form.CustomerRef, form.AllModules) = (client.CustomerRef, false);
+        form.Modules.Add("supply");
+        vendor.Issue(text, form.ToOptions(vendor.Time.GetUtcNow()));
+
+        form = Form();
+        Assert.Equal(("CUST-0002", false, "supply"), (form.CustomerRef, form.AllModules, form.Modules.Single()));
+        Assert.Contains(ModuleName.All, m => m is { Name: "supply", Title.Length: > 0 });
     }
 
     [Fact]

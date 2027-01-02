@@ -22583,6 +22583,9 @@
       "production.target",
       "production.work-center"
     ],
+    "module": [
+      "production"
+    ],
     "page": [
       "production-batch-details",
       "production-dashboard",
@@ -23888,7 +23891,7 @@
       }
     }
   },
-  "group": "platform/production",
+  "group": "production",
   "menus": {
     "ops.dashboard": {
       "kind": "Link",

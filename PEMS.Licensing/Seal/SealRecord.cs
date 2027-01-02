@@ -2,9 +2,11 @@ using PEMS.Licensing.Formats;
 
 namespace PEMS.Licensing.Seal;
 
-public sealed record PendingRequest(string Nonce, string RequestType, DateTimeOffset CreatedUtc, string RequestHash);
+/// <summary>A request that no licence has answered yet. <paramref name="File"/> is its text, so the same request can be given again.</summary>
+public sealed record PendingRequest(string Nonce, string RequestType, DateTimeOffset CreatedUtc, string RequestHash, string? File = null);
 
 /// <summary>The signed install seal (design 4.2). Everything here is covered by the install-key signature.</summary>
+/// <param name="RestoreExpected">The own page restores a backup now; the next write of the seal ends it.</param>
 public sealed record SealRecord(
     int SealVersion,
     string InstallId,
@@ -22,7 +24,8 @@ public sealed record SealRecord(
     bool RestoreSuspected,
     DateTimeOffset? RestoreDetectedUtc,
     EulaInfo? Eula,
-    List<PendingRequest> PendingRequests);
+    List<PendingRequest> PendingRequests,
+    bool RestoreExpected = false);
 
 /// <summary>What one store holds: the signed seal envelope plus the active licence text (which verifies itself).</summary>
 public sealed record SealBundle(string Seal, string? Licence);

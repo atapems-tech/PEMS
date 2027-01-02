@@ -102,9 +102,6 @@
         "2: forms/work-order-legacy-assign",
         "2: forms/team-position-move"
       ],
-      "the number of the installation is its name": [
-        "3: pages/license args/installId"
-      ],
       "a log names its own entry, and records of every kind, by number": [
         "3: pages/audit-log args/auditLogId",
         "3: pages/authorization-audit args/authorizationAuditLogId",
@@ -131,9 +128,7 @@
       "only the vendor's own installation signs a package, every other one refuses; docs/deployment/SCRUM-767-rehearsal names the addresses": [
         "12: forms/packager-definitions",
         "12: forms/packager-feed",
-        "12: forms/packager-feed-preview",
-        "12: forms/packager-install",
-        "12: forms/packager-update"
+        "12: forms/packager-feed-preview"
       ],
       "links between two lists, chosen in the form of a failure mode or a failure cause": [
         "14: seed/maintenance-cause-mechanisms",
@@ -150,9 +145,7 @@
       "only the vendor's own installation signs a package, every other one refuses": [
         "19: forms/packager-definitions",
         "19: forms/packager-feed",
-        "19: forms/packager-feed-preview",
-        "19: forms/packager-install",
-        "19: forms/packager-update"
+        "19: forms/packager-feed-preview"
       ],
       "a new name that is made up here, or handed over by the vendor": [
         "19: forms/definition-create key",

@@ -8,7 +8,8 @@ Without the installer, the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md)
 `PEMS-Setup-<version>.exe` asks, in Persian or English, for the program folder, the data folder, the database, the address and the certificate. **Test** tries
 the database at once, and before anything is changed the whole server is checked. Then it copies the program to `versions\<version>`, makes the Windows service
 `PEMS` with an account of its own (`NT SERVICE\PEMS`), gives this account the data folder and nobody else, opens the port when you want it, starts the program
-and waits until it is ready. The last page shows the setup code for the first administrator. When a step fails, the steps before it are taken back.
+and waits until it is ready. A second, small service, `PEMS-Updater`, runs as Windows itself: it alone may write the program folder, puts a signed new version
+beside the running one, changes over, and changes back when the new one does not start. It knows no database. The last page shows the setup code for the first administrator. When a step fails, the steps before it are taken back.
 
 | Question | Good to know |
 |---|---|
@@ -18,6 +19,36 @@ and waits until it is ready. The last page shows the setup code for the first ad
 
 Started again, the installer of the same version **repairs**: files, service and rights, not your settings and data. **Remove** is in the list of programs of
 Windows; it leaves the data folder and the database and says where they are. The log is `logs\install.log` in the data folder.
+
+### A test installation beside the real one
+
+On a server that has PEMS, the installer lists the installations and asks: repair one of them, or make one more with its own name (`PEMS-Test` is proposed). The
+new one has its own folders, service, database (`PEMSDB_Test`), licence key and a free port from 8443 on; the port and the database can be changed on their pages,
+but nothing another installation has is taken. One that is **for tests only** says so in its service, in the start menu and in the title of every page. It is licensed
+by itself. A new version is never installed here: each installation is updated on its own page. In an answers file the lines are `Install__Instance=PEMS-Test` and
+`Install__Test=yes`, and the call has `/INSTANCE=PEMS-Test`.
+
+## Updating an installed program
+
+The supplier sends one file, `pems-<from>-<to>.pemsupdate`. The system administrator opens **Checks of the server > Update of PEMS** (`/updates`) and
+
+1. sends the file. It is checked (signature, version, licence, space), the new version is put beside the running one and tries itself on a copy of the database. Everybody goes on working.
+2. reads what the version brings and what the trial found, begins: now, or at a time, confirmed with the own passkey as for a restore
+   (without one: My Account, add a passkey first). All users get a notice.
+3. waits. PEMS closes, makes a backup, changes over and opens again by itself. If the new version does not open, the version before it and its data come back, and the page says why.
+
+The page names the day up to which the licence covers new versions, before a file is sent. After that day PEMS runs on as it is, but takes no newer version, except
+a security repair the supplier marked as free.
+
+Afterwards open **Versions and updates** and send the supplier the **Report for the supplier** (`.pemsreport`): it says what runs here and how the update ended, and
+names no person. The page lists the version of every module and everything that was installed.
+
+Only the file from the installed version is taken; another one is refused with the version that comes first. Two versions stay on the disk.
+
+**When the page stays closed** and says that the state before is not back either: nothing is lost, the backup `BeforeUpdate` is in the folder `backups`. The reason is the field
+`detail` in `updates\state.json` of the data folder, and the log of the program names it too. Put it right and start the service `PEMS` again: it brings the backup back once more.
+Most often a drive is full: the way back makes a backup of its own first, so it needs free space as large as the database. Make room, but not by deleting in `backups`. The other usual
+reason is that the service account lacks the right `dbcreator`. By hand it goes as in [Backup and restore](BACKUP_AND_RESTORE.md). `PEMS-Updater` writes its log to the event log of Windows.
 
 ### Without pages
 

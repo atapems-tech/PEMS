@@ -14,7 +14,7 @@
 </table>
 <form method="post" class="card">
     <h2>Add customer</h2>
-    <label for="customerRef">Reference (the value the customer enters in the product, e.g. CUST-0001)</label>
+    <label for="customerRef">Reference, for example CUST-0001</label>
     <input id="customerRef" name="customerRef" required maxlength="64" />
     <label for="name">Name</label>
     <input id="name" name="name" required maxlength="200" />
@@ -34,13 +34,8 @@
 
         public void OnPost(string customerRef, string name, string? note)
         {
-            if (Ledger.GetCustomer(customerRef) is not null) { Message = "This reference already exists."; return; }
-            using var c = Ledger.Open();
-            using var t = c.BeginTransaction();
-            var now = _time.GetUtcNow();
-            Ledger.AddCustomer(c, t, new CustomerRow(customerRef.Trim(), name.Trim(), note), now);
-            Ledger.Audit(c, t, _settings.OperatorName, "customer_add", customerRef.Trim(), "name=" + name.Trim(), now);
-            t.Commit();
+            if (Ledger.GetCustomer(customerRef.Trim()) is not null) { Message = "This reference already exists."; return; }
+            Ledger.Register(new CustomerRow(customerRef.Trim(), name.Trim(), note), _settings.OperatorName, _time.GetUtcNow());
             Message = "Added.";
         }
     }

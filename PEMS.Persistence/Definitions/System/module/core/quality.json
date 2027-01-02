@@ -9,7 +9,7 @@
     "en": "Quality control: the models ITP, ITP line item, NCR and inspection record with their forms, sources and commands, and their workflows."
   },
   "payload": {
-    "module": { "slug": "quality" },
+    "module": { "slug": "quality", "enabled": true, "license": "quality" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "qc-discipline": { "name": "qcDisciplineId", "kind": "select", "label": { "en": "QC discipline", "fa": "دیسیپلین QC" }, "required": true, "optionsFrom": "qc-discipline-options" }

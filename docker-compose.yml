@@ -1,5 +1,5 @@
 # ==========================================================================
-# PEMS - Docker Compose (development and on-premise)
+# PEMS - Docker Compose for a developer and for tests. A client gets deploy/docker/production (docs/deployment/DOCKER_INSTALL.md).
 # Three services: pems-web (the program), sqlserver (the database), ollama (the local AI).
 # The AI stays on-premise: no data leaves the organization.
 # ==========================================================================
@@ -40,6 +40,7 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: pems-web
+    hostname: pems-web
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -58,9 +59,12 @@ services:
     volumes:
       - pems-uploads:/app/wwwroot/uploads
       - pems-logs:/app/logs
+      # the licence is checked only when Licensing__Enforce is set; Docker Desktop has no machine id to show, so none is mounted here
+      - pems-seal:/var/lib/pems/seal
 
 volumes:
   pems-sql-data:
   pems-ollama-data:
   pems-uploads:
   pems-logs:
+  pems-seal:

@@ -49,10 +49,37 @@ public sealed class SealService
     public async Task<SealCheck> LoadAsync(CancellationToken ct = default)
     {
         var notes = new List<string>();
+        var (valid, missing, invalid) = await ReadStoresAsync(notes, ct);
+        if (invalid) return new SealCheck(SealStatus.Invalid, null, null, notes);
+        if (valid.Count == 0) return new SealCheck(SealStatus.NoSeal, null, null, notes);
+
+        using (var local = _keys.Load())
+        {
+            var own = valid.Where(v => v.Record.InstallPub == local?.PublicKey).OrderByDescending(v => v.Record.Counter).FirstOrDefault();
+            if (own.Record is { RestoreExpected: true })   // the other store came back with the backup: it gets the seal of now
+            {
+                await WriteAllAsync(JsonSerializer.Serialize(own.Bundle, BundleJson), ct);
+                return new SealCheck(SealStatus.Repaired, own.Record, own.Bundle.Licence, notes);
+            }
+            if (local is null || valid.Any(v => v.Record.InstallPub != local.PublicKey))
+            {
+                notes.Add("install-key:mismatch");
+                return new SealCheck(SealStatus.Invalid, valid.OrderByDescending(v => v.Record.Counter).First().Record, null, notes);
+            }
+        }
+
+        var best = valid.OrderByDescending(v => v.Record.Counter).First();
+        var status = Compare(best, valid, missing, notes);
+        if (status == SealStatus.Repaired) await WriteAllAsync(JsonSerializer.Serialize(best.Bundle, BundleJson), ct);
+        return new SealCheck(status, best.Record, best.Bundle.Licence, notes);
+    }
+
+    private async Task<(List<(ISealStore Store, SealBundle Bundle, SealRecord Record)> Valid, List<ISealStore> Missing, bool Invalid)> ReadStoresAsync(
+        List<string> notes, CancellationToken ct)
+    {
         var valid = new List<(ISealStore Store, SealBundle Bundle, SealRecord Record)>();
         var missing = new List<ISealStore>();
         var invalid = false;
-
         foreach (var store in _stores)
         {
             string? text;
@@ -68,20 +95,13 @@ public sealed class SealService
             if (record is null) { invalid = true; notes.Add($"{store.Name}:invalid"); continue; }
             valid.Add((store, bundle!, record));
         }
+        return (valid, missing, invalid);
+    }
 
-        if (invalid) return new SealCheck(SealStatus.Invalid, null, null, notes);
-        if (valid.Count == 0) return new SealCheck(SealStatus.NoSeal, null, null, notes);
-
-        using (var local = _keys.Load())
-        {
-            if (local is null || valid.Any(v => v.Record.InstallPub != local.PublicKey))
-            {
-                notes.Add("install-key:mismatch");
-                return new SealCheck(SealStatus.Invalid, valid.OrderByDescending(v => v.Record.Counter).First().Record, null, notes);
-            }
-        }
-
-        var best = valid.OrderByDescending(v => v.Record.Counter).First();
+    /// <summary>Whether the other stores agree with the one that counted furthest.</summary>
+    private static SealStatus Compare((ISealStore Store, SealBundle Bundle, SealRecord Record) best,
+        List<(ISealStore Store, SealBundle Bundle, SealRecord Record)> valid, List<ISealStore> missing, List<string> notes)
+    {
         var status = SealStatus.Ok;
         foreach (var v in valid.Where(v => v.Store != best.Store))
         {
@@ -99,11 +119,7 @@ public sealed class SealService
             if (best.Record.Counter <= FirstRunGraceCounter) { if (status == SealStatus.Ok) status = SealStatus.Repaired; notes.Add($"{m.Name}:created-late"); }
             else { status = SealStatus.RestoreSuspected; notes.Add($"{m.Name}:missing"); }
         }
-
-        if (status == SealStatus.Repaired)
-            await WriteAllAsync(JsonSerializer.Serialize(best.Bundle, BundleJson), ct);
-
-        return new SealCheck(status, best.Record, best.Bundle.Licence, notes);
+        return status;
     }
 
     /// <summary>Creates the install key, the first seal and the first event (design 4.1).</summary>
@@ -125,7 +141,7 @@ public sealed class SealService
     {
         var now = UtcNow;
         var entry = await AppendAsync(eventType, eventData, now, ct);
-        var next = change(current) with { AuditHead = entry.EntryHash };
+        var next = change(current with { RestoreExpected = false }) with { AuditHead = entry.EntryHash };
         using var signer = _keys.Load() ?? throw new InvalidOperationException("The install key is missing.");
         await WriteAsync(next, licence, signer, ct);
         return next;

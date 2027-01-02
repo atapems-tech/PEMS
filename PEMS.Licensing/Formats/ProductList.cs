@@ -35,6 +35,9 @@ public sealed record ProductList
     public string? Tag { get; init; }
     public string? Commit { get; init; }
     public DateOnly? BuildDate { get; init; }
+
+    /// <summary>True for a security repair that every client may install, also one whose updates have ended.</summary>
+    public bool? Free { get; init; }
     public IReadOnlyList<ListPart> Parts { get; init; } = [];
     public IReadOnlyList<ListFile> Files { get; init; } = [];
 

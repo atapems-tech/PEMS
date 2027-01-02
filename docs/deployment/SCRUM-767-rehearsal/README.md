@@ -23,8 +23,8 @@ owner. So the package is built from these files on the vendor instance, signed w
 - **Check the files** (no build): `python docs/deployment/SCRUM-767-rehearsal/check_rehearsal.py` prints `all checks passed`.
 - **Vendor instance**: any installation of ours with the product's definitions. Sign in as **SystemAdmin** (the package builder runs for that role only; the forms also need
   `Definitions.Create`, and publishing in the workbench needs `Definitions.Approve`).
-  No menu shows these forms, because they are for us only: `/f/packager-definitions`, `/f/packager-feed`,
-  `/f/packager-feed-preview`, `/f/packager-install` and `/f/packager-update`.
+  No menu shows these forms, because they are for us only: `/f/packager-definitions`, `/f/packager-feed`
+  and `/f/packager-feed-preview`.
 - **Demo**: its build holds the public update key (`trusted-update-keys.json`); you are signed in as SystemAdmin.
 - **Signing**: each downloaded `*.unsigned.zip` is signed once with `PemsVendorTool sign <file> --key <key file>`
   ([vendor tool](../../../tools/PemsVendorTool/README.md)); the signed `*.zip` is the file for demo.

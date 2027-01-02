@@ -57,7 +57,7 @@ public partial class PemsField
         return new UploaderOptions
         {
             Name = Descriptor.Name, Id = state.Id, Accept = Descriptor.Accept, Multiple = Descriptor.Multiple, Required = Descriptor.Required,
-            MaxMb = up.MaxMb ?? (Services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb,
+            MaxMb = up.MaxMb ?? (up.PiecesTo is null ? (Services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb : null), PiecesTo = up.PiecesTo,
             Texts = d with { Choose = up.Choose ?? d.Choose, Remove = up.Remove ?? d.Remove },
             Attributes = attributes
         };

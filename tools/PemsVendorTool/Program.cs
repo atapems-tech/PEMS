@@ -46,7 +46,10 @@ builder.Services.AddSingleton(sp => new RequestValidator(sp.GetRequiredService<L
 builder.Services.AddSingleton<LicenseIssuer>();
 builder.Services.AddSingleton<VersionLedger>();
 builder.Services.AddSingleton<ClientLedger>();
+builder.Services.AddSingleton<ReportLedger>();
+builder.Services.AddSingleton<PackageSigner>();
 builder.Services.AddSingleton(sp => new VersionLibrary(settings.LibraryDirectory, sp.GetRequiredService<VersionLedger>(), TimeProvider.System));
+builder.Services.AddSingleton<UpdateBuilder>();
 
 var app = builder.Build();
 app.UseStaticFiles();

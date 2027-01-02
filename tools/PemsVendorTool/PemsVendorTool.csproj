@@ -26,4 +26,9 @@
     <ProjectReference Include="..\..\PEMS.Shared\PEMS.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The modules a licence can name, to choose from on the page Issue (Core/ModuleNames.cs) -->
+    <EmbeddedResource Include="..\..\PEMS.Persistence\Definitions\System\module\*\*.json" LogicalName="module.%(Filename)" />
+  </ItemGroup>
+
 </Project>

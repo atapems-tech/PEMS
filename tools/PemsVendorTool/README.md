@@ -43,17 +43,25 @@ versions/<version>/    pems-list.json (signed), changes.md, symbols/, PEMS-Setup
 **Check the library** reads every file again. **Take out** writes a version into an empty folder, byte by byte as it was released. A file the check names in the
 second copy is deleted there by hand and copied again.
 
+## An update file for a client
+
+Page **Updates**: the installation (its version is known from the page Clients), the version it goes to, the update key. `pems-<from>-<to>.pemsupdate` is downloaded:
+the signed list of the target and only the files that are new or changed. Nothing is built, and the same choice gives the same bytes. The client uploads it in PEMS.
+
 ## Pages (every vendor step is a UI step, rule 20)
 
 | Page | Does |
 |---|---|
-| Customers | register a customer reference after checking identity (SOP #123) |
+| Customers | the register of the clients; the page Issue adds a new one by its name |
 | Keys | generate a licence key (stored encrypted, passphrase typed per session, never exported); make the update key in a folder you name; show the public lines for `trusted-keys.json` and `trusted-update-keys.json` |
-| Issue | upload a `.pemsreq`, see the checks (signature, nonce, customer, witness counter, clone flags, transfer cap, virtualisation), choose edition / modules / type / Jalali dates / deployment, sign and download the `.pemslic` |
+| Issue | paste the key of an installation (or upload its `.pemsreq`), look at the checks, choose client, server and licence, and download one file. A key that has its licence gets the same file again. A test installation of a client is a choice on the page and counts as no transfer |
 | Ledger | list and filter issued licences, download, change customer or note, revoke, export CSV and Excel |
 | Import | add licences issued before the ledger existed, one file or a zip of them (each signature must verify) |
 | Versions | take in a release and sign it, add its installer, see date, parts and changes, check all files, copy, take a version out |
+| Updates | choose an installation and the version it goes to, see what it brings, sign and download the one update file; it is entered as a delivery |
+| Packages | sign a package of single modules or rows for an installation it fits; the client runs it in PEMS without a new program; it is entered as a delivery |
 | Clients | what runs at each site of a client (version, modules, install id) and which file a client got: date, way, checksum and result |
+| Reports | take in the `.pemsreport` a client downloads on its page *Versions and updates*: it enters version and modules on Clients and the result of each delivered file; a changed report is refused |
 | Audit | hash-chained audit log and its integrity check |
 
 Data lives in `VendorTool__DataDirectory`: `ledger.sqlite` and `keys/vendor-key-<id>.json` (encrypted). Back both up as the key procedure (plan row #107, `docs/process/KEY_MANAGEMENT.md`) says; never commit them (`vendor-data/` is ignored).

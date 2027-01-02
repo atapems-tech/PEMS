@@ -370,8 +370,7 @@
   <data name="No matching role" xml:space="preserve"><value>No matching role</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="Type to search; select several roles. Remove a role with its ×." xml:space="preserve"><value>Type to search; select several roles. Remove a role with its ×.</value></data>
-  <data name="Lic_Applied" xml:space="preserve"><value>Licence installed.</value></data>
-  <data name="Lic_Err_RequestFields" xml:space="preserve"><value>Choose a request type and enter the customer reference.</value></data>
+  <data name="Lic_Applied" xml:space="preserve"><value>The licence is installed.</value></data>
   <data name="Lic_Err_NoFile" xml:space="preserve"><value>Choose a file.</value></data>
   <data name="Lic_Fail_UnknownFormat" xml:space="preserve"><value>This is not a PEMS licence file.</value></data>
   <data name="Lic_Fail_UnknownVersion" xml:space="preserve"><value>This licence file version is not supported by this product version.</value></data>
@@ -384,16 +383,16 @@
   <data name="Lic_Fail_UnsupportedCriticalField" xml:space="preserve"><value>The licence needs a newer product version.</value></data>
   <data name="Lic_Fail_NotYetValid" xml:space="preserve"><value>The licence is not valid yet.</value></data>
   <data name="Lic_Fail_Expired" xml:space="preserve"><value>The licence has already expired.</value></data>
-  <data name="Lic_Fail_NonceMismatch" xml:space="preserve"><value>This licence answers a different request. Use the latest request you downloaded.</value></data>
-  <data name="Lic_Fail_NonceUnknown" xml:space="preserve"><value>No request is waiting for an answer. Download a request first.</value></data>
-  <data name="Lic_Fail_RequestMismatch" xml:space="preserve"><value>This licence does not match the request you made.</value></data>
+  <data name="Lic_Fail_NonceMismatch" xml:space="preserve"><value>This licence was made for another key. Send the key the page Licence shows now.</value></data>
+  <data name="Lic_Fail_NonceUnknown" xml:space="preserve"><value>No key waits for a licence. Send the key the page Licence shows now.</value></data>
+  <data name="Lic_Fail_RequestMismatch" xml:space="preserve"><value>This licence does not match the key of this installation.</value></data>
   <data name="Lic_Fail_InstallMismatch" xml:space="preserve"><value>This licence was issued for another installation.</value></data>
   <data name="Lic_Fail_FingerprintInvalid" xml:space="preserve"><value>This machine does not match the one the licence was issued for.</value></data>
   <data name="Lic_Fail_DeploymentNotAllowed" xml:space="preserve"><value>The licence does not allow this kind of deployment (physical, virtual machine or container).</value></data>
   <data name="Lic_Fail_NotNewer" xml:space="preserve"><value>A newer licence is already installed.</value></data>
   <data name="Lic_Fail_UnsafeArchive" xml:space="preserve"><value>The zip file is not acceptable.</value></data>
   <data name="Lic_Fail_NoLicenceInArchive" xml:space="preserve"><value>The zip file contains no licence.</value></data>
-  <data name="Lic_Fail_SealInvalid" xml:space="preserve"><value>The install seal is missing or invalid. Download a request first.</value></data>
+  <data name="Lic_Fail_SealInvalid" xml:space="preserve"><value>This installation has no valid key yet. Open the page Licence and send the key it shows.</value></data>
   <data name="Licence" xml:space="preserve"><value>Licence</value></data>
   <data name="Password_Reused" xml:space="preserve"><value>The new password must differ from your current password and your last {0} passwords.</value></data>
   <data name="Nav_ProcurementSupplyChain" xml:space="preserve"><value>Procurement &amp; Supply Chain</value></data>
