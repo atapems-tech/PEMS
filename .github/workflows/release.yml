@@ -1,0 +1,53 @@
+# A push to production makes a release (owner 2027-01-02, SCRUM-16; docs/guidelines/17 section 2). tools/release/Release.ps1 does the work, the same script
+# as on an own computer. The result is a draft: only people who may write to the repository see it. It is not signed, no key is in GitHub: the owner
+# downloads it, signs it with the vendor tool and takes it into the library. Nothing is deployed from here.
+# Started by hand it is a trial: the same build, without a tag, and nothing is kept.
+
+name: PEMS Release
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+permissions:
+  contents: write     # the tag and the draft
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the changes since the last version are read from the history
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build the version
+        shell: powershell
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).SelectSingleNode('/Project/PropertyGroup/Version').InnerText.Trim()
+          "VERSION=$version" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          # the tag stays on this machine until the build is good; on another commit it stops the script, because a version is made once
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and -not (git tag --list "v$version")) { git tag "v$version" }
+          ./tools/release/Release.ps1 -Version $version
+
+      - name: Keep it as a draft
+        if: github.event_name == 'push'
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          & "$env:SystemRoot\System32\tar.exe" -a -c -f "pems-$env:VERSION.zip" -C deploy/artifacts "pems-$env:VERSION"
+          if ($LASTEXITCODE) { throw 'The result could not be packed.' }
+          git push origin "v$env:VERSION"
+          if ($LASTEXITCODE) { throw 'The tag could not be pushed.' }
+          gh release create "v$env:VERSION" "pems-$env:VERSION.zip" --draft --verify-tag --title "PEMS $env:VERSION (not signed)" --notes-file "deploy/artifacts/pems-$env:VERSION/changes.md"
+          if ($LASTEXITCODE) { throw 'The draft could not be made.' }
