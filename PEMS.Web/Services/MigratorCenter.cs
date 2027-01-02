@@ -4,6 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Migration;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -33,6 +34,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         [
             refused ? DefaultTexts.Format("migrator.refused", plan.Reason) : ActionText(plan.Action),
             .. refused ? [] : new[] { plan.Reason },
+            .. content.IsSigned ? [] : new[] { DefaultTexts.Text("migrator.ownPackage") },
             DefaultTexts.Format("migrator.package", list.Product, content.Files.Count, read.Definitions.Count),
             .. list.DataSets.Select(d => DefaultTexts.Format("migrator.dataSet", d.Entity, d.Rows, d.Mode)),
             .. read.Definitions.Count > 0 && !refused ? new[] { DefaultTexts.Text("migrator.draftsNote") } : [],
@@ -68,6 +70,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         }
         var plan = await PlanAsync(content);
         if (plan.Action == PackageAction.Refused) return Told(false, DefaultTexts.Format("migrator.refused", plan.Reason));
+        if (content.IsSigned && await HasOtherDraftsAsync(read.Definitions, actor)) return Told(false, DefaultTexts.Text("migrator.otherDrafts"));
 
         string? backup = null;
         try
@@ -85,6 +88,15 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
             log.LogError(e, "Migrator run by {Actor} of package {Hash} failed", actor, content.Hash[..12]);
             return await RecordAsync(content, actor, backup, false, DefaultTexts.Text("migrator.runFailed"));
         }
+    }
+
+    /// <summary>Whether the open change set of the runner holds drafts that are not of this package. A package of the supplier has its set alone, so undoing the
+    /// set takes back the whole package and nothing else.</summary>
+    private async Task<bool> HasOtherDraftsAsync(IReadOnlyList<DefinitionPackageItem> items, string actor)
+    {
+        if (items.Count == 0 || !db.Database.IsSqlServer()) return false;
+        var open = (await ChangeSetTables.ListAsync(db, ChangeSetStatus.Open, actor, CancellationToken.None)).FirstOrDefault(s => s.Items > 0);
+        return open is not null && (await ChangeSetTables.ItemsAsync(db, open.Id, CancellationToken.None)).Any(d => !items.Any(i => i.Kind == d.Kind && i.Key == d.Key));
     }
 
     /// <summary>What a package does before its definitions: nothing, its data, or the schema.</summary>

@@ -1527,6 +1527,14 @@
       "en": "The run failed and was stopped. The reason is in the log of the program.",
       "fa": "اجرا شکست خورد و متوقف شد. علت در گزارش برنامه آمده است."
     },
+    "migrator.ownPackage": {
+      "en": "It is not signed by the supplier: its definitions count as your own.",
+      "fa": "فروشنده آن را امضا نکرده است: تعریف‌هایش تعریفِ خود شما به شمار می‌آیند."
+    },
+    "migrator.otherDrafts": {
+      "en": "Your open change set holds other drafts. Publish or discard them first: then this package can be undone alone, in one step.",
+      "fa": "بستهٔ تغییر باز شما پیش‌نویس‌های دیگری دارد. نخست آن‌ها را منتشر یا رد کنید تا این بسته به‌تنهایی و در یک گام برگشت‌پذیر باشد."
+    },
     "migrator.confirmRun": {
       "en": "Confirm the run: it changes the database.",
       "fa": "اجرا را تأیید کنید: پایگاه داده را تغییر می‌دهد."

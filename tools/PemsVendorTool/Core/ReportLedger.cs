@@ -71,7 +71,7 @@ public sealed class ReportLedger
 
     private static DateOnly Since(VersionReport report, Deployment? before)
         => before?.Version == report.Product ? before.Since
-            : DateOnly.FromDateTime((report.Updates.FirstOrDefault(u => u.Result == "Done" && u.To == report.Product)?.AtUtc ?? report.CreatedUtc).UtcDateTime);
+            : DateOnly.FromDateTime((report.Updates.FirstOrDefault(u => u.From is not null && u.Result == "Done" && u.To == report.Product)?.AtUtc ?? report.CreatedUtc).UtcDateTime);
 
     private static string Difference(Deployment? before, string version, string modules)
         => before is null ? $"new here, {version}."

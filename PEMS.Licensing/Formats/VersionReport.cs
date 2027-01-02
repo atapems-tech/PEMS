@@ -3,8 +3,9 @@ using PEMS.Licensing.Crypto;
 
 namespace PEMS.Licensing.Formats;
 
-/// <summary>An update as its installation tells it: the checksum of the file, where it led and what came of it.</summary>
-/// <param name="Result"><c>Done</c>, <c>WentBack</c> or <c>Refused</c>, with the name of the fault.</param>
+/// <summary>An update as its installation tells it: the checksum of the file, where it led and what came of it. A package of single modules or rows has no
+/// <paramref name="From"/>, and the checksum is the one of its list.</summary>
+/// <param name="Result"><c>Done</c>, <c>WentBack</c>, <c>Refused</c> or <c>Failed</c>, with the name of the fault.</param>
 public sealed record ReportedUpdate(string Sha256, string? From, string? To, string Result, string? Fault, DateTimeOffset AtUtc);
 
 /// <summary>What runs in an installation and what came of its updates. The client sends it, because the program never calls its maker. It names no person.</summary>
