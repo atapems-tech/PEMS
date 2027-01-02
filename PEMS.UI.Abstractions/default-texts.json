@@ -1306,6 +1306,11 @@
       "en": "Free some space on that drive, or move the database to a larger one.",
       "fa": "روی آن درایو جا باز کنید یا پایگاه داده را به درایو بزرگ‌تری ببرید."
     },
+    "update.trial.passed": { "en": "Tried on a copy of the database: nothing was lost.", "fa": "روی یک کپی از پایگاه داده آزموده شد: چیزی از دست نرفت." },
+    "update.trial.lost": { "en": "On a copy of the database the update lost data, so it is not installed. Send the lines below to the maker of the program.", "fa": "روی یک کپی از پایگاه داده، به‌روزرسانی داده‌ای را از دست داد؛ پس نصب نمی‌شود. خط‌های زیر را برای سازندهٔ برنامه بفرستید." },
+    "update.trial.problems": { "en": "On a copy of the database the definitions of the new version could not all be installed, so it is not installed.", "fa": "روی یک کپی از پایگاه داده، همهٔ تعریف‌های نسخهٔ تازه نصب نشد؛ پس این نسخه نصب نمی‌شود." },
+    "update.trial.stopped": { "en": "The trial on a copy of the database stopped, so the update is not installed.", "fa": "آزمایش روی کپی پایگاه داده متوقف شد؛ پس به‌روزرسانی نصب نمی‌شود." },
+    "update.trial.notTried": { "en": "The update cannot be tried first: the database server has no room for a copy, or the login may not make one. The rows are counted before and after the update instead.", "fa": "به‌روزرسانی را نمی‌توان از پیش آزمود: سرور پایگاه داده جای یک کپی را ندارد یا کاربر آن اجازهٔ ساختن کپی ندارد. به جای آن، ردیف‌ها پیش و پس از به‌روزرسانی شمرده می‌شوند." },
     "backup.noFolder": {
       "en": "Backups need a data folder (Data__Directory). Without one, the backup of the database server is yours to make.",
       "fa": "پشتیبان‌گیری به پوشهٔ داده (Data__Directory) نیاز دارد. بدون آن، پشتیبان پایگاه داده را خودتان روی سرور بگیرید."

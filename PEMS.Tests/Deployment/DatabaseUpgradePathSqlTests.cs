@@ -118,17 +118,7 @@ public class DatabaseUpgradePathSqlTests : IClassFixture<DatabaseUpgradePathSqlT
 
     /// <summary>What these migrations may change: a table that is dropped, a column they name together with its table, and the record of the updates itself.</summary>
     private static Func<string, string?, bool> MeantBy(IEnumerable<string> migrations)
-    {
-        var texts = migrations.Select(id => File.ReadAllText(Path.Combine(SupportedReleases.MigrationsDirectory(), id + ".cs")))
-            .Select(text => text.Split("void Down(")[0]).ToList();
-        static bool Names(string text, string name) => System.Text.RegularExpressions.Regex.IsMatch(text, $@"\b{System.Text.RegularExpressions.Regex.Escape(name)}\b");
-        return (table, column) =>
-        {
-            var name = table.Split('.', 2)[1];
-            if (name is "__EFMigrationsHistory" or "DatabaseUpdateRuns") return true;
-            return texts.Any(text => Names(text, name) && (column is null ? text.Contains("DropTable", StringComparison.Ordinal) || text.Contains("DROP TABLE", StringComparison.Ordinal) : Names(text, column)));
-        };
-    }
+        => TableFingerprints.NamedIn(migrations.Select(id => File.ReadAllText(Path.Combine(SupportedReleases.MigrationsDirectory(), id + ".cs")).Split("void Down(")[0]).ToList());
 
     [Fact]
     public async Task Update_backs_up_first_stops_when_the_backup_fails_and_the_backup_restores_the_pre_update_state()

@@ -49,6 +49,7 @@ builder.AddPemsSignIn();
 builder.AddPemsServices();
 builder.AddPemsFiles();
 builder.Services.AddPemsAi(builder.Configuration);
+if (TrialCommand.Knows(args)) return await TrialCommand.RunAsync(args, builder);   // a new version on a copy of the database; nothing is started
 StartWork.Register(builder.Services);   // last: what was added before it starts after the database is ready
 
 var app = builder.Build();

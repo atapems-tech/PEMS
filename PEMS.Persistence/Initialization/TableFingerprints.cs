@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 
 namespace PEMS.Persistence.Initialization;
@@ -25,18 +26,41 @@ public static class TableFingerprints
     }
 
     /// <summary>What is missing or different afterwards, one line each: a table, rows, a column, or the values of a column that kept its type. A table with more
-    /// rows than before is compared by its number only. <paramref name="meant"/> names what may differ (table, column; no column: the whole table).</summary>
-    public static IReadOnlyList<string> Lost(IReadOnlyDictionary<string, Table> before, IReadOnlyDictionary<string, Table> after, Func<string, string?, bool>? meant = null)
+    /// rows than before is compared by its number only, and rows that lie in the archive now (<see cref="Definitions.Archive"/>) are not lost. <paramref
+    /// name="meant"/> names what may differ (table, column; no column: the whole table); without <paramref name="values"/> other values do not count.</summary>
+    public static IReadOnlyList<string> Lost(IReadOnlyDictionary<string, Table> before, IReadOnlyDictionary<string, Table> after, Func<string, string?, bool>? meant = null,
+        bool values = true)
     {
         var lost = new List<string>();
+        static long Archived(IReadOnlyDictionary<string, Table> at, string table) => at.TryGetValue("archive." + table, out var kept) ? kept.Rows : 0;
         foreach (var (name, old) in before.Where(t => meant?.Invoke(t.Key, null) != true).OrderBy(t => t.Key, StringComparer.Ordinal))
         {
-            if (!after.TryGetValue(name, out var now)) lost.Add($"{name}: the table is gone");
-            else if (now.Rows < old.Rows) lost.Add($"{name}: {old.Rows} rows before, {now.Rows} now");
-            else lost.AddRange(old.Columns.Where(c => meant?.Invoke(name, c.Key) != true).Select(c => Lost(c.Value, now, c.Key, old.Rows)).OfType<string>().Select(why => $"{name}.{why}"));
+            var archived = Archived(after, name) - Archived(before, name);
+            if (!after.TryGetValue(name, out var now))
+            {
+                if (!after.ContainsKey("archive." + name) || archived < old.Rows) lost.Add($"{name}: the table is gone");
+            }
+            else if (now.Rows + archived < old.Rows) lost.Add($"{name}: {old.Rows} rows before, {now.Rows} now");
+            else lost.AddRange(old.Columns.Where(c => meant?.Invoke(name, c.Key) != true).Select(c => Lost(c.Value, now, c.Key, values ? old.Rows : -1)).OfType<string>().Select(why => $"{name}.{why}"));
         }
         return lost;
     }
+
+    /// <summary>What the texts of migrations may change: a table one of them drops or takes rows from, a column one names together with its table, and the records
+    /// of the updates themselves.</summary>
+    public static Func<string, string?, bool> NamedIn(IReadOnlyList<string> texts) => (table, column) =>
+    {
+        var name = table.Split('.', 2)[1];
+        if (name is "__EFMigrationsHistory" or "DatabaseUpdateRuns") return true;
+        return texts.Any(text => Names(text, name) && (column is null ? Takes.Any(word => text.Contains(word, StringComparison.Ordinal)) : Names(text, column)));
+    };
+
+    /// <summary>The statements of a script, each with what it declares.</summary>
+    public static IReadOnlyList<string> Batches(string script) => script.ReplaceLineEndings("\n").Split("\nGO\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private static readonly string[] Takes = ["DropTable", "DROP TABLE", "DeleteData", "DELETE FROM"];
+
+    private static bool Names(string text, string name) => Regex.IsMatch(text, $@"\b{Regex.Escape(name)}\b");
 
     private static string? Lost((string Type, long? Checksum) old, Table now, string column, long rows)
         => !now.Columns.TryGetValue(column, out var here) ? $"{column}: the column is gone"
