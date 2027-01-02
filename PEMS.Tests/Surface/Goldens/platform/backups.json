@@ -1,0 +1,376 @@
+{
+  "addresses": {
+    "/d/backups": {
+      "key": "backups",
+      "kind": "data-source",
+      "permission": "Definitions.View",
+      "provider": "backups",
+      "providerRoles": [
+        "SystemAdmin"
+      ],
+      "serves": "grid"
+    },
+    "/p/backups": {
+      "key": "backups",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "about",
+        "plan",
+        "make",
+        "links",
+        "list"
+      ],
+      "parts": {
+        "about": {
+          "component": "content-blocks"
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/backup-plan"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "at",
+            "state",
+            "kind",
+            "by",
+            "version",
+            "size",
+            "place",
+            "fault",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "icon": "bi-arrow-counterclockwise",
+                  "inDialog": false,
+                  "key": "restore",
+                  "label": {
+                    "en": "Restore",
+                    "fa": "بازگرداندن"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canRestore",
+                  "tone": "secondary",
+                  "url": "/f/backup-restore?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "at": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Made",
+                "fa": "زمان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "at",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "fault": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "What went wrong",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fault",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Why",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "kind",
+              "labels": {
+                "Asked": {
+                  "en": "Asked for",
+                  "fa": "درخواست کاربر"
+                },
+                "BeforeRestore": {
+                  "en": "Before a restore",
+                  "fa": "پیش از بازگردانی"
+                },
+                "BeforeUpdate": {
+                  "en": "Before an update",
+                  "fa": "پیش از به‌روزرسانی"
+                },
+                "Planned": {
+                  "en": "Daily",
+                  "fa": "روزانه"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "place": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Database file",
+                "fa": "فایل پایگاه داده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "place",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "size": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Size (MB)",
+                "fa": "حجم (مگابایت)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "size",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "state": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "State",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "state",
+              "labels": {
+                "AtWork": {
+                  "en": "Being made",
+                  "fa": "در حال ساخت"
+                },
+                "Broken": {
+                  "en": "Not good",
+                  "fa": "ناسالم"
+                },
+                "Cut": {
+                  "en": "Cut off",
+                  "fa": "ناتمام"
+                },
+                "Good": {
+                  "en": "Good",
+                  "fa": "سالم"
+                },
+                "Unread": {
+                  "en": "Not read back",
+                  "fa": "دوباره خوانده نشده"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "AtWork": "info",
+                "Broken": "danger",
+                "Cut": "danger",
+                "Good": "success",
+                "Unread": "warning"
+              },
+              "type": "badge",
+              "width": 150
+            },
+            "version": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "version",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/backups"
+          }
+        },
+        "make": {
+          "component": "action-button",
+          "label": {
+            "en": "Make a backup now",
+            "fa": "همین حالا پشتیبان بگیر"
+          }
+        },
+        "plan": {
+          "component": "record-view",
+          "fieldOrder": [
+            "plan",
+            "folder",
+            "now",
+            "lastRestore"
+          ],
+          "fields": {
+            "folder": {
+              "key": "folder",
+              "label": {
+                "en": "Folder",
+                "fa": "پوشه"
+              }
+            },
+            "lastRestore": {
+              "key": "lastRestore",
+              "label": {
+                "en": "Last restore",
+                "fa": "آخرین بازگردانی"
+              }
+            },
+            "now": {
+              "key": "now",
+              "label": {
+                "en": "Now",
+                "fa": "اکنون"
+              }
+            },
+            "plan": {
+              "key": "plan",
+              "label": {
+                "en": "When",
+                "fa": "زمان"
+              }
+            }
+          }
+        }
+      },
+      "permission": "core.database-update-run.read",
+      "problems": {
+        "Instance \"plan\": the record cannot be read here.": true
+      },
+      "title": {
+        "en": "Backups",
+        "fa": "پشتیبان‌ها"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "backups"
+    ],
+    "page": [
+      "backups"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/backups",
+  "menus": {
+    "admin.backups": {
+      "kind": "Link",
+      "order": 27,
+      "parent": "admin.sub.monitoring",
+      "rule": "Perm:core.database-update-run.read",
+      "title": {
+        "en": "Backups",
+        "fa": "پشتیبان‌ها"
+      },
+      "titleKey": "Backups",
+      "url": "/p/backups"
+    }
+  },
+  "roles": {
+    "SystemAdmin": {
+      "may": {
+        "/d/backups": true,
+        "/p/backups": true
+      },
+      "menu": {
+        "admin.backups": true
+      },
+      "shows": {
+        "/p/backups": {
+          "about": true,
+          "links": true,
+          "list": {
+            "restore": true
+          },
+          "make": true,
+          "plan": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

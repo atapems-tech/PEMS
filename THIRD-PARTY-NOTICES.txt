@@ -169,7 +169,7 @@ System.ClientModel 1.8.0 | MIT | © Microsoft Corporation. All rights reserved. 
 System.CodeDom 10.0.16 | MIT | © Microsoft Corporation. All rights reserved. | https://dot.net/
 System.Configuration.ConfigurationManager 9.0.21 | MIT | © Microsoft Corporation. All rights reserved. | https://dot.net/
 System.Diagnostics.EventLog 10.0.16 | MIT | © Microsoft Corporation. All rights reserved. | https://dot.net/
-System.Formats.Cbor 9.0.0 | MIT | © Microsoft Corporation. All rights reserved. | https://dot.net/
+System.Formats.Cbor 10.0.16 | MIT | © Microsoft Corporation. All rights reserved. | https://dot.net/
 System.IdentityModel.Tokens.Jwt 7.7.1 | MIT | © Microsoft Corporation. All rights reserved. | https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet
 System.IO.Packaging 10.0.2 | MIT | © Microsoft Corporation. All rights reserved. | https://dot.net/
 System.Management 10.0.16 | MIT | © Microsoft Corporation. All rights reserved. | https://dot.net/

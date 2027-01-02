@@ -1,0 +1,1303 @@
+{
+  "addresses": {
+    "/a/backup-make": {
+      "handler": "backup.make",
+      "handlerRoles": [
+        "SystemAdmin"
+      ],
+      "key": "backup-make",
+      "kind": "action",
+      "permission": "Definitions.Edit",
+      "redirect": "/p/backups",
+      "success": {
+        "en": "The backup is being made. Refresh the page to see it.",
+        "fa": "پشتیبان در حال ساخت است. برای دیدن آن صفحه را تازه کنید."
+      }
+    },
+    "/a/backup-plan": {
+      "handler": "backup.plan",
+      "handlerRoles": [
+        "SystemAdmin"
+      ],
+      "key": "backup-plan",
+      "kind": "action",
+      "permission": "Definitions.Edit",
+      "redirect": "/p/backups",
+      "success": {
+        "en": "The plan is saved.",
+        "fa": "برنامه ذخیره شد."
+      }
+    },
+    "/a/backup-restore": {
+      "handler": "backup.restore",
+      "handlerRoles": [
+        "SystemAdmin"
+      ],
+      "key": "backup-restore",
+      "kind": "action",
+      "permission": "Definitions.Edit",
+      "redirect": "/p/backups",
+      "stepUp": true,
+      "success": {
+        "en": "The restore begins. PEMS opens again by itself.",
+        "fa": "بازگردانی آغاز شد. PEMS خودش دوباره باز می‌شود."
+      }
+    },
+    "/d/backup-plan": {
+      "key": "backup-plan",
+      "kind": "data-source",
+      "permission": "Definitions.View",
+      "provider": "backup-plan",
+      "providerRoles": [
+        "SystemAdmin"
+      ],
+      "serves": "grid"
+    },
+    "/f/backup-plan": {
+      "fieldOrder": [
+        "dailyAt",
+        "keepCount",
+        "keepDays"
+      ],
+      "fields": {
+        "dailyAt": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The time of the server. Left empty, no backup is made by itself.",
+            "fa": "به وقت سرور. اگر خالی بماند، پشتیبان خودکار گرفته نمی‌شود."
+          },
+          "hidden": false,
+          "kind": "time",
+          "label": {
+            "en": "Every day at",
+            "fa": "هر روز ساعت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dailyAt",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "keepCount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Keep at most",
+            "fa": "حداکثر تعداد پشتیبان‌ها"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 1,
+          "multiple": false,
+          "name": "keepCount",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "keepDays": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The newest good backup always stays, and so does the one made before the last update.",
+            "fa": "آخرین پشتیبان سالم و پشتیبان پیش از آخرین به‌روزرسانی همیشه می‌ماند."
+          },
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Keep for (days)",
+            "fa": "مدت نگه‌داری (روز)"
+          },
+          "labelHidden": false,
+          "max": 3650,
+          "min": 1,
+          "multiple": false,
+          "name": "keepDays",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "backup-plan",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/backup-plan",
+      "title": {
+        "en": "Plan of the backups",
+        "fa": "برنامهٔ پشتیبان‌گیری"
+      }
+    },
+    "/f/backup-plan/{id}": {
+      "fieldOrder": [
+        "dailyAt",
+        "keepCount",
+        "keepDays"
+      ],
+      "fields": {
+        "dailyAt": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The time of the server. Left empty, no backup is made by itself.",
+            "fa": "به وقت سرور. اگر خالی بماند، پشتیبان خودکار گرفته نمی‌شود."
+          },
+          "hidden": false,
+          "kind": "time",
+          "label": {
+            "en": "Every day at",
+            "fa": "هر روز ساعت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dailyAt",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "keepCount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Keep at most",
+            "fa": "حداکثر تعداد پشتیبان‌ها"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 1,
+          "multiple": false,
+          "name": "keepCount",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "keepDays": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "The newest good backup always stays, and so does the one made before the last update.",
+            "fa": "آخرین پشتیبان سالم و پشتیبان پیش از آخرین به‌روزرسانی همیشه می‌ماند."
+          },
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Keep for (days)",
+            "fa": "مدت نگه‌داری (روز)"
+          },
+          "labelHidden": false,
+          "max": 3650,
+          "min": 1,
+          "multiple": false,
+          "name": "keepDays",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "backup-plan",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/backup-plan",
+      "title": {
+        "en": "Plan of the backups",
+        "fa": "برنامهٔ پشتیبان‌گیری"
+      }
+    },
+    "/f/backup-restore": {
+      "fieldOrder": [
+        "at",
+        "version",
+        "understood"
+      ],
+      "fields": {
+        "at": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Made",
+            "fa": "زمان"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "at",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "understood": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "PEMS closes for everybody, makes a backup of now, and restores this one. If that fails, the state of now comes back. You need a passkey for this.",
+            "fa": "PEMS برای همه بسته می‌شود، از وضعیت اکنون پشتیبان می‌گیرد و این یکی را بازمی‌گرداند. اگر نشود، وضعیت اکنون برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Everything entered after this moment will be gone",
+            "fa": "هرچه پس از این لحظه ثبت شده از بین می‌رود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "understood",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "version": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "version",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "backup-restore",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/backup-restore",
+      "title": {
+        "en": "Restore a backup",
+        "fa": "بازگرداندن پشتیبان"
+      }
+    },
+    "/f/backup-restore/{id}": {
+      "fieldOrder": [
+        "at",
+        "version",
+        "understood"
+      ],
+      "fields": {
+        "at": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Made",
+            "fa": "زمان"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "at",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "understood": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "PEMS closes for everybody, makes a backup of now, and restores this one. If that fails, the state of now comes back. You need a passkey for this.",
+            "fa": "PEMS برای همه بسته می‌شود، از وضعیت اکنون پشتیبان می‌گیرد و این یکی را بازمی‌گرداند. اگر نشود، وضعیت اکنون برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
+          },
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Everything entered after this moment will be gone",
+            "fa": "هرچه پس از این لحظه ثبت شده از بین می‌رود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "understood",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "version": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "version",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "backup-restore",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/backup-restore",
+      "title": {
+        "en": "Restore a backup",
+        "fa": "بازگرداندن پشتیبان"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "backup-make",
+      "backup-plan",
+      "backup-restore"
+    ],
+    "data-source": [
+      "backup-plan"
+    ],
+    "form": [
+      "backup-plan",
+      "backup-restore"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/backup",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/backup-make": true,
+        "/a/backup-plan": true,
+        "/a/backup-restore": true,
+        "/d/backup-plan": true,
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/backup-plan": true,
+        "/f/backup-plan/{id}": true,
+        "/f/backup-restore": true,
+        "/f/backup-restore/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

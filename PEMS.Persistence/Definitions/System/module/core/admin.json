@@ -1647,11 +1647,11 @@
         },
         "payload": {
           "screen": { "module": "admin", "slug": "backups" },
-          "menu": { "in": "admin.sub.monitoring", "order": 27, "key": "admin.backups", "icon": "bi-archive", "permission": "Definitions.View" },
+          "menu": { "in": "admin.sub.monitoring", "order": 27, "key": "admin.backups", "icon": "bi-archive", "permission": "core.database-update-run.read" },
           "pages": {
             "backups": {
               "layout": "detail-page",
-              "permission": "Definitions.View",
+              "permission": "core.database-update-run.read",
               "parts": {
                 "content": [
                   {

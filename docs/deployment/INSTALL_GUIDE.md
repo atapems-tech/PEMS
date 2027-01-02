@@ -1,7 +1,7 @@
 # Installing PEMS at a client
 
 What the server and the database need, where the files lie, and how an older installation moves into the one data folder.
-The installer itself is not ready yet (SCRUM-186); until then the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md) put the program in its place.
+Without the installer, the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md) put the program in its place.
 
 ## With the installer
 

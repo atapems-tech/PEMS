@@ -177,6 +177,12 @@
     },
     {
       "kind": "controller",
+      "type": "PEMS.Web.Controllers.FirstRunController",
+      "status": "host",
+      "reason": "the steps of a new installation after its administrator: infrastructure, before the licence and the menu"
+    },
+    {
+      "kind": "controller",
       "type": "PEMS.Web.Controllers.FormHostController",
       "status": "host",
       "reason": "generic host, sign-in or infrastructure controller: code by decision"
@@ -342,6 +348,18 @@
       "type": "PEMS.Web.Controllers.SearchApiController",
       "status": "host",
       "reason": "generic host, sign-in or infrastructure controller: code by decision"
+    },
+    {
+      "kind": "controller",
+      "type": "PEMS.Web.Controllers.ServerSettingsController",
+      "status": "host",
+      "reason": "address and mail server of an installation, kept in its data folder and not in the database"
+    },
+    {
+      "kind": "controller",
+      "type": "PEMS.Web.Controllers.SetupController",
+      "status": "host",
+      "reason": "the first administrator, before anybody can sign in"
     },
     {
       "kind": "controller",

@@ -1,5 +1,29 @@
 {
   "addresses": {
+    "/a/database-update-adopt": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "database-update-adopt",
+      "kind": "action",
+      "parameters": {
+        "action": "Adopt",
+        "args": {
+          "performedBy": "context:userName"
+        },
+        "precondition": {
+          "action": "BuildEntitled",
+          "service": "Licence"
+        },
+        "require": {
+          "versionConfirmed": {
+            "en": "Confirm that the database belongs to this version of the program.",
+            "fa": "تأیید کنید که پایگاه داده از همین نسخهٔ برنامه است."
+          }
+        },
+        "service": "DatabaseUpdate"
+      },
+      "redirect": "/p/database-update"
+    },
     "/a/database-update-apply": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -43,6 +67,20 @@
       },
       "redirect": "/p/database-update"
     },
+    "/d/database-update-kept": {
+      "key": "database-update-kept",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Kept",
+        "args": {
+          "culture": "context:culture"
+        },
+        "service": "DatabaseUpdate"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/database-update-pending": {
       "key": "database-update-pending",
       "kind": "data-source",
@@ -77,6 +115,84 @@
       "provider": "operation",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/f/database-update-adopt": {
+      "fieldOrder": [
+        "versionConfirmed"
+      ],
+      "fields": {
+        "versionConfirmed": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I confirm that this database belongs to this version and that a backup of it exists",
+            "fa": "تأیید می‌کنم که این پایگاه داده از همین نسخه است و نسخهٔ پشتیبان آن موجود است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "versionConfirmed",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "database-update-adopt",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/database-update-adopt",
+      "title": {
+        "en": "Take up a database without history",
+        "fa": "پذیرفتن پایگاه دادهٔ بدون تاریخچه"
+      }
+    },
+    "/f/database-update-adopt/{id}": {
+      "fieldOrder": [
+        "versionConfirmed"
+      ],
+      "fields": {
+        "versionConfirmed": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I confirm that this database belongs to this version and that a backup of it exists",
+            "fa": "تأیید می‌کنم که این پایگاه داده از همین نسخه است و نسخهٔ پشتیبان آن موجود است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "versionConfirmed",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "database-update-adopt",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/database-update-adopt",
+      "title": {
+        "en": "Take up a database without history",
+        "fa": "پذیرفتن پایگاه دادهٔ بدون تاریخچه"
+      }
     },
     "/f/database-update-apply": {
       "fieldOrder": [
@@ -532,7 +648,9 @@
         "pending-link": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/p/database-update-pending"
+            "blocks[0].href": "/p/database-update-pending",
+            "blocks[1].href": "/p/database-update-kept",
+            "blocks[2].href": "/f/database-update-adopt"
           }
         },
         "reinstall": {
@@ -548,6 +666,8 @@
         "status": {
           "component": "record-view",
           "fieldOrder": [
+            "productVersion",
+            "buildDate",
             "state",
             "summary",
             "appliedMigrationCount",
@@ -565,6 +685,14 @@
                 "en": "Migrations applied",
                 "fa": "مهاجرت‌های اعمال‌شده"
               }
+            },
+            "buildDate": {
+              "key": "buildDate",
+              "label": {
+                "en": "Date of the version",
+                "fa": "تاریخ نسخه"
+              },
+              "type": "date"
             },
             "installSucceeded": {
               "key": "installSucceeded",
@@ -610,6 +738,13 @@
                 "fa": "آخرین مورد در این نسخه از برنامه"
               }
             },
+            "productVersion": {
+              "key": "productVersion",
+              "label": {
+                "en": "Version of the program",
+                "fa": "نسخهٔ برنامه"
+              }
+            },
             "state": {
               "key": "state",
               "label": {
@@ -633,6 +768,68 @@
       "title": {
         "en": "Database update",
         "fa": "به‌روزرسانی پایگاه داده"
+      }
+    },
+    "/p/database-update-kept": {
+      "key": "database-update-kept",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "title",
+            "parts"
+          ],
+          "columns": {
+            "parts": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parts that stayed yours",
+                "fa": "بخش‌هایی که از آن شما ماند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parts",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 600
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/definition-studio?module={raw.module}&key={raw.model}&part=advanced",
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/database-update-kept"
+          }
+        }
+      },
+      "template": "entity-list",
+      "title": {
+        "en": "Your own changes that an update keeps",
+        "fa": "تغییرهای خودتان که به‌روزرسانی نگه می‌دارد"
       }
     },
     "/p/database-update-pending": {
@@ -682,19 +879,23 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "database-update-adopt",
       "database-update-apply",
       "database-update-reinstall"
     ],
     "data-source": [
+      "database-update-kept",
       "database-update-pending",
       "database-update-runs",
       "database-update-status"
     ],
     "form": [
+      "database-update-adopt",
       "database-update-apply"
     ],
     "page": [
       "database-update",
+      "database-update-kept",
       "database-update-pending"
     ]
   },
@@ -720,9 +921,12 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -736,6 +940,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -744,9 +951,12 @@
     },
     "Admin": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -760,6 +970,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -768,9 +981,12 @@
     },
     "Avl.Manager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -784,6 +1000,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -792,9 +1011,12 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -808,6 +1030,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -816,9 +1041,12 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -832,6 +1060,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -840,9 +1071,12 @@
     },
     "ContractManager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -856,6 +1090,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -864,9 +1101,12 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -880,6 +1120,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -888,9 +1131,12 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -904,6 +1150,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -912,9 +1161,12 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -928,6 +1180,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -936,9 +1191,12 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -952,6 +1210,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -960,9 +1221,12 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -976,6 +1240,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -984,9 +1251,12 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1000,6 +1270,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1008,9 +1281,12 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1024,6 +1300,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1032,9 +1311,12 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1048,6 +1330,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1056,9 +1341,12 @@
     },
     "DocumentController": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1072,6 +1360,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1080,9 +1371,12 @@
     },
     "EngineeringManager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1096,6 +1390,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1104,9 +1401,12 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1120,6 +1420,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1128,9 +1431,12 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1144,6 +1450,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1152,9 +1461,12 @@
     },
     "Erm.Committee": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1168,6 +1480,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1176,9 +1491,12 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1192,6 +1510,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1200,9 +1521,12 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1216,6 +1540,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1224,9 +1551,12 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1240,6 +1570,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1248,9 +1581,12 @@
     },
     "Finance": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1264,6 +1600,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1272,9 +1611,12 @@
     },
     "HSE": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1288,6 +1630,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1296,9 +1641,12 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1312,6 +1660,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1320,9 +1671,12 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1336,6 +1690,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1344,9 +1701,12 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1360,6 +1720,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1368,9 +1731,12 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1384,6 +1750,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1392,9 +1761,12 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1408,6 +1780,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1416,9 +1791,12 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1432,6 +1810,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1440,9 +1821,12 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1456,6 +1840,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1464,9 +1851,12 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1480,6 +1870,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1488,9 +1881,12 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1504,6 +1900,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1512,9 +1911,12 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1528,6 +1930,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1536,9 +1941,12 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1552,6 +1960,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1560,9 +1971,12 @@
     },
     "Legal": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1576,6 +1990,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1584,9 +2001,12 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1600,6 +2020,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1608,9 +2031,12 @@
     },
     "MNT.Expert": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1624,6 +2050,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1632,9 +2061,12 @@
     },
     "MNT.Manager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1648,6 +2080,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1656,9 +2091,12 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1672,6 +2110,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1680,9 +2121,12 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1696,6 +2140,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1704,9 +2151,12 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1720,6 +2170,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1728,9 +2181,12 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1744,6 +2200,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1752,9 +2211,12 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1768,6 +2230,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1776,9 +2241,12 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1792,6 +2260,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1800,9 +2271,12 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1816,6 +2290,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1824,9 +2301,12 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1840,6 +2320,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1848,9 +2331,12 @@
     },
     "PRC.Manager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1864,6 +2350,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1872,9 +2361,12 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1888,6 +2380,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1896,9 +2391,12 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1912,6 +2410,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1920,9 +2421,12 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1936,6 +2440,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1944,9 +2451,12 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1960,6 +2470,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1968,9 +2481,12 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -1984,6 +2500,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -1992,9 +2511,12 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2008,6 +2530,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2016,9 +2541,12 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2032,6 +2560,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2040,9 +2571,12 @@
     },
     "QAManager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2056,6 +2590,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2064,9 +2601,12 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2080,6 +2620,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2088,9 +2631,12 @@
     },
     "Services.Analyst": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2104,6 +2650,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2112,9 +2661,12 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2128,6 +2680,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2136,9 +2691,12 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2152,6 +2710,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2160,9 +2721,12 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2176,6 +2740,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2184,9 +2751,12 @@
     },
     "Services.Manager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2200,6 +2770,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2208,9 +2781,12 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2224,6 +2800,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2232,9 +2811,12 @@
     },
     "Services.Requester": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2248,6 +2830,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2256,9 +2841,12 @@
     },
     "Services.Security": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2272,6 +2860,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2280,9 +2871,12 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2296,6 +2890,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2304,9 +2901,12 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2320,6 +2920,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2328,9 +2931,12 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2344,6 +2950,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2352,9 +2961,12 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2368,6 +2980,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2376,9 +2991,12 @@
     },
     "Supply.Committee": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2392,6 +3010,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2400,9 +3021,12 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2416,6 +3040,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2424,9 +3051,12 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2440,6 +3070,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2448,9 +3081,12 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2464,6 +3100,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2472,9 +3111,12 @@
     },
     "Supply.Manager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2488,6 +3130,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2496,9 +3141,12 @@
     },
     "Supply.Planner": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2512,6 +3160,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2520,9 +3171,12 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2536,6 +3190,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2544,9 +3201,12 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2560,6 +3220,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2568,9 +3231,12 @@
     },
     "Survey.Manager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2584,6 +3250,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2592,9 +3261,12 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2609,6 +3281,9 @@
           "reinstall-note": true,
           "status": true
         },
+        "/p/database-update-kept": {
+          "grid": true
+        },
         "/p/database-update-pending": {
           "grid": true
         }
@@ -2616,14 +3291,19 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/database-update-adopt": true,
         "/a/database-update-apply": true,
         "/a/database-update-reinstall": true,
+        "/d/database-update-kept": true,
         "/d/database-update-pending": true,
         "/d/database-update-runs": true,
         "/d/database-update-status": true,
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {
@@ -2640,6 +3320,9 @@
           "reinstall-note": true,
           "status": true
         },
+        "/p/database-update-kept": {
+          "grid": true
+        },
         "/p/database-update-pending": {
           "grid": true
         }
@@ -2647,9 +3330,12 @@
     },
     "Viewer": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2663,6 +3349,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
@@ -2671,9 +3360,12 @@
     },
     "WH.Manager": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2688,6 +3380,9 @@
           "reinstall-note": true,
           "status": true
         },
+        "/p/database-update-kept": {
+          "grid": true
+        },
         "/p/database-update-pending": {
           "grid": true
         }
@@ -2695,9 +3390,12 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/f/database-update-adopt": true,
+        "/f/database-update-adopt/{id}": true,
         "/f/database-update-apply": true,
         "/f/database-update-apply/{id}": true,
         "/p/database-update": true,
+        "/p/database-update-kept": true,
         "/p/database-update-pending": true
       },
       "menu": {},
@@ -2711,6 +3409,9 @@
           "reinstall": true,
           "reinstall-note": true,
           "status": true
+        },
+        "/p/database-update-kept": {
+          "grid": true
         },
         "/p/database-update-pending": {
           "grid": true
