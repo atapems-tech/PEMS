@@ -62,6 +62,7 @@ public class LinuxDeploymentArtifactsTests
     /// <summary>SCRUM-403: the licence belongs to the host and outlives the container; the places are the ones the settings name.</summary>
     [Theory]
     [InlineData("deploy/docker/compose.pems-web.yml", "/var/lib/pems/seal")]
+    [InlineData("deploy/docker/production/compose.yml", "/data")]   // the seal is a folder of the data folder
     public void A_kit_shows_the_licence_its_host_and_keeps_the_seal(string compose, string kept)
     {
         var text = Read(compose);
@@ -132,7 +133,7 @@ public class LinuxDeploymentArtifactsTests
     {
         // SCRUM-534: on Windows `text=auto` turned the docker files into CRLF in the working copy, so the LF check above failed there
         var a = Read(".gitattributes");
-        foreach (var rule in new[] { "deploy/remote/*.sh text eol=lf", "deploy/docker/* text eol=lf", "deploy/tests/*.sh text eol=lf", "deploy/tests/fakes/* text eol=lf" })
+        foreach (var rule in new[] { "deploy/remote/*.sh text eol=lf", "deploy/docker/* text eol=lf", "deploy/docker/production/* text eol=lf", "deploy/tests/*.sh text eol=lf", "deploy/tests/fakes/* text eol=lf" })
             Assert.Contains(rule, a);
     }
 

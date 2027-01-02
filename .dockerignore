@@ -12,6 +12,7 @@ Dockerfile
 docker-compose*.yml
 .dockerignore
 env/*.secrets.env
+deploy/docker/production/
 env/*.example
 # SCRUM-532: local tool output (the graphify knowledge graph is GBs) never goes into the build context
 graphify-out/

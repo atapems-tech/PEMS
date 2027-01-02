@@ -64,5 +64,6 @@ deploy/remote/*.sh text eol=lf
 deploy/tests/*.sh text eol=lf
 deploy/tests/fakes/* text eol=lf
 deploy/docker/* text eol=lf
+deploy/docker/production/* text eol=lf
 deploy/systemd/*.service text eol=lf
 deploy/pems.env.example text eol=lf

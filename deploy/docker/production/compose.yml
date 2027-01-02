@@ -1,0 +1,82 @@
+# PEMS for a client with Docker on Linux: the program and its database. The steps: docs/deployment/DOCKER_INSTALL.md.
+# What differs from server to server stands in .env, the secrets of the program in pems.secrets.env; neither is in the repository.
+# Everything that must stay lies in folders of the host, so a container can be thrown away.
+name: pems
+
+services:
+  pems-web:
+    image: ${PEMS_IMAGE:?set it in .env}
+    hostname: ${PEMS_SERVER_NAME:?set it in .env}
+    restart: unless-stopped             # also after a restore, which ends the program so that it starts afresh
+    stop_grace_period: 1m
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks: [front, database]
+    ports:
+      - "127.0.0.1:${PEMS_PORT:-8080}:8080"     # plain HTTP, only for the proxy with the certificate on this server
+    # the account of the image; nothing of the container can be changed but /tmp and the folders below
+    user: "1654:1654"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    env_file: pems.secrets.env
+    environment:
+      PEMS_ENV: production
+      Data__Directory: /data
+      Database__BackupDirectory: /data/backups
+      TZ: ${TIME_ZONE:?set it in .env}
+    volumes:
+      # settings, uploads, keys, seal of the licence, logs
+      - type: bind
+        source: ${PEMS_FOLDER:?set it in .env}/data
+        target: /data
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${PEMS_FOLDER}/backups
+        target: /data/backups
+        bind: { create_host_path: false }
+      # the licence belongs to this server, not to the container
+      - type: bind
+        source: /etc/machine-id
+        target: /host/etc/machine-id
+        read_only: true
+        bind: { create_host_path: false }
+    logging:
+      options: { max-size: 10m, max-file: "5" }
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
+    hostname: ${PEMS_SERVER_NAME}-sql
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [database]                # no port: only the program reaches it
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA:?read the terms of SQL Server, then set it in .env}
+      MSSQL_PID: ${SQL_EDITION:?set it in .env}
+      MSSQL_SA_PASSWORD: ${SQL_SA_PASSWORD:?set it in .env}
+    volumes:
+      - type: bind
+        source: ${PEMS_FOLDER}/sql
+        target: /var/opt/mssql
+        bind: { create_host_path: false }
+      # the same path as in the program, which lists, copies and deletes what the database writes here
+      - type: bind
+        source: ${PEMS_FOLDER}/backups
+        target: /data/backups
+        bind: { create_host_path: false }
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 1m
+    logging:
+      options: { max-size: 10m, max-file: "5" }
+
+networks:
+  front:
+  database:
+    internal: true
