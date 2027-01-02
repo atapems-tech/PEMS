@@ -387,7 +387,7 @@ Code order of severity: `NotEnforced < Active < ActiveWarning < Restricted < Act
 | Type | Validity | Warning | Notes |
 |---|---|---|---|
 | `lifetime` | no expiry | none | `maintenance.updates_until` still applies to updates |
-| `term` | `not_before`..`not_after` (exclusive end at end of the Jalali day) | recommended 30 / 14 / 7 days before, a setting | at expiry: `Restricted`; renewal before or after expiry is an upload on the licence page and takes effect immediately |
+| `term` | `not_before`..`not_after` (exclusive end at end of the Jalali day) | state from `WarningDays` on; every system administrator gets a notification 30, 14, 7 days and 1 day before | at expiry: `Restricted`; renewal before or after expiry is an upload on the licence page and takes effect immediately |
 | `trial` | short term | daily | cannot be extended; a new licence needs a new request |
 | `demo` | term | n/a | pre-sales instance. This is the installed-product demo licence, not the public demo page of the website (a separate deployable, rule 18) |
 
@@ -474,9 +474,9 @@ sequenceDiagram
     participant A as Customer admin
     participant P as PEMS product
     participant V as Vendor tool
-    P-->>A: warning banner (30 / 14 / 7 days) or Degraded fingerprint
-    A->>P: Renew (or Refresh)
-    P-->>A: renewal.pemsreq (type renewal/refresh, previous_licence_id, counter, audit_head)
+    P-->>A: notification 30 / 14 / 7 days and 1 day before the end, or Degraded fingerprint
+    A->>P: open the licence page
+    P-->>A: key of the installation (type renewal/refresh, previous_licence_id, counter, audit_head)
     A->>V: file via portal or hand
     V->>V: validate; compare counter and audit_head with the ledger (witness)
     V->>V: issue new licence, same binding or refreshed signals, supersedes = old, new issue_seq

@@ -1429,6 +1429,11 @@
       "en": "The installed licence cannot be read. Upload the licence file again.",
       "fa": "مجوز نصب‌شده خوانده نمی‌شود. فایل مجوز را دوباره بارگذاری کنید."
     },
+    "licence.ends.title": { "en": "The licence of PEMS ends soon", "fa": "مجوز PEMS رو به پایان است" },
+    "licence.ends.message": {
+      "en": "Days left: {0}. Open the page Licence, copy the key, send it to your supplier and upload the file you get back.",
+      "fa": "روزهای باقی‌مانده: {0}. صفحه‌ی مجوز را باز کنید، کلید را کپی کنید، برای فروشنده بفرستید و فایلی را که می‌گیرید بارگذاری کنید."
+    },
     "start.starting": {
       "en": "PEMS is starting.",
       "fa": "PEMS در حال راه‌اندازی است."

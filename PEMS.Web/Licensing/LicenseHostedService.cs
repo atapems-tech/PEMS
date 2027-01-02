@@ -28,8 +28,8 @@ public sealed class LicenseStartupService(LicenseManager manager, LicenceChecker
     public Task StopAsync(CancellationToken ct) => Task.CompletedTask;
 }
 
-/// <summary>Verification point V3: re-runs the full check on a Hangfire schedule (registered only when Enforce is true).</summary>
-public sealed class LicensePeriodicJob(LicenceChecker licence)
+/// <summary>Verification point V3: re-runs the full check on a Hangfire schedule (registered only when Enforce is true) and reminds of the end.</summary>
+public sealed class LicensePeriodicJob(LicenceChecker licence, LicenceReminder reminder)
 {
-    public Task RunAsync() => licence.CheckAsync(CheckReason.Periodic);
+    public async Task RunAsync() => await reminder.TellAsync(await licence.CheckAsync(CheckReason.Periodic));
 }
