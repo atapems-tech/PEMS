@@ -556,7 +556,7 @@ Rows #98-#106 each appear: #98 (3), #99 (4.1-4.3), #100 (5.2), #101 (5.3-5.4), #
 
 ### 11.1 Open risks and their contractual answers
 
-The EULA (#120) is Persian and English text under legal review. This table gives the **technical requirement for each clause**, not legal wording.
+The EULA (#120) is the Persian and English text in `deploy/installer/agreement.*.txt`. This table gives the **technical requirement for each clause**, not legal wording.
 
 | Id | Open risk | Why the design cannot close it | EULA clause required (E-id) |
 |---|---|---|---|
