@@ -11,7 +11,7 @@ and leaves SQL Server and Caddy alone. The Azure UAT deployment (`.github/workfl
    manifest, sha256)                        pems-web    :8080     (container, managed by deploy/docker/compose.pems-web.yml)
                                               │ network pems-cmms-edit-empoleeys-master_default
                                             pems-sqlserver :1433   (existing, Compose-managed; volume pems-cmms-…_pems-sql-data)
- volumes (external, never removed): pems-uploads · pems-logs · pems-filestore (new) · pems-dpkeys (new, DataProtection keys)
+ volumes (external, never removed): pems-uploads · pems-logs · pems-filestore (new) · pems-dpkeys (new, DataProtection keys) · pems-seal (new, licence)
  VM-local state: /opt/pems/deploy-state  (env file 0600, release records, probe, key copies)     /opt/pems/deploy  (the kit)
 ```
 
@@ -45,8 +45,8 @@ and leaves SQL Server and Caddy alone. The Azure UAT deployment (`.github/workfl
 | `deploy/remote/pems-docker.sh` | VM-side controller (runs as the docker-group user, no root): preflight, adopt-env, prepare-volumes, build, deploy, rollback, db-backup, db-apply … |
 | `deploy/docker/Dockerfile.release` | **offline** release image: new publish output laid over the existing base image `pems-web:0fc34ab` (identity-checked by image ID), Linux OCR wiring |
 | `deploy/docker/compose.pems-web.yml` | Compose file for `pems-web` only: external volumes/network, env file, healthcheck, `restart: unless-stopped` |
-| `deploy/tests/test-pems-docker.sh` + `fakes/` | 55 mock-based checks (fake docker/curl/df); also run by `PEMS.Tests` (`LinuxDeploymentArtifactsTests`) and on the VM itself |
-| `tools/PemsLinuxProbe` | diagnostic probe run inside the release image: real OCR extraction and DataProtection decrypt (prints success/failure only) |
+| `deploy/tests/test-pems-docker.sh` + `fakes/` | 74 mock-based checks (fake docker/curl/df); also run by `PEMS.Tests` (`LinuxDeploymentArtifactsTests`) and on the VM itself |
+| `tools/PemsLinuxProbe` | diagnostic probe run inside the release image: real OCR extraction, DataProtection decrypt, and what the licence sees of the VM (prints success/failure and names only) |
 
 Hard guarantees (enforced in code and tests): no `compose down`, no `-v`, no prune/rm/rmi/volume removal, no database change during deploy, no secret printed or placed on a
 command line, images are built `--pull=false` from a local base, the package manifest must verify (fails closed), an unhealthy new release is rolled back automatically.
@@ -57,6 +57,7 @@ command line, images are built `--pull=false` from a local base, the package man
 2. `deploy.ps1 -Action AdoptEnv` → `/opt/pems/deploy-state/pems-web.env` (mode 600) created **from the running container's own environment** (secrets never enter the repo or chat).
 3. `deploy.ps1 -Action PrepareVolumes -KeysDir <dir>` → created `pems-filestore` and `pems-dpkeys`, seeded `pems-dpkeys` with the **two** DataProtection keys (hash-verified copies of the live key and the key still held by the stopped `pems-web-old` container), recorded their names in `required-dp-keys.txt` (preflight fails if one disappears).
 4. `deploy.ps1 -Action Backup` and `-Action Migrate` (see §5) before the first release.
+5. **Once more with the kit that has the licence (SCRUM-403):** `deploy.ps1 -Action SyncKit`, then `-Action PrepareVolumes` → creates `pems-seal`. Until then the preflight says `volume pems-seal missing` and changes nothing.
 
 ## 3. Routine update
 
@@ -77,6 +78,8 @@ Release id = `UTC timestamp-commit[-dirty]`; image `pems-web:rel-<id>`. The prev
 ## 4. Persistence (verified)
 
 * `wwwroot/uploads` → volume `pems-uploads`; logs → `pems-logs`; **`filestore` → `pems-filestore`**; **DataProtection keys → `pems-dpkeys`** (`/root/.aspnet/DataProtection-Keys`).
+* **Seal and key of the licence → `pems-seal`** (`/var/lib/pems/seal`), read by root alone (the kit runs the container as root; the key file has mode 600). `/etc/machine-id` of the VM is shown to the container read-only. A new container keeps the licence; without the volume, or on another VM, the page *Licence* asks for a new one.
+  The seal is in no backup on purpose: never put an old copy back. After the database was restored by hand, open the page *Licence* and do what it says ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)).
 * Verified by recreating the container with marker files: they survived, the 16 existing uploads were intact, and the key ring stayed at 2 keys (none generated, none lost).
 * The stored provider credential (`StorageProviders.EncryptedPassword`) was encrypted with key `5cf51e3f-…`, which existed **only** in the stopped `pems-web-old` container — the previously running app could not decrypt it.
   It decrypts now (`verify-runtime` → `DP_DECRYPT=OK`, application name `/app/`). **Do not delete `pems-web-old` until the key copies under `/opt/pems/deploy-state/<timestamp>/` have been backed up off the VM.**
@@ -138,6 +141,8 @@ a wrong tessdata path fails as it should. (The application's own `TesseractOcrSe
 | Symptom | Check |
 |---|---|
 | Preflight FAIL `base image … tag moved` | `docker image ls --digests pems-web` — the base must be `sha256:c1c22ddc…`; never retag `pems-web:0fc34ab` |
+| Preflight FAIL `volume pems-seal missing` | `.\deploy\deploy.ps1 -Action PrepareVolumes` once (§2, step 5) |
+| `SIGNALS_RESULT=FAIL` in `VerifyRuntime` | `/etc/machine-id` of the VM is empty or not mounted: `cat /etc/machine-id`, then `-Action Reapply` |
 | Preflight FAIL DataProtection key missing | a key file vanished from `pems-dpkeys`; restore from `/opt/pems/deploy-state/<ts>/dp-keys-merged` before deploying |
 | `health check FAILED` → rolled back | `docker logs pems-web --tail 100` (the controller prints a redacted tail), SQL health, un-migrated schema |
 | `Invalid column name` while migrating | use the `-sqlcmd-safe.sql` output (§5) |

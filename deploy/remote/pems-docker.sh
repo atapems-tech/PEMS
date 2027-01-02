@@ -3,11 +3,11 @@
 #
 #   preflight                           read-only readiness checks (docker, compose, base image identity, env file, volumes, SQL, disk, health)
 #   adopt-env                           ONE-TIME: create the VM-local env file (mode 600) from the running pems-web container
-#   prepare-volumes [--keys-dir DIR]    create the persistent filestore / DataProtection-key volumes; seed keys from DIR (never overwrites)
+#   prepare-volumes [--keys-dir DIR]    create the missing volumes (filestore, DataProtection keys, seal); seed keys from DIR (never overwrites)
 #   build <pkgdir> <releaseId> <commit> build the release image OFFLINE from the extracted package (no registry access)
 #   deploy <releaseId>                  preflight -> keep current as rollback target -> recreate pems-web -> health -> auto-rollback on failure
 #   rollback                            recreate pems-web from the recorded previous image (database is NOT reverted)
-#   status | smoke | verify-runtime      state / health+Caddy checks / OCR + DataProtection-decrypt proof inside the release image
+#   status | smoke | verify-runtime      state / health+Caddy checks / proof inside the release image: OCR, DataProtection decrypt, machine of the licence
 #   export-cipher                       save the stored provider credential ciphertext (mode 600) for verify-runtime (never printed)
 #   db-backup | db-apply <file> --confirm-reviewed   explicit database operations; deployment NEVER migrates by itself
 #
@@ -44,7 +44,8 @@ CUR=$STATE_DIR/current-release.env
 PREV=$STATE_DIR/previous-release.env
 PROBE_DIR=${PROBE_DIR:-$STATE_DIR/probe}
 CIPHER_FILE=$STATE_DIR/verify/provider.cipher
-VOLUMES="pems-uploads pems-logs pems-filestore pems-dpkeys"
+VOLUMES="pems-uploads pems-logs pems-filestore pems-dpkeys pems-seal"
+MACHINE_ID_FILE=${MACHINE_ID_FILE:-/etc/machine-id}         # the compose file mounts this one
 
 log()  { echo "[pems-docker] $*"; }
 die()  { echo "[pems-docker] ERROR: $*" >&2; exit 1; }
@@ -101,6 +102,7 @@ cmd_preflight() {
     grep -q '^ConnectionStrings__PEMSConnection=' "$ENV_FILE" && pass "env file defines the connection string (value not shown)" || fail "env file lacks ConnectionStrings__PEMSConnection"
   else fail "env file $ENV_FILE missing - run: pems-docker.sh adopt-env"; fi
   for vol in $VOLUMES; do d volume inspect "$vol" >/dev/null 2>&1 && pass "volume $vol exists" || fail "volume $vol missing (run prepare-volumes / existing data volume lost?)"; done
+  [ -s "$MACHINE_ID_FILE" ] && pass "$MACHINE_ID_FILE is there (the licence knows this VM by it)" || fail "$MACHINE_ID_FILE is missing or empty"
   d network inspect "$NETWORK" >/dev/null 2>&1 && pass "network $NETWORK" || fail "network $NETWORK missing"
   sqlh=$(d container inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$SQL" 2>/dev/null || echo absent)
   case "$sqlh" in healthy|running) pass "SQL Server container $SQL is $sqlh";; *) fail "SQL Server container $SQL is '$sqlh'";; esac
@@ -135,7 +137,7 @@ cmd_adopt_env() {
 
 cmd_prepare_volumes() {
   local keys_dir=""; while [ $# -gt 0 ]; do case "$1" in --keys-dir) keys_dir=$2; shift;; *) die "unknown option $1";; esac; shift; done
-  for vol in pems-filestore pems-dpkeys; do
+  for vol in pems-filestore pems-dpkeys pems-seal; do
     if d volume inspect "$vol" >/dev/null 2>&1; then log "volume $vol already exists (kept)"; else d volume create "$vol" >/dev/null; log "created volume $vol"; fi
   done
   if [ -n "$keys_dir" ]; then
@@ -330,6 +332,8 @@ cmd_verify_runtime() {   # proof, inside the CURRENT release image: OCR extracti
   if [ -f "$CIPHER_FILE" ]; then
     d run --rm --network none --entrypoint dotnet -v "$PROBE_DIR":/probe:ro -v pems-dpkeys:/keys:ro -v "$CIPHER_FILE":/cipher:ro "$img" /probe/PemsLinuxProbe.dll dp-decrypt /keys /app/ /cipher 2>&1 | grep -E 'DP_DECRYPT' || rc=1
   else echo "DP_DECRYPT=SKIPPED (run export-cipher first)"; rc=1; fi
+  echo "== Licence (what the release image sees of this VM; names only)"
+  d run --rm --network none --entrypoint dotnet -v "$PROBE_DIR":/probe:ro -v "$MACHINE_ID_FILE":/host/etc/machine-id:ro "$img" /probe/PemsLinuxProbe.dll signals /host/etc/machine-id 2>&1 | grep -E 'SIGNALS' || rc=1
   return $rc
 }
 

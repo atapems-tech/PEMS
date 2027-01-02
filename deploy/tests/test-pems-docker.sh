@@ -12,6 +12,7 @@ new_sandbox() {
   mkdir -p "$FAKE_STATE" "$STATE_DIR" "$KIT_DIR/docker"
   cp "$KIT/deploy/docker/compose.pems-web.yml" "$KIT/deploy/docker/Dockerfile.release" "$KIT_DIR/docker/"
   [ "$(uname -s)" = Linux ] || export SKIP_MODE_CHECK=1      # NTFS (Git Bash) cannot represent chmod 600; the real check is exercised on Linux
+  export MACHINE_ID_FILE=$SB/machine-id; echo 0123456789abcdef > "$MACHINE_ID_FILE"
   export DOCKER_BIN=$HERE/fakes/docker CURL_BIN=$HERE/fakes/curl DF_BIN=$HERE/fakes/df SYSTEMCTL_BIN=$HERE/fakes/systemctl HEALTH_TIMEOUT=2 POLL_SECONDS=0
   unset FAKE_RESTART_POLICY FAKE_RESTART_COUNT FAKE_WEB_HEALTH FAKE_PORT_BIND FAKE_SQL_MIGRATIONS FAKE_LOG_BAD FAKE_BUILD_FAIL FAKE_SMOKE_FAIL FAKE_SQL_STATE FAKE_FREE_KB FAKE_FILESTORE_FILES
   echo "pems-web:0fc34ab $BASE_ID" > "$FAKE_STATE/images"
@@ -54,6 +55,7 @@ new_sandbox; run preflight
 check "fails when env file and new volumes are missing" "[ $RC -ne 0 ] && grep -q 'missing' '$SB/out.txt' && grep -q 'volume pems-filestore missing' '$SB/out.txt'"
 prepare_ready; run preflight
 check "passes after adopt-env + prepare-volumes" "[ $RC -eq 0 ] && grep -q 'preflight PASSED' '$SB/out.txt'"
+: > "$MACHINE_ID_FILE"; run preflight; check "fails on a VM without a machine id" "[ $RC -ne 0 ] && grep -q 'machine-id is missing or empty' '$SB/out.txt'"
 check "base image identity verified" "grep -q 'identity verified' '$SB/out.txt'"
 new_sandbox; echo "pems-web:0fc34ab sha256:deadbeef" > "$FAKE_STATE/images"; run adopt-env; run prepare-volumes --keys-dir "$KEYS"; run preflight
 check "fails when the base tag points at a different image ID" "[ $RC -ne 0 ] && grep -q 'tag moved' '$SB/out.txt'"
@@ -73,7 +75,7 @@ run adopt-env; check "refuses to overwrite an existing env file" "[ $RC -ne 0 ] 
 
 echo "== prepare-volumes"
 new_sandbox; run prepare-volumes --keys-dir "$KEYS"
-check "creates filestore and dpkeys volumes and records the required key names" "[ $RC -eq 0 ] && grep -qx pems-filestore '$FAKE_STATE/volumes' && grep -qx pems-dpkeys '$FAKE_STATE/volumes' && [ \"\$(wc -l < '$STATE_DIR/required-dp-keys.txt')\" = 2 ]"
+check "creates filestore, dpkeys and seal volumes and records the required key names" "[ $RC -eq 0 ] && grep -qx pems-filestore '$FAKE_STATE/volumes' && grep -qx pems-seal '$FAKE_STATE/volumes' && grep -qx pems-dpkeys '$FAKE_STATE/volumes' && [ \"\$(wc -l < '$STATE_DIR/required-dp-keys.txt')\" = 2 ]"
 run prepare-volumes --keys-dir "$KEYS"; check "is idempotent (second run keeps everything)" "[ $RC -eq 0 ] && grep -q 'already exists' '$SB/out.txt'"
 run prepare-volumes --keys-dir "$SB/nope"; check "rejects a missing keys directory" "[ $RC -ne 0 ]"
 new_sandbox; export FAKE_FILESTORE_FILES=3; run prepare-volumes
