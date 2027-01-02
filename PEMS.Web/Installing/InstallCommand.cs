@@ -8,18 +8,19 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Installing;
 
 /// <summary><c>PEMS.Web.exe install|repair|remove --answers file</c>: what the installer does, without its pages. Ends with 0 when it worked, 1 when it was
-/// stopped and taken back, 2 when it was not understood.</summary>
+/// stopped and taken back, 2 when it was not understood. <c>propose</c> changes nothing: it says the port and the database an installation with this name
+/// gets.</summary>
 public static class InstallCommand
 {
     private const int Good = 0, Stopped = 1, NotUnderstood = 2;
 
-    public static bool Knows(string[] args) => args is ["install" or "repair" or "remove", ..];
+    public static bool Knows(string[] args) => args is ["install" or "repair" or "remove" or "propose", ..];
 
     public static async Task<int> RunAsync(string[] args, TextWriter screen, CancellationToken ct = default)
     {
         if (args is not [var what, "--answers", var file] || !File.Exists(file))
         {
-            await screen.WriteLineAsync("PEMS.Web install|repair|remove --answers file: the answers file was not found, or an argument is not known.");
+            await screen.WriteLineAsync("PEMS.Web install|repair|remove|propose --answers file: the answers file was not found, or an argument is not known.");
             return NotUnderstood;
         }
         var answers = InstallAnswers.Read(file);
@@ -27,6 +28,11 @@ public static class InstallCommand
         {
             foreach (var line in wrong) await screen.WriteLineAsync(line);
             return NotUnderstood;
+        }
+        if (what == "propose")
+        {
+            await screen.WriteAsync($"{answers.Port} {answers.DatabaseName}");
+            return Good;
         }
         if (!OperatingSystem.IsWindows() || !IsAdministrator())
         {

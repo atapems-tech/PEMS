@@ -19,11 +19,34 @@ public sealed class WindowsMachine : IMachine, IDisposable
 
     public void Dispose() => _here.Dispose();
 
+    public IReadOnlyList<InstallAnswers> Installed() => InstalledHere();
+
+    public static IReadOnlyList<InstallAnswers> InstalledHere()
+    {
+        using var programs = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+        var records = new List<InstallAnswers>();
+        foreach (var name in programs?.GetSubKeyNames() ?? [])
+        {
+            using var entry = programs!.OpenSubKey(name);
+            if (entry?.GetValue("DisplayName") is not string shown || !shown.StartsWith("PEMS (", StringComparison.Ordinal)) continue;
+            if (entry.GetValue("InstallLocation") is string folder && Path.Combine(folder, InstalledNames.Record) is var record && File.Exists(record))
+                records.Add(InstallAnswers.Read(record));
+        }
+        return records;
+    }
+
+    private static string MenuFile(string name) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), name + ".url");
+
+    public void PutInMenu(string name, Uri address) => File.WriteAllText(MenuFile(name), $"[InternetShortcut]\r\nURL={address.AbsoluteUri}\r\n");
+
+    public void TakeFromMenu(string name) => File.Delete(MenuFile(name));
+
     public bool HasService(string name) => ServiceController.GetServices().Any(s => s.ServiceName.Equals(name, StringComparison.OrdinalIgnoreCase));
 
     public async Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct, bool ofWindows = false)
     {
-        await RunAsync("sc.exe", ["create", name, "binPath=", $"\"{program}\"", "start=", "auto", "obj=", ofWindows ? "LocalSystem" : Installation.AccountOf(name), "DisplayName=", name], ct);
+        var shown = environment.ContainsKey(Installation.TestVariable) ? name + " (test)" : name;
+        await RunAsync("sc.exe", ["create", name, "binPath=", $"\"{program}\"", "start=", "auto", "obj=", ofWindows ? "LocalSystem" : Installation.AccountOf(name), "DisplayName=", shown], ct);
         await RunAsync("sc.exe", ["description", name, ofWindows ? "PEMS: puts a new version beside the running one and changes over." : "PEMS: the web server and its background jobs."], ct);
         // after a crash and after an end with an error: 5 s, 30 s, then every minute; counted anew after a day
         await RunAsync("sc.exe", ["failure", name, "reset=", "86400", "actions=", "restart/5000/restart/30000/restart/60000"], ct);

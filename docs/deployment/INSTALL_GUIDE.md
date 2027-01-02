@@ -20,6 +20,14 @@ beside the running one, changes over, and changes back when the new one does not
 Started again, the installer of the same version **repairs**: files, service and rights, not your settings and data. **Remove** is in the list of programs of
 Windows; it leaves the data folder and the database and says where they are. The log is `logs\install.log` in the data folder.
 
+### A test installation beside the real one
+
+On a server that has PEMS, the installer lists the installations and asks: repair one of them, or make one more with its own name (`PEMS-Test` is proposed). The
+new one has its own folders, service, database (`PEMSDB_Test`), licence key and a free port from 8443 on; the port and the database can be changed on their pages,
+but nothing another installation has is taken. One that is **for tests only** says so in its service, in the start menu and in the title of every page. It is licensed
+by itself. A new version is never installed here: each installation is updated on its own page. In an answers file the lines are `Install__Instance=PEMS-Test` and
+`Install__Test=yes`, and the call has `/INSTANCE=PEMS-Test`.
+
 ## Updating an installed program
 
 The supplier sends one file, `pems-<from>-<to>.pemsupdate`. The system administrator opens **Checks of the server > Update of PEMS** (`/updates`) and

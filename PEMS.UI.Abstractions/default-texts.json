@@ -1321,6 +1321,7 @@
     "update.past": { "en": "This time has passed.", "fa": "این زمان گذشته است." },
     "update.notice.title": { "en": "PEMS will be updated", "fa": "PEMS به‌روزرسانی می‌شود" },
     "update.notice.message": { "en": "PEMS closes at {0} for an update and opens again by itself. Please save your work before.", "fa": "PEMS ساعت {0} برای به‌روزرسانی بسته می‌شود و خودش دوباره باز می‌شود. لطفاً پیش از آن کارتان را ذخیره کنید." },
+    "installation.test": { "en": "test", "fa": "آزمایشی" },
     "update.what.product": { "en": "Program", "fa": "برنامه" },
     "update.what.definitions": { "en": "Definitions", "fa": "تعریف‌ها" },
     "update.what.feed": { "en": "Rows", "fa": "ردیف‌ها" },

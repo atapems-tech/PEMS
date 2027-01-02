@@ -3,6 +3,9 @@ namespace PEMS.Web.Installing;
 /// <summary>What an installation changes on the server outside its own folders.</summary>
 public interface IMachine
 {
+    /// <summary>The installations of this server, by the records the installer left.</summary>
+    IReadOnlyList<InstallAnswers> Installed();
+
     bool HasService(string name);
     /// <param name="ofWindows">It runs as Windows itself, not with an account of its own: only for the updater, which writes the program folder.</param>
     Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct, bool ofWindows = false);
@@ -20,6 +23,10 @@ public interface IMachine
 
     /// <summary>The database, made when it is missing, and the account of the service as its owner; by the rights of whoever installs.</summary>
     Task OpenDatabaseAsync(string connectionString, string account, CancellationToken ct);
+
+    /// <summary>An entry of the start menu of all users, which opens the address.</summary>
+    void PutInMenu(string name, Uri address);
+    void TakeFromMenu(string name);
 
     Task OpenPortAsync(string rule, int port, CancellationToken ct);
     Task ClosePortAsync(string rule);

@@ -2,6 +2,7 @@
 ; itself (PEMS.Web.exe check, install, repair, remove), which is tested with the rest of the code. Made by Build-Installer.ps1, which gives the values:
 ;   VERSION (1.2.3), FILEVERSION (1.2.3.0), PROGRAM (the folder of the finished program), OUTFILE, SIGNED (1 when the list of files is signed)
 ; Silent: PEMS-Setup-1.2.3.exe /S /ANSWERS=C:\answers.env [/INSTANCE=PEMS] [/D=D:\PEMS]     /D comes last and has no quotes
+; Without /INSTANCE a server that has installations is asked which one is meant, or how the next one is called
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel admin
@@ -11,6 +12,7 @@ SetCompressor /SOLID lzma
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
+!include "WordFunc.nsh"
 !include "x64.nsh"
 
 Name "PEMS ${VERSION}"
@@ -29,6 +31,9 @@ VIAddVersionKey /LANG=0 "FileDescription" "PEMS Setup"
 
 Var Instance
 Var Kind            ; install or repair
+Var Asks            ; yes when the page of the installations is shown
+Var Test            ; checked for an installation that is for tests only
+Var Proposed        ; the name the port and the database were proposed for
 Var Unpacked
 Var Given           ; the answers file of a silent installation
 Var Answers
@@ -58,8 +63,10 @@ Var C7
 !define MUI_WELCOMEPAGE_TEXT "$(WelcomeText)"
 !insertmacro MUI_PAGE_WELCOME
 
+Page custom ChoicePage ChoiceLeave
+
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipInRepair
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE Unpack
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE Propose
 !insertmacro MUI_PAGE_LICENSE "$(Agreement)"
 
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipInRepair
@@ -110,14 +117,22 @@ Function .onInit
   ${GetOptions} $R0 "/INSTANCE=" $Instance
   ${If} ${Errors}
     StrCpy $Instance "PEMS"
+    StrCpy $C2 ""
+    Call EachInstallation
+    ${If} $R9 > 0
+      StrCpy $Asks "yes"
+    ${EndIf}
   ${EndIf}
   ${GetOptions} $R0 "/ANSWERS=" $Given
+  StrCpy $Test ${BST_UNCHECKED}
 
   StrCpy $Kind "install"
   ReadRegStr $R1 HKLM "${UNINSTALL}\$Instance" "InstallLocation"
   ${If} $R1 != ""
     StrCpy $Kind "repair"
     StrCpy $INSTDIR $R1
+  ${ElseIf} $INSTDIR == "$PROGRAMFILES64\PEMS"   ; no /D was given
+    StrCpy $INSTDIR "$PROGRAMFILES64\$Instance"
   ${EndIf}
   ${If} ${Silent}
     ${If} $Kind == "install"
@@ -144,6 +159,122 @@ Function .onInit
   ${AndIf} $R0 != "MSSQLSERVER"
     StrCpy $DatabaseServer ".\$R0"
   ${EndIf}
+FunctionEnd
+
+; The names of the installations of this server: $R9 says how many, and each goes into the list $C2 when there is one
+Function EachInstallation
+  StrCpy $R8 0
+  StrCpy $R9 0
+  ${Do}
+    EnumRegKey $R7 HKLM "${UNINSTALL}" $R8
+    ${If} $R7 == ""
+      ${ExitDo}
+    ${EndIf}
+    IntOp $R8 $R8 + 1
+    ReadRegStr $R6 HKLM "${UNINSTALL}\$R7" "DisplayName"
+    StrCpy $R6 $R6 6
+    ReadRegStr $R5 HKLM "${UNINSTALL}\$R7" "InstallLocation"
+    ${If} $R6 == "PEMS ("
+    ${AndIf} $R5 != ""
+      IntOp $R9 $R9 + 1
+      ${If} $C2 != ""
+        ${NSD_CB_AddString} $C2 "$R7"
+      ${EndIf}
+    ${EndIf}
+  ${Loop}
+FunctionEnd
+
+; ---------- which installation
+Function ChoicePage
+  ${If} $Asks != "yes"
+    Abort
+  ${EndIf}
+  !insertmacro MUI_HEADER_TEXT "$(ChoiceTitle)" "$(ChoiceText)"
+  nsDialogs::Create 1018
+  Pop $0
+  nsDialogs::SetRTL $(^RTL)
+  ${NSD_CreateRadioButton} 0 0 100% 12u "$(RepairChoice)"
+  Pop $C1
+  ${NSD_CreateDropList} 6% 15u 60% 60u ""
+  Pop $C2
+  Call EachInstallation
+  SendMessage $C2 ${CB_SETCURSEL} 0 0
+  ${NSD_CreateLabel} 6% 31u 94% 20u "$(UpdateNote)"
+  Pop $0
+  ${NSD_CreateRadioButton} 0 56u 100% 12u "$(NewChoice)"
+  Pop $C3
+  ${NSD_CreateLabel} 6% 73u 24% 12u "$(NameLabel)"
+  Pop $0
+  ${NSD_CreateText} 32% 71u 34% 12u "PEMS-Test"
+  Pop $C4
+  ${NSD_CreateCheckBox} 6% 88u 94% 12u "$(TestChoice)"
+  Pop $C5
+  ${NSD_Check} $C5
+  ${If} $Kind == "repair"
+    ${NSD_Check} $C1
+  ${Else}
+    ${NSD_Check} $C3
+    ${NSD_SetText} $C4 $Instance
+    ${NSD_SetState} $C5 $Test
+  ${EndIf}
+  nsDialogs::Show
+FunctionEnd
+
+Function ChoiceLeave
+  ${NSD_GetState} $C1 $0
+  ${If} $0 == ${BST_CHECKED}
+    ${NSD_GetText} $C2 $Instance
+    ReadRegStr $R2 HKLM "${UNINSTALL}\$Instance" "DisplayVersion"
+    ${If} $R2 != "${VERSION}"
+      MessageBox MB_ICONINFORMATION|MB_OK "$(OtherVersion) $R2"
+      Abort
+    ${EndIf}
+    StrCpy $Kind "repair"
+    ReadRegStr $INSTDIR HKLM "${UNINSTALL}\$Instance" "InstallLocation"
+  ${Else}
+    ${NSD_GetText} $C4 $R1
+    ReadRegStr $R2 HKLM "${UNINSTALL}\$R1" "InstallLocation"
+    ${If} $R1 == ""
+    ${OrIf} $R2 != ""
+      MessageBox MB_ICONEXCLAMATION|MB_OK "$(NameTaken)"
+      Abort
+    ${EndIf}
+    ${If} $Kind == "repair"
+    ${OrIf} $Instance != $R1   ; the folders follow the name, and stay when somebody only went back
+      StrCpy $INSTDIR "$PROGRAMFILES64\$R1"
+      StrCpy $DataFolder "$APPDATA\$R1"
+    ${EndIf}
+    StrCpy $Kind "install"
+    StrCpy $Instance $R1
+    ${NSD_GetState} $C5 $Test
+  ${EndIf}
+FunctionEnd
+
+; The port and the database that go with the name, from the program; what was changed on the pages stays as long as the name does
+Function Propose
+  Call Unpack
+  ${If} $Proposed == $Instance
+    Return
+  ${EndIf}
+  FileOpen $R0 "$Answers" w
+  FileWriteUTF16LE /BOM $R0 "Install__Instance=$Instance$\r$\n"
+  FileClose $R0
+  !insertmacro Ask 'propose --answers "$Answers"'
+  Pop $R1
+  Pop $Said
+  Delete "$Answers"
+  ${If} $R1 != 0
+    MessageBox MB_ICONEXCLAMATION|MB_OK "$Said"
+    Abort
+  ${EndIf}
+  ${WordFind} "$Said" " " "+1" $Port
+  ${WordFind} "$Said" " " "+2" $DatabaseName
+  ReadEnvStr $R0 COMPUTERNAME
+  StrCpy $Address "https://$R0"
+  ${If} $Port != 443
+    StrCpy $Address "$Address:$Port"
+  ${EndIf}
+  StrCpy $Proposed $Instance
 FunctionEnd
 
 Function SkipInRepair
@@ -173,6 +304,9 @@ FunctionEnd
 Function WriteAnswers
   FileOpen $R0 "$Answers" w
   FileWriteUTF16LE /BOM $R0 "Install__Instance=$Instance$\r$\n"
+  ${If} $Test == ${BST_CHECKED}
+    FileWriteUTF16LE $R0 "Install__Test=yes$\r$\n"
+  ${EndIf}
   FileWriteUTF16LE $R0 "Install__ProgramFolder=$INSTDIR$\r$\n"
   FileWriteUTF16LE $R0 "Data__Directory=$DataFolder$\r$\n"
   FileWriteUTF16LE $R0 "Install__Address=$Address$\r$\n"
