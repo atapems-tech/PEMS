@@ -26,8 +26,7 @@ public class AuthorizationArchitectureCompletionTests
 
         var access = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, access);
-        await ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
-        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlGrants);   // SCRUM-1150: was AccessControlSeeder phase 3
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx, ["documents-defaults", .. ShippedPermissionSets.AccessControlGrants]);
 
         return (ctx, access, permissionService);
     }

@@ -24,8 +24,7 @@ public class UserAuthorizationSummaryServiceTests
         var access = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, access);
         await ShippedPermissionSets.AddWorkOrderRowsAsync(ctx);
-        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
-        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlGrants);   // SCRUM-1150: was AccessControlSeeder phase 3
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx, ShippedPermissionSets.AccessControlGrants);
 
         var summary = new UserAuthorizationSummaryService(ctx, access);
         return (ctx, summary, access);

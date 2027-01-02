@@ -72,9 +72,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         }
         var plan = await PlanAsync(content);
         if (plan.Action == PackageAction.Refused) return Told(false, DefaultTexts.Format("migrator.refused", plan.Reason));
-        if (content is { IsSigned: true, List: { Free: not true, BuildDate: { } built } }
-            && !await licence.IsBuildEntitledAsync(new DateTimeOffset(built, TimeOnly.MinValue, TimeSpan.Zero)))
-            return Told(false, DefaultTexts.Format("update.fault.Licence", built.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        if (content.IsSigned && !await licence.MayInstallAsync(content.List))
+            return Told(false, DefaultTexts.Format("update.fault.Licence", content.List.BuildDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         if (content.IsSigned && await HasOtherDraftsAsync(read.Definitions, actor)) return Told(false, DefaultTexts.Text("migrator.otherDrafts"));
 
         string? backup = null;

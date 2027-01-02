@@ -54,7 +54,8 @@ public sealed record LicenseStatus(
     public IReadOnlyList<ModuleUpdates> ModuleUpdates { get; init; } = [];
 
     /// <summary>The end of the updates of <paramref name="module"/>, or of the whole product without one; null = no end.</summary>
-    public DateTimeOffset? UpdatesUntilOf(string? module) => ModuleUpdates.FirstOrDefault(m => m.Module == module)?.UpdatesUntil ?? UpdatesUntil;
+    public DateTimeOffset? UpdatesUntilOf(string? module) => ModuleUpdates.FirstOrDefault(m => string.Equals(m.Module, module, StringComparison.OrdinalIgnoreCase))
+        ?.UpdatesUntil ?? UpdatesUntil;
 
     /// <summary>Read-only restricted mode and activation-required both refuse writes (design 7.2).</summary>
     public bool WritesAllowed => State is LicenseState.NotEnforced or LicenseState.Active or LicenseState.ActiveWarning;
