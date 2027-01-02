@@ -96,11 +96,11 @@ Rules that make the tolerance safe:
 A container does not see the host's hardware identity by default. To make C5 workable the supported Docker deployment must:
 
 1. Bind-mount the host `/etc/machine-id` read-only to a fixed path inside the container (for example `/host/etc/machine-id`); the provider reads that path in container mode. The container's own `/etc/machine-id` is ignored.
-2. Mount a **persistent named volume** for the seal file; a container rebuilt without the volume is a new install (new Install ID), which is a re-activation.
-3. Optionally expose DMI (`/sys/class/dmi/id`) read-only, so `smbios_uuid` and `board_serial` work.
+2. Keep the **seal and the install key outside the container**, in a folder of the host or a named volume; a container made without it is a new install (new Install ID), which is a re-activation.
+3. Keep the account of the container from the first licence on: what Linux shows only to root (`smbios_uuid`, `board_serial`) is not there for another account, so a change of the account asks for a new licence.
 4. Document that the host is the licensed machine; moving the compose project to another host is a transfer.
 
-The deployment kit (`deploy/`) and the Docker env file must carry these settings (settings contract, guideline ch. 01 section 4). `tools/PemsLinuxProbe` is the existing probe project for Linux / VM checks; extending it to dump signal availability (hashes only) is the cheapest way to calibrate Q2 on real hosts.
+Both kits do so: `deploy/docker/production` for a client ([DOCKER_INSTALL.md](../deployment/DOCKER_INSTALL.md)) and the kit of the VM ([LINUX_VM_DEPLOYMENT.md](../deployment/LINUX_VM_DEPLOYMENT.md)). `tools/PemsLinuxProbe signals <file>` names what a container sees of its host, without a value; it is the cheapest way to calibrate Q2 on real hosts. Docker Desktop (Windows, macOS) has no host to show: there only the processor and the virtual machine are known, which is enough to develop and not for a client.
 
 ### 3.5 Virtualisation notes (policy C5)
 
@@ -637,9 +637,8 @@ Deviations from the sections above, all small: the install-seal pending-request 
 
 1. TPM-backed install key and TPM NV counter (design 4.3, 4.4); today the Windows key is a non-exportable CNG software key and the Linux key a mode-0600 file.
 2. Calibration of signal weights and the 0.60 threshold on real hardware, and the per-hypervisor clone matrix (Q2, 3.5).
-3. Docker deployment contract in `docker-compose.yml` and `env/docker.env` (host machine-id bind mount, seal volume), design 3.4.
-4. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
-5. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
+3. EULA acceptance step and the `eula` field (#120); requests currently carry no EULA record.
+4. Grace period for a Degraded fingerprint (Q1) and for the restore state beyond `Licensing__RestoreGraceHours`.
 6. Signing-key ceremony and the real public key in `trusted-keys.json` (#107).
 7. Sensitive-operation guards for module publishing and feature enabling (the engines do not exist yet); only the update guard is wired.
 8. Revocation list (#117) and code protection (#118) stay on Hold; package allowlist scan as a release step (#119) needs the release workflow (#7). Today a unit test checks that the product does not reference the vendor tool, has no signing code, no bypass symbol and no committed private key.

@@ -27,6 +27,9 @@ public static class FileFormats
     public const int MaxSealBytes = 256 * 1024;
     public const int MaxListBytes = 4 * 1024 * 1024;   // some thousand files
 
+    /// <summary>A key older than this tells an old state of its installation: the page shows a new one, and the vendor tool asks why.</summary>
+    public const int RequestDays = 60;
+
     /// <summary>Domain separation: a signature made for one file type can never validate as another (design 5.1).</summary>
     public static string Prefix(string format) => format switch
     {

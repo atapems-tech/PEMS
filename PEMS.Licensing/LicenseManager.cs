@@ -127,7 +127,7 @@ public sealed class LicenseManager
             var fingerprint = FingerprintCollector.Collect(_signals());
             var check = await _seal.LoadAsync(ct);
             var kind = KindFor(check, fingerprint);
-            return Waiting(check, fingerprint, kind) ?? await NewRequestAsync(check, fingerprint, kind, ct);
+            return Waiting(check, fingerprint, kind, _seal.UtcNow.AddDays(-FileFormats.RequestDays)) ?? await NewRequestAsync(check, fingerprint, kind, ct);
         }
         finally { _gate.Release(); }
     }
@@ -147,11 +147,12 @@ public sealed class LicenseManager
         };
     }
 
-    /// <summary>The request that already waits on this machine; before the first licence of a seal its kind is the one it was made with.</summary>
-    private static BuiltRequest? Waiting(SealCheck check, FingerprintInfo fingerprint, string kind)
+    /// <summary>The request that already waits on this machine and is not too old; before the first licence of a seal its kind is the one it was made with.</summary>
+    private static BuiltRequest? Waiting(SealCheck check, FingerprintInfo fingerprint, string kind, DateTimeOffset oldest)
         => check is not { Record: { } record, Status: not SealStatus.Invalid } ? null
             : record.PendingRequests.AsEnumerable().Reverse().Select(RequestBuilder.Read)
-                .FirstOrDefault(r => r?.Payload.Fingerprint.FpHash == fingerprint.FpHash && (record.LicenceId is null || r.Payload.RequestType == kind));
+                .FirstOrDefault(r => r?.Payload.Fingerprint.FpHash == fingerprint.FpHash && r.Payload.CreatedUtc > oldest
+                    && (record.LicenceId is null || r.Payload.RequestType == kind));
 
     private async Task<BuiltRequest> NewRequestAsync(SealCheck check, FingerprintInfo fingerprint, string requestType, CancellationToken ct)
     {

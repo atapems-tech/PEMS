@@ -223,7 +223,8 @@ What to do with the result: [chapter 00](00-task-lifecycle.md) section 4a.
 
 ## Docker, pipelines and deploy
 
-- `docker compose --env-file env/docker.secrets.env up --build`. A new project that `PEMS.Web` reaches gets its line in the restore layer of the `Dockerfile` in the same pull request.
+- `docker compose --env-file env/docker.secrets.env up --build`. A new project that `PEMS.Web` reaches gets its line in the restore layer of the `Dockerfile` in the same pull request. The image runs without root: volumes an older one filled are given over once with `docker compose --env-file env/docker.secrets.env run --rm --user root --entrypoint chown pems-web -R app /app/logs /app/wwwroot/uploads`.
+- The kit of a client is `deploy/docker/production` ([DOCKER_INSTALL.md](../deployment/DOCKER_INSTALL.md)). After a change of a Docker file run `python tools/release/docker_rules.py`.
 - **On pull requests to `main`:** `commit-key-check.yml` (the Jira key in title, branch and every commit) and `module-guard.yml` (guard and module code lock; also in the merge queue and on `main`). They build nothing.
 - **Manual:** `build.yml`, `migration-chain.yml`, `deploy-uat.yml`. `plan-sync.yml` runs by schedule and by hand.
 - **Only a push to `demo` or `staging` deploys** (`deploy-demo.yml`, `deploy-staging.yml`, both through `deploy-site.yml`). No deploy, no push to these branches and no change of pipeline secrets without the owner's word.

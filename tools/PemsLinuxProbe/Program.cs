@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Licensing.Fingerprint;
 using Tesseract;
 
 // usage:
 //   PemsLinuxProbe ocr <image> <tessdataDir> <languages> [expectedWord ...]
 //   PemsLinuxProbe dp-decrypt <keyDir> <applicationName> <ciphertextFile> [purpose]
+//   PemsLinuxProbe signals <hostMachineIdFile>
 // Exit code 0 = success, 1 = failure (reason printed). Secrets are never printed.
-if (args.Length == 0) { Console.Error.WriteLine("usage: ocr <image> <tessdata> <lang> [expected...] | dp-decrypt <keyDir> <appName> <cipherFile> [purpose]"); return 2; }
+if (args.Length == 0) { Console.Error.WriteLine("usage: ocr <image> <tessdata> <lang> [expected...] | dp-decrypt <keyDir> <appName> <cipherFile> [purpose] | signals <hostMachineIdFile>"); return 2; }
 
 switch (args[0])
 {
@@ -55,6 +57,15 @@ switch (args[0])
             Console.WriteLine("DP_DECRYPT=FAIL " + ex.GetType().Name + ": " + ex.Message.Split('\n')[0]);
             return 1;
         }
+    }
+    case "signals":   // what the licence sees of this machine: names and the short hash the licence page shows, never a value
+    {
+        if (args.Length < 2) { Console.Error.WriteLine("signals <hostMachineIdFile>"); return 2; }
+        var machine = FingerprintCollector.Collect(new LinuxSignalSource("/", args[1]));
+        Console.WriteLine($"SIGNALS platform={machine.Platform} hash={FingerprintCollector.ShortForm(machine.FpHash)} {string.Join(" ", machine.Signals.Select(s => s.Id))}");
+        var known = machine.Signals.Any(s => s.Id == SignalCatalog.OsMachineId);
+        Console.WriteLine(known ? "SIGNALS_RESULT=OK" : "SIGNALS_RESULT=FAIL the machine id of the host cannot be read");
+        return known ? 0 : 1;
     }
     case "hash-password":
     {

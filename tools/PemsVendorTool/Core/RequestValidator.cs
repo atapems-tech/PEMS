@@ -17,7 +17,6 @@ public sealed record ValidationReport(RequestPayload? Payload, byte[]? PayloadBy
 public sealed class RequestValidator
 {
     public const int MaxFutureMinutes = 10;
-    public const int MaxAgeDays = 60;
 
     private readonly Ledger _ledger;
     private readonly int _transferCap;
@@ -86,8 +85,8 @@ public sealed class RequestValidator
 
         if (p.CreatedUtc > now.AddMinutes(MaxFutureMinutes))
             items.Add(new("created", CheckStatus.Fail, "The request is dated in the future."));
-        else if (p.CreatedUtc < now.AddDays(-MaxAgeDays))
-            items.Add(new("created", CheckStatus.Warn, $"The request is older than {MaxAgeDays} days."));
+        else if (p.CreatedUtc < now.AddDays(-FileFormats.RequestDays))
+            items.Add(new("created", CheckStatus.Warn, $"The request is older than {FileFormats.RequestDays} days."));
         else
             items.Add(new("created", CheckStatus.Pass, "Creation time plausible."));
     }

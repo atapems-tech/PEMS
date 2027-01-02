@@ -50,13 +50,26 @@ public class LinuxDeploymentArtifactsTests
         Assert.Contains("restart: unless-stopped", c);
         Assert.Contains("env_file:", c);                                            // connection string lives in the VM-local 0600 env file
         Assert.DoesNotMatch(new Regex(@"^\s*(sqlserver|caddy|ollama):", RegexOptions.Multiline), c);   // never redefines SQL Server / Caddy
-        foreach (var mount in new[] { "pems-uploads:/app/wwwroot/uploads", "pems-logs:/app/logs", "pems-filestore:/app/filestore", "pems-dpkeys:/root/.aspnet/DataProtection-Keys" })
+        foreach (var mount in new[] { "pems-uploads:/app/wwwroot/uploads", "pems-logs:/app/logs", "pems-filestore:/app/filestore", "pems-dpkeys:/root/.aspnet/DataProtection-Keys", "pems-seal:/var/lib/pems/seal" })
             Assert.Contains(mount, c);
         // every volume and the network are EXTERNAL: compose can never create-over or delete existing data
-        Assert.Equal(4, Regex.Matches(c, @"external:\s*true").Count - 1);          // 4 volumes (+1 network)
+        Assert.Equal(5, Regex.Matches(c, @"external:\s*true").Count - 1);          // 5 volumes (+1 network)
         Assert.Contains("pems-cmms-edit-empoleeys-master_default", c);
         Assert.Contains("/health", c);
         Assert.DoesNotContain("Password", c, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>SCRUM-403: the licence belongs to the host and outlives the container; the places are the ones the settings name.</summary>
+    [Theory]
+    [InlineData("deploy/docker/compose.pems-web.yml", "/var/lib/pems/seal")]
+    [InlineData("deploy/docker/production/compose.yml", "/data")]   // the seal is a folder of the data folder
+    public void A_kit_shows_the_licence_its_host_and_keeps_the_seal(string compose, string kept)
+    {
+        var text = Read(compose);
+        var seen = Regex.Match(Read("env/production.env"), @"^Licensing__HostMachineIdPath=(\S+)", RegexOptions.Multiline).Groups[1].Value;
+        Assert.Matches($@"(?s)/etc/machine-id(:|\s+target: ){Regex.Escape(seen)}(:ro|\s+read_only: true)", text);
+        Assert.Matches($@"(:|target: ){Regex.Escape(kept)}\s", text);
+        Assert.Contains("hostname:", text);   // one name in every container, or an update looks like a second installation
     }
 
     [Fact]
@@ -120,7 +133,7 @@ public class LinuxDeploymentArtifactsTests
     {
         // SCRUM-534: on Windows `text=auto` turned the docker files into CRLF in the working copy, so the LF check above failed there
         var a = Read(".gitattributes");
-        foreach (var rule in new[] { "deploy/remote/*.sh text eol=lf", "deploy/docker/* text eol=lf", "deploy/tests/*.sh text eol=lf", "deploy/tests/fakes/* text eol=lf" })
+        foreach (var rule in new[] { "deploy/remote/*.sh text eol=lf", "deploy/docker/* text eol=lf", "deploy/docker/production/* text eol=lf", "deploy/tests/*.sh text eol=lf", "deploy/tests/fakes/* text eol=lf" })
             Assert.Contains(rule, a);
     }
 
