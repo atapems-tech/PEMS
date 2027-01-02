@@ -15,7 +15,8 @@ public sealed record IssueOptions(
     DateTimeOffset? UpdatesUntil,
     List<string> AllowedDeployments,
     string? OperatorNote,
-    string? CustomerRef = null);
+    string? CustomerRef = null,
+    List<ModuleUpdates>? ModuleUpdates = null);
 
 public sealed record IssueResult(bool Issued, string? FileText, string? LicenceId, ValidationReport Report, string? Error);
 
@@ -59,7 +60,7 @@ public sealed class LicenseIssuer
             new BindingInfo(req.Install.InstallId, InstallKeyVerifier.PublicKeyHash(req.Install.InstallPub), req.Fingerprint,
                 new DeploymentInfo(req.Fingerprint.Platform, req.Fingerprint.Virtualization, options.AllowedDeployments)),
             new GrantInfo(options.Edition, options.Modules, options.Limits),
-            options.Type, new ValidityInfo(options.NotBefore, options.NotAfter), new MaintenanceInfo(options.UpdatesUntil),
+            options.Type, new ValidityInfo(options.NotBefore, options.NotAfter), new MaintenanceInfo(options.UpdatesUntil, options.ModuleUpdates),
             transferCount, previous?.LicenceId, new List<string>());
 
         var text = SignedFileCodec.Create(FileFormats.Licence, LicenseJson.ToBytes(payload), FileFormats.AlgVendor, signer.KeyId, signer.Sign);
@@ -157,6 +158,6 @@ public sealed class LicenseIssuer
         if (LicenseTypes.IsTimeLimited(o.Type) && o.NotAfter is null) return "A term, trial or demo licence needs an end date.";
         if (o.Type == LicenseTypes.Lifetime && o.NotAfter is not null) return "A lifetime licence has no end date.";
         if (o.NotAfter is { } end && end <= o.NotBefore) return "The end date must be after the start date.";
-        return null;
+        return o.ModuleUpdates?.FirstOrDefault(u => !o.Modules.Contains(u.Module)) is { } stray ? $"The licence does not hold the module {stray.Module}." : null;
     }
 }

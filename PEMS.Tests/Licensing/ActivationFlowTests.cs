@@ -333,6 +333,20 @@ public class ActivationFlowTests
     }
 
     [Fact]
+    public async Task A_module_can_have_an_end_of_updates_of_its_own()
+    {
+        using var vendor = new VendorSide();
+        using var install = new CustomerInstall(vendor.Trusted);
+        var until = vendor.Time.GetUtcNow().AddDays(30);
+        var options = vendor.Options(updatesUntil: until) with { ModuleUpdates = [new("FAKE-MODULE-A", until.AddDays(60))] };
+        var licence = vendor.Issue((await install.Manager.CurrentRequestAsync()).Key, options with { CustomerRef = "CUST-0001" });
+        Assert.True((await install.Manager.ApplyLicenceAsync(System.Text.Encoding.UTF8.GetBytes(licence))).Applied);
+        Assert.False(await install.Manager.IsBuildEntitledAsync(until.AddDays(1)));
+        Assert.True(await install.Manager.IsBuildEntitledAsync(until.AddDays(1), "FAKE-MODULE-A"));
+        Assert.False(await install.Manager.IsBuildEntitledAsync(until.AddDays(61), "FAKE-MODULE-A"));
+    }
+
+    [Fact]
     public async Task Deployment_policy_rejects_a_vm_on_a_physical_only_licence()
     {
         using var vendor = new VendorSide();

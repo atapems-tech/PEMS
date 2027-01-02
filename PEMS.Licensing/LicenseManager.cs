@@ -250,13 +250,14 @@ public sealed class LicenseManager
         finally { _gate.Release(); }
     }
 
-    /// <summary>Update packages are allowed only for builds released up to <c>updates_until</c> (perpetual licence plus maintenance, C2).</summary>
-    public async Task<bool> IsBuildEntitledAsync(DateTimeOffset buildDate, CancellationToken ct = default)
+    /// <summary>Update packages are allowed only for builds released up to <c>updates_until</c> (perpetual licence plus maintenance, C2): the one of
+    /// <paramref name="module"/> for the package of a module, else the one of the product.</summary>
+    public async Task<bool> IsBuildEntitledAsync(DateTimeOffset buildDate, string? module = null, CancellationToken ct = default)
     {
         if (!_settings.Enforce) return true;
         var status = await CheckAsync(CheckReason.OnDemand, ct);
         return status.State is LicenseState.Active or LicenseState.ActiveWarning
-            && (status.UpdatesUntil is null || buildDate <= status.UpdatesUntil.Value);
+            && (status.UpdatesUntilOf(module) is not { } until || buildDate <= until);
     }
 
     private async Task TryEventAsync(SealRecord record, string? licence, string type, string data, CancellationToken ct)

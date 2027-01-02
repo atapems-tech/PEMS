@@ -8,7 +8,7 @@ public sealed class BuildEntitlementService(LicenseManager licence) : IBuildEnti
     public async Task<(bool Success, string? Error)> CheckAsync(CancellationToken ct = default)
     {
         var entitled = await licence.IsBuildEntitledAsync(DateTimeOffset.Parse(licence.Settings.BuildDate, System.Globalization.CultureInfo.InvariantCulture),
-            ct);
+            ct: ct);
         return entitled ? (true, null)
             : (false,
                 Say("package.buildNotCovered"));

@@ -78,7 +78,10 @@ public sealed record GrantInfo(string Edition, List<string> Modules, Dictionary<
 
 public sealed record ValidityInfo(DateTimeOffset NotBefore, DateTimeOffset? NotAfter);
 
-public sealed record MaintenanceInfo(DateTimeOffset? UpdatesUntil);
+/// <summary>The end of the updates of one module, when it is not the one of the whole licence.</summary>
+public sealed record ModuleUpdates(string Module, DateTimeOffset UpdatesUntil);
+
+public sealed record MaintenanceInfo(DateTimeOffset? UpdatesUntil, List<ModuleUpdates>? Modules = null);
 
 /// <summary>Payload of a .pemslic file (design section 5.3). There is deliberately no user-count field (decision C3).</summary>
 public sealed record LicensePayload(

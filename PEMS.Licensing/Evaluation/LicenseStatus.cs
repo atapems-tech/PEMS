@@ -1,3 +1,5 @@
+using PEMS.Licensing.Formats;
+
 namespace PEMS.Licensing.Evaluation;
 
 /// <summary>Declaration order is severity order: the evaluator keeps the greatest state any finding raises.</summary>
@@ -44,6 +46,15 @@ public sealed record LicenseStatus(
 {
     public static LicenseStatus NotEnforced { get; } =
         new(LicenseState.NotEnforced, Array.Empty<string>(), null, null, null, null, null, null, null, null);
+
+    /// <summary>The modules the licence grants, by their key; empty without a licence.</summary>
+    public IReadOnlyList<string> Modules { get; init; } = [];
+
+    /// <summary>Modules whose updates end on a day of their own.</summary>
+    public IReadOnlyList<ModuleUpdates> ModuleUpdates { get; init; } = [];
+
+    /// <summary>The end of the updates of <paramref name="module"/>, or of the whole product without one; null = no end.</summary>
+    public DateTimeOffset? UpdatesUntilOf(string? module) => ModuleUpdates.FirstOrDefault(m => m.Module == module)?.UpdatesUntil ?? UpdatesUntil;
 
     /// <summary>Read-only restricted mode and activation-required both refuse writes (design 7.2).</summary>
     public bool WritesAllowed => State is LicenseState.NotEnforced or LicenseState.Active or LicenseState.ActiveWarning;

@@ -45,6 +45,7 @@ else
             <label for="notBefore">Start (Jalali yyyy/mm/dd; empty = now)</label><input id="notBefore" name="notBefore" placeholder="1405/08/05" />
             <label for="notAfter">End (Jalali yyyy/mm/dd, valid through that day; term, trial, demo)</label><input id="notAfter" name="notAfter" placeholder="1406/08/04" />
             <label for="updatesUntil">Maintenance until (Jalali yyyy/mm/dd, optional)</label><input id="updatesUntil" name="updatesUntil" />
+            <label for="moduleUpdates">Maintenance of single modules (module=Jalali day, comma separated, optional)</label><input id="moduleUpdates" name="moduleUpdates" placeholder="supply=1406/08/04" />
             <label>Allowed deployment</label>
             <label><input type="checkbox" name="deployment" value="physical" @(Model.Report.Payload!.Fingerprint.Virtualization == "none" ? "checked" : "") /> physical</label>
             <label><input type="checkbox" name="deployment" value="vm" @(Model.Report.Payload!.Fingerprint.Virtualization is not ("none" or "container") ? "checked" : "") /> vm</label>
@@ -85,7 +86,7 @@ else
         }
 
         public Microsoft.AspNetCore.Mvc.IActionResult OnPostIssue(string requestText, string edition, string? modules, int? sites, string type,
-            string? notBefore, string? notAfter, string? updatesUntil, string[] deployment, string? note, string customerRef, string keyId, string passphrase)
+            string? notBefore, string? notAfter, string? updatesUntil, string? moduleUpdates, string[] deployment, string? note, string customerRef, string keyId, string passphrase)
         {
             var now = _time.GetUtcNow();
             DateTimeOffset? Parse(string? s, bool end)
@@ -100,7 +101,9 @@ else
                 var options = new IssueOptions(edition.Trim(),
                     (modules ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
                     sites is null ? new Dictionary<string, int>() : new Dictionary<string, int> { ["sites"] = sites.Value },
-                    type, Parse(notBefore, false) ?? now, Parse(notAfter, true), Parse(updatesUntil, true), deployment.ToList(), note, customerRef);
+                    type, Parse(notBefore, false) ?? now, Parse(notAfter, true), Parse(updatesUntil, true), deployment.ToList(), note, customerRef,
+                    (moduleUpdates ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(m => m.Split('=', 2, StringSplitOptions.TrimEntries))
+                        .Select(m => new PEMS.Licensing.Formats.ModuleUpdates(m[0], Parse(m.ElementAtOrDefault(1), true) ?? throw new FormatException($"'{m[0]}' has no day."))).ToList());
                 using var signer = Keys.Unlock(keyId, passphrase);
                 var result = _issuer.Issue(requestText, options, signer, _settings.OperatorName);
                 if (!result.Issued) { Report = result.Report; RequestText = requestText; Error = result.Error; return Page(); }

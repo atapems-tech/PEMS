@@ -305,6 +305,7 @@ Signed by the **vendor Ed25519 key**; verified in the product with an embedded p
 | `validity` | instants in UTC. The vendor UI takes a **Jalali date** and stores the exclusive end instant at the end of that day in `Asia/Tehran` (use the time-zone database, not a hard-coded offset); the UI displays Jalali. Boundary tests per #102 |
 | `grant.limits` | sites and module limits only; **no `users` field exists** (C3). Limit values come from the Supportability Matrix (rule 21), never invented in code |
 | `maintenance.updates_until` | the entitlement to receive builds released up to this date (perpetual licence plus annual maintenance, CV_UPDENT). Checked when an update package is applied (#170), not by stopping a running product |
+| `maintenance.modules` | optional list of `module` and `updates_until`: the end of the updates of one module when it is not the one above |
 | `binding` | the licence is valid only for this `install_id` + `install_pub_hash`, and for a fingerprint that passes the tolerance rule against the listed signals. `request_nonce` and `request_hash` tie it to exactly one request, so a licence for request A never validates on install B (#101 test) |
 | `issue_seq` | gapless counter from the vendor ledger (#106 requirement) |
 | `supersedes` | `licence_id` replaced by this one (renewal, refresh, transfer); the product keeps only the newest accepted licence per Install ID |
