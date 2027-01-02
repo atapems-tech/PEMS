@@ -9,7 +9,7 @@
     "en": "Whether the Services and support module is switched on in this installation. With enabled false every definition whose key starts with \"services-\" or \"services.\" is hidden; nothing is deleted. Its data lives in the 36 models services.x (schema [services]), and its seven workflows are the flows of those models."
   },
   "payload": {
-    "module": { "slug": "services", "enabled": true },
+    "module": { "slug": "services", "enabled": true, "license": "services" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "month": {

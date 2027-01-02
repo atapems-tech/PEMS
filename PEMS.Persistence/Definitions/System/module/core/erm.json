@@ -9,7 +9,7 @@
     "en": "Whether the Enterprise risk module is switched on in this installation. With enabled false every definition whose key starts with \"erm-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "erm", "enabled": true },
+    "module": { "slug": "erm", "enabled": true, "license": "erm" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "approval-by-the-committee": [

@@ -11,8 +11,8 @@ namespace PEMS.Persistence.Definitions;
 /// and for the installer while it fills the database.</summary>
 public static class InstalledSeeds
 {
-    // what every model brings to the basics, and with it the write rights and the lists; of everything else only what the program itself shows
-    private static readonly HashSet<string> Kinds = new(StringComparer.Ordinal) { DefinitionSections.Model, "permission-set", "reference-data" };
+    // what every model brings to the basics, and with it the write rights and the lists; the licence a module needs; of everything else only what the program itself shows
+    private static readonly HashSet<string> Kinds = new(StringComparer.Ordinal) { DefinitionSections.Model, DefinitionSections.Module, "permission-set", "reference-data" };
     private static volatile Lazy<IReadOnlyList<ShippedFileDefinition>>? _held;
 
     /// <summary>Changes with the seeds: what <see cref="OfSeeds{T}"/> compares.</summary>

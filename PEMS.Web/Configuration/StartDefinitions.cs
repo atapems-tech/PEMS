@@ -6,6 +6,7 @@ using PEMS.Application.Migration;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Services;
 using PEMS.Web.Definitions;
+using PEMS.Web.Licensing;
 using PEMS.Web.Resources;
 using PEMS.Web.Services;
 
@@ -36,7 +37,11 @@ public static class StartDefinitions
         services.AddPemsDefinitionParts();
         services.AddScoped<DefinitionStore>();
         // A module that is switched off in this installation is hidden from the runtime, with its definitions
-        services.AddSingleton(new ModuleSwitch { Setting = name => configuration[name] });
+        services.AddSingleton(sp => new ModuleSwitch
+        {
+            Setting = name => configuration[name],
+            Unlicensed = () => sp.GetService<LicenseStateHolder>() is { } licence ? LicensedModules.Missing(licence.Current) : [],
+        });
         services.AddScoped<IDefinitionStore>(StoreOf);
     }
 

@@ -9,7 +9,7 @@
     "en": "The annual procurement plan, purchase routes, openings, awards, guarantees and supplier evaluation. It ships off; set enabled to true to turn it on. Switched off it is only hidden, nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "sourcing", "enabled": false },
+    "module": { "slug": "sourcing", "enabled": false, "license": "sourcing" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "contents": {
       "models": [

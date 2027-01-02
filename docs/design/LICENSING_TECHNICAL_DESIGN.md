@@ -344,6 +344,8 @@ Everything below is browser UI (C9); the CLI is optional.
 | V4 | Sensitive operations | publish a module, enable a feature, change builder settings, apply an update package, create a new site, restore a backup | licence grants the module / feature; state is not `Restricted`; for updates, build date vs `updates_until` | full check of the one involved grant |
 | V5 | Licence page upload | each upload | section 6 pipeline | full |
 
+**Modules** (#113): a module names in `license` of its shipped definition what it needs, and the licence lists these names in `grant.modules` (`*` = every module). `LicensedModules` tells the one switch of the modules (`ModuleSwitch`) which ones are left out, so such a module looks like one that is switched off: no menu, no page, no address of the API, no job, no search. A module without `license`, and a module a customer made, needs nothing.
+
 All five call the one verifier library. The independence is in **separate call sites that recompute from the sources** (seal stores, licence file, hardware), not from one shared boolean: a patched V2 does not change V1, V3 or V4. Different consequences:
 
 | Failed check | Consequence |

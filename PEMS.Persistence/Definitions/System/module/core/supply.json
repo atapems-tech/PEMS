@@ -9,7 +9,7 @@
     "en": "Purchasing and supply: material requisitions, pre-procurement, tenders, purchase orders, contracts and vendors. With enabled false everything the module lists in contents is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "supply", "enabled": true },
+    "module": { "slug": "supply", "enabled": true, "license": "supply" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "order-row-access": {

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
   "payload": {
-    "module": { "slug": "maintenance" },
+    "module": { "slug": "maintenance", "license": "maintenance" },
     "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "consequence-categories": [

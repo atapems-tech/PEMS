@@ -2,8 +2,9 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>The modules that are switched off in this installation. The list is read from the store at start (after the system seeder, <see cref="Changed"/>)
-/// and then again at most every <see cref="Fresh"/>, so a published change shows without a restart.</summary>
+/// <summary>The modules that are switched off in this installation, by an administrator or because its licence does not hold them. The list is read from the
+/// store at start (after the system seeder, <see cref="Changed"/>) and then again at most every <see cref="Fresh"/>, so a published change shows without a
+/// restart.</summary>
 public sealed class ModuleSwitch
 {
     public const string Kind = "module";
@@ -32,6 +33,9 @@ public sealed class ModuleSwitch
 
     /// <summary>Reads a setting of the installation by name, for a module that says <c>enabledFrom</c>.</summary>
     public Func<string, string?>? Setting { get; init; }
+
+    /// <summary>The modules the licence of the installation leaves out; they are treated like switched-off ones.</summary>
+    public Func<IEnumerable<string>>? Unlicensed { get; init; }
 
     /// <summary>A fixed list of switched-off module keys (commas, semicolons or spaces between them), never read from the store: for tests and tools.</summary>
     public ModuleSwitch(string? disabled)
@@ -71,7 +75,7 @@ public sealed class ModuleSwitch
         try
         {
             if (Clock.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
-            _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct), Setting));
+            _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct), Setting).Concat(Unlicensed?.Invoke() ?? []));
             var opened = new Dictionary<(string, string), bool>();
             if (Any)
                 foreach (var kind in RoutePrefixes.Select(p => p.Kind).Concat(SlugKindsOfLinks).Append(Component))
@@ -83,7 +87,8 @@ public sealed class ModuleSwitch
         finally { _gate.Release(); }
     }
 
-    /// <summary>The module definitions changed (the system seeder shipped them, an administrator published one): the next use reads them again.</summary>
+    /// <summary>The module definitions changed (the system seeder shipped them, an administrator published one), or the licence: the next use reads them
+    /// again.</summary>
     public void Changed() => Interlocked.Exchange(ref _readAtTicks, 0);
 
     /// <summary>True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx").</summary>
