@@ -76,7 +76,7 @@ same without the installer: `PEMS.Web.exe install --answers C:\answers.env`, als
 ### Making the installer
 
 `deploy/installer/Build-Installer.ps1 -Version 1.2.3 -ProgramFolder <finished program> -OutFile <folder>\PEMS-Setup-1.2.3.exe` needs NSIS 3 on the machine that
-builds. The text of the agreement in `deploy/installer/agreement.*.txt` is a draft.
+builds. The licence agreement is `deploy/installer/agreement.fa.txt` and `agreement.en.txt`; change both together and raise the version in their first lines.
 
 ## The two folders
 
