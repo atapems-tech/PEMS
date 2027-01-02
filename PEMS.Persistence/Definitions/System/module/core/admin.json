@@ -2242,6 +2242,16 @@
                   },
                   { "id": "version", "component": "text", "inputs": { "text": { "en": "Installed version:", "fa": "نسخهٔ نصب‌شده:" }, "value": "{{params.version}}" } },
                   {
+                    "id": "until",
+                    "component": "text",
+                    "settings": { "css": "small" },
+                    "inputs": {
+                      "text": { "en": "Your licence covers versions built up to:", "fa": "مجوز شما نسخه‌های ساخته‌شده تا این تاریخ را در بر می‌گیرد:" },
+                      "value": "{{params.until}}"
+                    },
+                    "visible": "params.until != ''"
+                  },
+                  {
                     "id": "impossible",
                     "component": "alert",
                     "settings": { "tone": "info", "css": "small" },

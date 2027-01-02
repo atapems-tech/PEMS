@@ -72,7 +72,7 @@ public sealed class UpdateWatch(ProgramUpdates updates, LicenseManager licence, 
         var installed = ProductFolder.ListOf(updates.Program, UpdateKeys.Embedded).Value!.List.Parts;
         var all = list.Parts.Concat(installed.Where(p => p.Kind != ListPart.Core && list.Parts.All(n => n.Name != p.Name)));
         if (VersionOrder.Misfit(all, list.Product) is { } part) return ("Misfit", $"{part.Name} {part.Version}");
-        if (list.BuildDate is { } built && !await licence.IsBuildEntitledAsync(new DateTimeOffset(built, TimeOnly.MinValue, TimeSpan.Zero), ct))
+        if (list is { Free: not true, BuildDate: { } built } && !await licence.IsBuildEntitledAsync(new DateTimeOffset(built, TimeOnly.MinValue, TimeSpan.Zero), ct: ct))
             return ("Licence", built.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         var needed = list.Files.Sum(f => f.Size) / ProgramUpdates.Mb + 1;
         return MachineChecks.FreeMb(updates.Program) < needed ? ("NoRoom", needed.ToString(CultureInfo.InvariantCulture)) : null;

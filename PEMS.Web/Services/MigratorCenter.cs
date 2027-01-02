@@ -1,8 +1,10 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Migration;
 using PEMS.Domain.Entities;
+using PEMS.Licensing;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
@@ -15,7 +17,7 @@ namespace PEMS.Web.Services;
 /// runner's open change set, so they go through the same check and admin publish as an edit made on this site. The steps that are not definitions keep their
 /// path: the schema update (with its backup) of an install or update, and the data sets of a feed.</summary>
 public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds,
-    IDatabaseUpdateService updates, IDefinitionPackages packages) : IMigratorCenter
+    IDatabaseUpdateService updates, IDefinitionPackages packages, LicenseManager licence) : IMigratorCenter
 {
     public async Task<MigratorResult> InspectAsync(byte[] package, string actor)
     {
@@ -70,6 +72,9 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         }
         var plan = await PlanAsync(content);
         if (plan.Action == PackageAction.Refused) return Told(false, DefaultTexts.Format("migrator.refused", plan.Reason));
+        if (content is { IsSigned: true, List: { Free: not true, BuildDate: { } built } }
+            && !await licence.IsBuildEntitledAsync(new DateTimeOffset(built, TimeOnly.MinValue, TimeSpan.Zero)))
+            return Told(false, DefaultTexts.Format("update.fault.Licence", built.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         if (content.IsSigned && await HasOtherDraftsAsync(read.Definitions, actor)) return Told(false, DefaultTexts.Text("migrator.otherDrafts"));
 
         string? backup = null;

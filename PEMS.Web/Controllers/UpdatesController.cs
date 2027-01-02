@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Domain.Common;
+using PEMS.Licensing;
 using PEMS.Licensing.Crypto;
 using PEMS.Licensing.Formats;
 using PEMS.Persistence.Identity;
@@ -18,7 +19,7 @@ namespace PEMS.Web.Controllers;
 /// <see cref="UpdateStart"/>, PEMS.Updater) and the page tells where it is.</summary>
 [Authorize(Roles = SystemRoles.SystemAdmin)]
 [Route("updates")]
-public class UpdatesController(ProgramUpdates updates, CodePages pages, ILogger<UpdatesController> log) : Controller
+public class UpdatesController(ProgramUpdates updates, LicenseManager licence, CodePages pages, ILogger<UpdatesController> log) : Controller
 {
     private const string Page = "updates";   // of the screen admin.updates
     private static readonly UpdateStage[] Steps = [UpdateStage.Checked, UpdateStage.Tried, UpdateStage.Saved, UpdateStage.Switched, UpdateStage.Done];
@@ -51,7 +52,7 @@ public class UpdatesController(ProgramUpdates updates, CodePages pages, ILogger<
         return RedirectToAction(nameof(Index));
     }
 
-    private Task<ViewResult> ShowAsync()
+    private async Task<ViewResult> ShowAsync()
     {
         var state = updates.Now;
         var phase = !updates.IsPossible ? "impossible" : state switch
@@ -60,12 +61,14 @@ public class UpdatesController(ProgramUpdates updates, CodePages pages, ILogger<
         };
         Response.Headers.CacheControl = "no-store";
         if (phase is "busy" or "planned") Response.Headers["Refresh"] = phase == "busy" ? "3" : "15";   // the browser asks again by itself, without a script
-        return pages.ShowAsync(this, Page, new CodePageData
+        var until = phase == "free" && licence.Settings.Enforce ? (await licence.InspectAsync()).UpdatesUntil : null;   // told before a large file is sent
+        return await pages.ShowAsync(this, Page, new CodePageData
         {
             Values = new Dictionary<string, string?>
             {
                 ["phase"] = phase, ["version"] = updates.Version, ["to"] = state?.To, ["ended"] = phase == "free" ? state?.Stage.ToString() : null,
                 ["at"] = state?.StartAtUtc is { } at ? PemsDates.DateTime(Clock.Local(at)) : null, ["trial"] = phase == "ready" ? updates.Trial?.State.ToString() : null,
+                ["until"] = until is { } last ? PemsDates.Date(last.LocalDateTime) : null,
                 ["lines"] = state?.Fault == "Trial" ? string.Join("; ", updates.Trial?.Lines ?? []) : null,
             },
             Parts = Parts(state, phase),

@@ -26,11 +26,11 @@ public sealed class UpdateBuilder(VersionLibrary library, VersionLedger versions
     }
 
     /// <summary>Writes the signed file into <paramref name="folder"/>, checks it and enters the delivery; returns its path.</summary>
-    public string Build(string customerRef, string from, string to, VendorSigner signer, string folder, string operatorName)
+    public string Build(string customerRef, string from, string to, VendorSigner signer, string folder, string operatorName, bool free = false)
     {
         var plan = Plan(from, to);
         versions.Know(signer.KeyId, signer.PublicKey, operatorName, time.GetUtcNow());
-        var content = ProductListFile.ToBytes(UpdateFile.ListOf(library.Read(from), plan.To));
+        var content = ProductListFile.ToBytes(UpdateFile.ListOf(library.Read(from), plan.To, free));
         var file = Path.Combine(Directory.CreateDirectory(folder).FullName, UpdateFile.NameOf(from, to));
         using (var output = File.Create(file))
             UpdateFile.Write(output, ListSigner.Sign(content, signer), library.SignedListOf(to),

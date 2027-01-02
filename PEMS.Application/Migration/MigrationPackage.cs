@@ -39,6 +39,7 @@ public static class MigrationPackage
     {
         var content = ProductListFile.ToBytes(list with
         {
+            BuildDate = list.BuildDate ?? DateOnly.FromDateTime(Clock.UtcNow),
             Files = files.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => new ListFile(f.Key, f.Value.Length, ProductListFile.Hash(f.Value))).ToList(),
         });
         CheckContent(Accepted(ProductListFile.ReadUnsigned(content), hasKeys: true).List);

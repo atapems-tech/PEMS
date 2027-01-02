@@ -29,6 +29,9 @@ The supplier sends one file, `pems-<from>-<to>.pemsupdate`. The system administr
    (without one: My Account, add a passkey first). All users get a notice.
 3. waits. PEMS closes, makes a backup, changes over and opens again by itself. If the new version does not open, the version before it and its data come back, and the page says why.
 
+The page names the day up to which the licence covers new versions, before a file is sent. After that day PEMS runs on as it is, but takes no newer version, except
+a security repair the supplier marked as free.
+
 Afterwards open **Versions and updates** and send the supplier the **Report for the supplier** (`.pemsreport`): it says what runs here and how the update ended, and
 names no person. The page lists the version of every module and everything that was installed.
 

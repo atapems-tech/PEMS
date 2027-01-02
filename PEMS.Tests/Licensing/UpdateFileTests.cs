@@ -24,6 +24,13 @@ public sealed class UpdateFileTests : IDisposable
     }
 
     [Fact]
+    public void Only_a_file_marked_as_a_security_repair_says_it_is_free()   // SCRUM-293
+    {
+        var free = _made.Updates.Build("CUST-0001", "2027.1.0", "2027.2.0", _made.Key.Signer, Path.Combine(_made.Dir, "free"), "tester", free: true);
+        Assert.Equal((null, true), (UpdateFile.Read(_made.File("one"), _made.Key.Trust).List!.List.Free, UpdateFile.Read(free, _made.Key.Trust).List!.List.Free));
+    }
+
+    [Fact]
     public void The_new_folder_is_the_target_byte_by_byte()
     {
         var (file, old, made) = (_made.File("one"), _made.Installed("2027.1.0"), Path.Combine(_made.Dir, "made"));
