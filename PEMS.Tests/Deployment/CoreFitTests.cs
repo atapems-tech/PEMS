@@ -26,7 +26,7 @@ public sealed class CoreFitTests
     [InlineData("2027.1.0", "2027.2.0", "2027.2.1", false)]
     public void A_module_fits_the_cores_of_its_range(string from, string? to, string core, bool fits)
     {
-        Assert.Equal(fits, CoreFit.Fits(new CoreRange(from, to), core));
+        Assert.Equal(fits, VersionOrder.Fits(new CoreRange(from, to), core));
         Assert.Equal(fits, CoreFit.Problem([Core(core), Module("shop", from, to)], core) is null);
     }
 
@@ -61,7 +61,7 @@ public sealed class CoreFitTests
             Version("2027.11.0", null, Module("shop", "2027.1.0", "2027.10.0")),         // a module of its own does not fit
             Version("2027.12.0", null, Module("shop", "2027.1.0")),
         ];
-        IEnumerable<string> After(params ListPart[] installed) => CoreFit.Next(installed, library).Select(v => v.Product);
+        IEnumerable<string> After(params ListPart[] installed) => VersionOrder.Next(installed, library).Select(v => v.Product);
         Assert.Equal(["2027.12.0", "2027.10.0", "2027.9.0"], After(Core("2027.2.0")));
         Assert.Equal(["2027.9.0"], After(Core("2027.2.0"), Module("desk", "2027.1.0", "2027.9.9")));   // the version does not bring it, so it stays as it is
         Assert.Equal(["2027.12.0", "2027.10.0", "2027.9.0"], After(Core("2027.2.0"), Module("shop", "2027.1.0", "2027.10.0")));

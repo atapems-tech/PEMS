@@ -1,0 +1,147 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using PEMS.Licensing.Crypto;
+
+namespace PEMS.Licensing.Formats;
+
+public enum UpdateProblem { NotAFile, List, NotAnUpdate, OtherOrigin, FileMissing, FileChanged, NotListed }
+
+/// <summary>Why an update file is not taken. <paramref name="Detail"/> names the file, the version or the fault of the list.</summary>
+public sealed record UpdateRefusal(UpdateProblem Problem, string? Detail = null);
+
+/// <summary>The one file of an update, <c>pems-&lt;from&gt;-&lt;to&gt;.pemsupdate</c> (plan/adr/0018): a zip with the signed list of the target, which names where it
+/// comes from, and below <c>files/</c> the signed list as the target was released and each file that is new or changed. The vendor tool writes it; the program
+/// and the updater check it, each for itself, and the updater makes the new program folder of it.</summary>
+public static class UpdateFile
+{
+    public const string Extension = ".pemsupdate";
+    private const string ReleasedList = ProductListFile.FilesFolder + ProductListFile.Signed;
+    private static readonly DateTimeOffset NoTime = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);   // the earliest a zip knows: the same choice gives the same bytes
+
+    public static string NameOf(string from, string to) => $"pems-{from}-{to}{Extension}";
+
+    /// <summary>What the list of the update says: all files of the target, and where it comes from.</summary>
+    public static ProductList ListOf(ReadList from, ProductList to)
+        => to with { Kind = PackageKind.Update, From = new ListOrigin(from.List.Product, from.Hash) };
+
+    /// <param name="list">The signed list of the update.</param>
+    /// <param name="released">The signed list of the target, as it was released.</param>
+    /// <param name="files">The new and changed files, each with the place it is read from.</param>
+    public static void Write(Stream output, string list, string released, IEnumerable<(ListFile File, string Source)> files)
+    {
+        using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
+        void Add(string name, Stream from)
+        {
+            var entry = zip.CreateEntry(name, CompressionLevel.Optimal);
+            entry.LastWriteTime = NoTime;
+            using var to = entry.Open();
+            from.CopyTo(to);
+        }
+        foreach (var (name, text) in new[] { (ProductListFile.Signed, list), (ReleasedList, released) })
+            Add(name, new MemoryStream(Encoding.UTF8.GetBytes(text)));
+        foreach (var (file, source) in files.OrderBy(f => f.File.Path, StringComparer.Ordinal))
+        {
+            using var from = File.OpenRead(source);
+            Add(ProductListFile.FilesFolder + file.Path, from);
+        }
+    }
+
+    /// <summary>The list of an update file, signed by a key that may sign updates. It is the quick look: <see cref="Check"/> reads the files.</summary>
+    public static (ReadList? List, UpdateRefusal? Refusal) Read(string path, UpdateKeys keys) => InZip(path, zip => Read(zip, keys));
+
+    /// <summary>Reads the whole file: it belongs to the version in <paramref name="installed"/>, and with the files there it gives every file of its list, no
+    /// other one. Null when it does.</summary>
+    public static UpdateRefusal? Check(string path, string installed, UpdateKeys keys) => InZip(path, zip =>
+    {
+        var (update, refusal) = Read(zip, keys);
+        if (refusal is not null) return (update, refusal);
+        var list = update!.List;
+        if (ProductFolder.ListOf(installed, keys) is not { Ok: true, Value: { } from } || from.List.Product != list.From!.Product || from.Hash != list.From.ListSha256)
+            return (update, new(UpdateProblem.OtherOrigin, list.From!.Product));
+        if (TextOf(zip, ReleasedList) is not { } text || ProductListFile.ReadSigned(text, keys) is not { Ok: true, Value.List: { Kind: PackageKind.Version } released }
+            || released.Product != list.Product || !released.Files.SequenceEqual(list.Files)) return (update, new(UpdateProblem.List, ReleasedList));
+
+        var names = zip.Entries.Select(e => e.FullName).ToList();
+        var known = list.Files.Select(f => ProductListFile.FilesFolder + f.Path).Append(ProductListFile.Signed).Append(ReleasedList).ToHashSet(StringComparer.Ordinal);
+        if (names.FirstOrDefault(n => !known.Remove(n)) is { } extra) return (update, new(UpdateProblem.NotListed, extra));   // also a name that is there twice
+        return (update, list.Files.Select(f => Wrong(zip, f, installed)).FirstOrDefault(wrong => wrong is not null));
+    }).Refusal;
+
+    /// <summary>Makes the program folder of the target beside the old one: what the file brings, the rest copied from <paramref name="installed"/>. A folder that
+    /// is not exactly what the list says is refused.</summary>
+    public static UpdateRefusal? Unpack(string path, string installed, string folder, UpdateKeys keys) => InZip(path, zip =>
+    {
+        var (update, refusal) = Read(zip, keys);
+        if (refusal is not null) return (update, refusal);
+        foreach (var file in update!.List.Files.Append(new ListFile(ProductListFile.Signed, FileFormats.MaxListBytes, "")))
+        {
+            var target = Path.Combine(folder, file.Path);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            if (zip.GetEntry(ProductListFile.FilesFolder + file.Path) is { } entry)
+            {
+                using var from = entry.Open();
+                using var to = File.Create(target);
+                if (!Copy(from, to, file.Size)) return (update, new(UpdateProblem.FileChanged, file.Path));
+            }
+            else if (Path.Combine(installed, file.Path) is var old && File.Exists(old)) File.Copy(old, target, overwrite: true);
+            else return (update, new(UpdateProblem.FileMissing, file.Path));
+        }
+        return (update, ProductFolder.Check(folder, update.List) is [var wrong, ..] ? new(wrong.Problem switch
+        {
+            FileProblem.Missing => UpdateProblem.FileMissing, FileProblem.Changed => UpdateProblem.FileChanged, _ => UpdateProblem.NotListed,
+        }, wrong.Path) : null);
+    }).Refusal;
+
+    private static (ReadList? List, UpdateRefusal? Refusal) InZip(string path, Func<ZipArchive, (ReadList?, UpdateRefusal?)> read)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(path);
+            return read(zip);
+        }
+        catch (InvalidDataException e) { return (null, new(UpdateProblem.NotAFile, e.Message)); }
+    }
+
+    private static (ReadList? List, UpdateRefusal? Refusal) Read(ZipArchive zip, UpdateKeys keys)
+    {
+        var read = ProductListFile.ReadSigned(TextOf(zip, ProductListFile.Signed), keys);
+        if (!read.Ok) return (null, new(UpdateProblem.List, $"{read.Failure} {read.Detail}".Trim()));
+        return read.Value!.List is { Kind: PackageKind.Update, From.ListSha256: not null } ? (read.Value, null) : (read.Value, new(UpdateProblem.NotAnUpdate));
+    }
+
+    private static UpdateRefusal? Wrong(ZipArchive zip, ListFile file, string installed)
+    {
+        if (zip.GetEntry(ProductListFile.FilesFolder + file.Path) is { } entry)
+        {
+            using var from = entry.Open();
+            using var hash = SHA256.Create();
+            using var into = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
+            if (entry.Length != file.Size || !Copy(from, into, file.Size)) return new(UpdateProblem.FileChanged, file.Path);
+            into.FlushFinalBlock();
+            return Convert.ToHexString(hash.Hash!).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase) ? null : new(UpdateProblem.FileChanged, file.Path);
+        }
+        var old = Path.Combine(installed, file.Path);
+        return File.Exists(old) && ProductFolder.HashOf(old) == file.Sha256 ? null : new(UpdateProblem.FileMissing, file.Path);
+    }
+
+    private static string? TextOf(ZipArchive zip, string name)
+    {
+        if (zip.GetEntry(name) is not { } entry) return null;
+        using var from = entry.Open();
+        using var to = new MemoryStream();
+        return Copy(from, to, FileFormats.MaxListBytes) ? Encoding.UTF8.GetString(to.ToArray()) : null;
+    }
+
+    /// <summary>False when there is more than <paramref name="most"/>: the size a zip tells is not believed.</summary>
+    private static bool Copy(Stream from, Stream to, long most)
+    {
+        var buffer = new byte[81920];
+        for (int read; (read = from.Read(buffer)) > 0; most -= read)
+        {
+            if (read > most) return false;
+            to.Write(buffer, 0, read);
+        }
+        return true;
+    }
+}

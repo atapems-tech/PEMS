@@ -10,7 +10,7 @@ public sealed class PackageFileResult
     public string ContentType { get; set; } = "application/zip";
 }
 
-/// <summary>The vendor's package panel as operations: build an install, update, feed or definitions-only package and download it. The program has no signing
+/// <summary>The vendor's package panel as operations: build a feed or a package of definitions and download it. The program has no signing
 /// key: the vendor tool signs the downloaded file (<c>sign</c>), and no installation runs it before that.</summary>
 public interface IPackageBuilder
 {
@@ -28,12 +28,4 @@ public interface IPackageBuilder
     /// in its published version. It names no version to come from and changes no schema, so it can be sent to any installed site and run again.</summary>
     [PEMS.Application.Common.PemsOperation("Packager", "BuildDefinitions", Roles = "SystemAdmin")]
     Task<PackageFileResult> BuildDefinitionsAsync(string definitionRefs);
-
-    /// <summary>A first-installation package: the definitions listed in <paramref name="definitionRefs"/> (appKey:kind:key, comma separated) and the schema
-    /// level.</summary>
-    [PEMS.Application.Common.PemsOperation("Packager", "BuildInstall", Roles = "SystemAdmin")]
-    Task<PackageFileResult> BuildInstallAsync(string toVersion, string schemaLevel, string? definitionRefs);
-
-    [PEMS.Application.Common.PemsOperation("Packager", "BuildUpdate", Roles = "SystemAdmin")]
-    Task<PackageFileResult> BuildUpdateAsync(string fromVersion, string toVersion, string schemaLevel, string? definitionRefs);
 }

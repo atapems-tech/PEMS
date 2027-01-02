@@ -123,7 +123,7 @@ public sealed class MigrationPackageTests : IDisposable
     [InlineData("1.10.0", "1.9.0", 1)]
     [InlineData("1.0", "1.0.0", 0)]
     [InlineData("2.0.0", "10.0.0", -1)]
-    public void Versions_compare_by_number(string a, string b, int sign) => Assert.Equal(sign, Math.Sign(MigrationPackage.CompareVersions(a, b)));
+    public void Versions_compare_by_number(string a, string b, int sign) => Assert.Equal(sign, Math.Sign(VersionOrder.Compare(a, b)));
 
     /// <summary>The same zip after the test changed its files.</summary>
     private static byte[] Rewrite(byte[] zipBytes, Action<Dictionary<string, byte[]>> change)

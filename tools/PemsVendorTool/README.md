@@ -43,6 +43,11 @@ versions/<version>/    pems-list.json (signed), changes.md, symbols/, PEMS-Setup
 **Check the library** reads every file again. **Take out** writes a version into an empty folder, byte by byte as it was released. A file the check names in the
 second copy is deleted there by hand and copied again.
 
+## An update file for a client
+
+Page **Updates**: the installation (its version is known from the page Clients), the version it goes to, the update key. `pems-<from>-<to>.pemsupdate` is downloaded:
+the signed list of the target and only the files that are new or changed. Nothing is built, and the same choice gives the same bytes. The client uploads it in PEMS.
+
 ## Pages (every vendor step is a UI step, rule 20)
 
 | Page | Does |
@@ -53,6 +58,7 @@ second copy is deleted there by hand and copied again.
 | Ledger | list and filter issued licences, download, change customer or note, revoke, export CSV and Excel |
 | Import | add licences issued before the ledger existed, one file or a zip of them (each signature must verify) |
 | Versions | take in a release and sign it, add its installer, see date, parts and changes, check all files, copy, take a version out |
+| Updates | choose an installation and the version it goes to, see what it brings, sign and download the one update file; it is entered as a delivery |
 | Clients | what runs at each site of a client (version, modules, install id) and which file a client got: date, way, checksum and result |
 | Audit | hash-chained audit log and its integrity check |
 

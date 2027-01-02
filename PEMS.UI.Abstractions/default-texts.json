@@ -2692,10 +2692,6 @@
       "en": "Name at least one definition (appKey:kind:key).",
       "fa": "دست‌کم یک تعریف را نام ببرید (appKey:kind:key)."
     },
-    "package.updateNamesVersionComes": {
-      "en": "An update names the version it comes from.",
-      "fa": "به‌روزرسانی باید نسخه‌ی مبدأ را بگوید."
-    },
     "package.sayWhichVersionPackageGoes": {
       "en": "Say which version the package goes to.",
       "fa": "بگویید بسته برای کدام نسخه است."

@@ -141,7 +141,7 @@ public static class MigrationPackage
                 if (list.From is not { } from) return Refuse(DefaultTexts.Text("packageProblem.fromVersion"));
                 if (!string.Equals(db.ProductVersion, from.Product, StringComparison.Ordinal))
                     return Refuse(DefaultTexts.Format("packageProblem.otherVersion", from.Product, db.ProductVersion ?? "?"));
-                if (CompareVersions(list.Product, from.Product) <= 0) return Refuse(DefaultTexts.Text("packageProblem.notNewer"));
+                if (VersionOrder.Compare(list.Product, from.Product) <= 0) return Refuse(DefaultTexts.Text("packageProblem.notNewer"));
                 return new(PackageAction.Update, DefaultTexts.Format("packageProblem.update", from.Product, list.Product));
             case PackageKind.Definitions:   // nothing is published; the drafts go through the check and the admin publish of the change set
                 if (db.IsEmpty) return Refuse(DefaultTexts.Text("packageProblem.installThenImport"));
@@ -156,20 +156,5 @@ public static class MigrationPackage
             default:
                 return Refuse(DefaultTexts.Text("packageProblem.kindUnknown"));
         }
-    }
-
-    /// <summary>Compares dotted numeric versions (1.10.2 &gt; 1.9); a part that is not a number compares as text.</summary>
-    public static int CompareVersions(string a, string b)
-    {
-        var pa = a.Split('.');
-        var pb = b.Split('.');
-        for (var i = 0; i < Math.Max(pa.Length, pb.Length); i++)
-        {
-            var x = i < pa.Length ? pa[i] : "0";
-            var y = i < pb.Length ? pb[i] : "0";
-            var c = long.TryParse(x, out var nx) && long.TryParse(y, out var ny) ? nx.CompareTo(ny) : string.CompareOrdinal(x, y);
-            if (c != 0) return c;
-        }
-        return 0;
     }
 }
