@@ -4,7 +4,8 @@ namespace PEMS.Web.Installing;
 public interface IMachine
 {
     bool HasService(string name);
-    Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct);
+    /// <param name="ofWindows">It runs as Windows itself, not with an account of its own: only for the updater, which writes the program folder.</param>
+    Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct, bool ofWindows = false);
     /// <summary>Stops it first; nothing when it is not there.</summary>
     Task DeleteServiceAsync(string name);
     Task StopServiceAsync(string name);

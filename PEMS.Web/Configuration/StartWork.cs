@@ -1,5 +1,6 @@
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Recovery;
+using PEMS.Shared.Updates;
 using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Configuration;
@@ -9,7 +10,6 @@ namespace PEMS.Web.Configuration;
 public sealed class StartWork(IServiceProvider services, ProgramStart start, IHostApplicationLifetime host, ILogger<StartWork> log) : BackgroundService
 {
     private const string AfterDatabase = "after-database";
-    private const int EndsToStartAgain = 75;   // "try again" in the codes of Unix
     private static readonly TimeSpan LastAnswers = TimeSpan.FromSeconds(3);   // the pages that are on their way, the one of who asked among them
     private readonly List<IHostedService> _running = [];
 
@@ -91,7 +91,7 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
         if (ended.State == RestoreState.NeedsHelp) throw new StartStopException(StopReason.Restore, ended.Reason ?? "");
         if (ended.State == RestoreState.Done) services.GetRequiredService<OwnSettings>().KeepConnection(DatabaseStart.Connection);
         log.LogWarning("The restore of {Backup} ended: {State}. {Reason} The program starts again.", ended.Backup, ended.State, ended.Reason);
-        Environment.Exit(EndsToStartAgain);
+        Environment.Exit(InstalledNames.EndsToStartAgain);
     }
 
     private static void CheckFolders(DataFolders folders)

@@ -107,7 +107,8 @@ public static class UpdateFile
     {
         var read = ProductListFile.ReadSigned(TextOf(zip, ProductListFile.Signed), keys);
         if (!read.Ok) return (null, new(UpdateProblem.List, $"{read.Failure} {read.Detail}".Trim()));
-        return read.Value!.List is { Kind: PackageKind.Update, From.ListSha256: not null } ? (read.Value, null) : (read.Value, new(UpdateProblem.NotAnUpdate));
+        return read.Value!.List is { Kind: PackageKind.Update, From: { ListSha256: not null } from } list && VersionOrder.Compare(list.Product, from.Product) > 0
+            ? (read.Value, null) : (read.Value, new(UpdateProblem.NotAnUpdate));
     }
 
     private static UpdateRefusal? Wrong(ZipArchive zip, ListFile file, string installed)

@@ -4,9 +4,9 @@ using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.ServiceProcess;
-using System.Text.Json;
 using Microsoft.Win32;
 using PEMS.Persistence.Initialization;
+using PEMS.Shared.Updates;
 
 namespace PEMS.Web.Installing;
 
@@ -15,20 +15,16 @@ public sealed class WindowsMachine : IMachine, IDisposable
 {
     private static readonly TimeSpan StopTime = TimeSpan.FromMinutes(2);
 
-    // only this server is asked, by its own certificate, which nobody else has to trust
-    private readonly HttpClient _here = new(new HttpClientHandler
-    {
-        ServerCertificateCustomValidationCallback = (request, _, _, _) => request.RequestUri!.IsLoopback
-    }) { Timeout = TimeSpan.FromSeconds(10) };
+    private readonly LocalProgram _here = new();
 
     public void Dispose() => _here.Dispose();
 
     public bool HasService(string name) => ServiceController.GetServices().Any(s => s.ServiceName.Equals(name, StringComparison.OrdinalIgnoreCase));
 
-    public async Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct)
+    public async Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct, bool ofWindows = false)
     {
-        await RunAsync("sc.exe", ["create", name, "binPath=", $"\"{program}\"", "start=", "auto", "obj=", Installation.AccountOf(name), "DisplayName=", name], ct);
-        await RunAsync("sc.exe", ["description", name, "PEMS: the web server and its background jobs."], ct);
+        await RunAsync("sc.exe", ["create", name, "binPath=", $"\"{program}\"", "start=", "auto", "obj=", ofWindows ? "LocalSystem" : Installation.AccountOf(name), "DisplayName=", name], ct);
+        await RunAsync("sc.exe", ["description", name, ofWindows ? "PEMS: puts a new version beside the running one and changes over." : "PEMS: the web server and its background jobs."], ct);
         // after a crash and after an end with an error: 5 s, 30 s, then every minute; counted anew after a day
         await RunAsync("sc.exe", ["failure", name, "reset=", "86400", "actions=", "restart/5000/restart/30000/restart/60000"], ct);
         await RunAsync("sc.exe", ["failureflag", name, "1"], ct);
@@ -96,16 +92,7 @@ public sealed class WindowsMachine : IMachine, IDisposable
     public Task ClosePortAsync(string rule) => RunAsync("netsh.exe", ["advfirewall", "firewall", "delete", "rule", $"name={rule}"], CancellationToken.None);
 
     public async Task<(string State, string? Reason)?> StateAsync(int port, CancellationToken ct)
-    {
-        try
-        {
-            using var answer = await _here.GetAsync($"https://localhost:{port}/health/ready", ct);
-            using var told = JsonDocument.Parse(await answer.Content.ReadAsStringAsync(ct));
-            return (told.RootElement.GetProperty("state").GetString()!, told.RootElement.GetProperty("reason").GetString());
-        }
-        // the answer: not yet
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException && !ct.IsCancellationRequested) { return null; }
-    }
+        => await _here.StateAsync(port, ct) is { } answer ? (answer.State, answer.Reason) : null;
 
     private static FileSystemAccessRule Rule(IdentityReference who, FileSystemRights rights)
         => new(who, rights, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow);

@@ -24,6 +24,7 @@ public sealed class InstallationTests : IDisposable
     {
         Directory.CreateDirectory(Path.Combine(Source, "env"));
         File.WriteAllText(Path.Combine(Source, "PEMS.Web.exe"), "new");
+        File.WriteAllText(Path.Combine(Source, "PEMS.Updater.exe"), "new");
         File.WriteAllText(Path.Combine(Source, "env", "production.env"), "A=1");
     }
 
@@ -38,9 +39,10 @@ public sealed class InstallationTests : IDisposable
         public (string, string?)? State { get; set; } = ("Ready", null);
 
         public bool HasService(string name) => Services.ContainsKey(name);
-        public Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct)
+        public Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct, bool ofWindows = false)
         {
             Assert.True(File.Exists(program));
+            Assert.Equal(name.EndsWith("-Updater", StringComparison.Ordinal), ofWindows);
             Services.Add(name, environment);
             return Task.CompletedTask;
         }
@@ -75,6 +77,7 @@ public sealed class InstallationTests : IDisposable
 
         Assert.True(File.Exists(Installed));
         Assert.Equal(("production", Data, "PEMS"), (_machine.Services["PEMS"]["PEMS_ENV"], _machine.Services["PEMS"]["Data__Directory"], _machine.Services["PEMS"]["PEMS_INSTANCE"]));
+        Assert.Equal(["PEMS", "PEMS-Updater"], _machine.Services.Keys.Order());
         Assert.Equal([@"NT SERVICE\PEMS"], _machine.Rights[Data]);
         Assert.Empty(_machine.Databases);   // an account of SQL Server was given
         var kept = Kept();

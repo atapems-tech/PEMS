@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using PEMS.Domain.Common;
 using PEMS.Shared.Configuration;
+using PEMS.Shared.Updates;
 using PEMS.Web.Configuration;
 
 namespace PEMS.Web.Installing;
@@ -10,8 +11,6 @@ namespace PEMS.Web.Installing;
 public sealed class Installation(InstallAnswers answers, IMachine machine, InstallLog log, string source, Version version)
 {
     public const string InstanceVariable = "PEMS_INSTANCE";
-    public const string RecordName = "installation.env";
-    public const string Program = "PEMS.Web.exe";
 
     private static readonly TimeSpan ReadyTime = TimeSpan.FromMinutes(20), WaitingTime = TimeSpan.FromMinutes(2);
     private const int Stops = 5;
@@ -24,8 +23,9 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
 
     public static string AccountOf(string service) => $@"NT SERVICE\{service}";
 
-    public string VersionFolder => Path.Combine(answers.ProgramFolder, "versions", version.ToString());
-    private string Record => Path.Combine(answers.ProgramFolder, RecordName);
+    public string VersionFolder => Path.Combine(answers.ProgramFolder, InstalledNames.Versions, version.ToString());
+    private string Record => Path.Combine(answers.ProgramFolder, InstalledNames.Record);
+    private string Updater => InstalledNames.UpdaterOf(answers.Instance);
     private string Kept => VersionFolder + ".old";
     private string Rule => answers.Instance + " web server";
 
@@ -45,6 +45,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
             await StepAsync($"Opening the port {answers.Port} in the firewall", () => machine.OpenPortAsync(Rule, answers.Port, ct),
                 () => machine.ClosePortAsync(Rule));
         await StepAsync("Starting the program; the first start makes the tables and takes a few minutes", () => StartAsync(ct));
+        await StepAsync($"Making the service {Updater}", () => MakeUpdaterAsync(ct), () => machine.DeleteServiceAsync(Updater));
         File.WriteAllText(Record, answers.Record());
     });
 
@@ -54,7 +55,9 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         if (!Directory.Exists(VersionFolder))
             throw new InvalidOperationException($"Version {version} is not in {answers.ProgramFolder}; repair it with the installer of the version that is there.");
         if (machine.HasService(answers.Instance))
-            await StepAsync($"Stopping the service {answers.Instance}", () => machine.StopServiceAsync(answers.Instance), StartAgain);
+            await StepAsync($"Stopping the service {answers.Instance}", () => machine.StopServiceAsync(answers.Instance), () => StartAgain(answers.Instance));
+        if (machine.HasService(Updater))   // it lies in the same folder
+            await StepAsync($"Stopping the service {Updater}", () => machine.StopServiceAsync(Updater), () => StartAgain(Updater));
         await StepAsync("Copying the files of the program again", CopyProgram, TakeProgramBack);
         await StepAsync($"Making the service {answers.Instance}", async () =>
         {
@@ -63,11 +66,17 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         });
         await StepAsync("Setting the rights of the data folder", MakeData);
         await StepAsync("Starting the program", () => StartAsync(ct));
+        await StepAsync($"Making the service {Updater}", async () =>
+        {
+            await machine.DeleteServiceAsync(Updater);
+            await MakeUpdaterAsync(ct);
+        });
     });
 
     public async Task RemoveAsync()
     {
         log.Say($"Removing the service {answers.Instance}");
+        await machine.DeleteServiceAsync(Updater);
         await machine.DeleteServiceAsync(answers.Instance);
         if (answers.Firewall) await machine.ClosePortAsync(Rule);
         File.Delete(Record);
@@ -133,18 +142,24 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         if (Directory.Exists(Kept)) Directory.Move(Kept, VersionFolder);
     }
 
-    private Task StartAgain()
+    private Task StartAgain(string service)
     {
-        if (machine.HasService(answers.Instance)) machine.StartService(answers.Instance);
+        if (machine.HasService(service)) machine.StartService(service);
         return Task.CompletedTask;
     }
 
     private Task MakeServiceAsync(CancellationToken ct)
-        => machine.MakeServiceAsync(answers.Instance, Path.Combine(VersionFolder, Program), new Dictionary<string, string>
+        => machine.MakeServiceAsync(answers.Instance, Path.Combine(VersionFolder, InstalledNames.Program), new Dictionary<string, string>
         {
             [EnvFiles.EnvNameVariable] = "production", ["ASPNETCORE_ENVIRONMENT"] = Environments.Production,
             [DataFolders.Setting.Replace(":", "__")] = _data.Root!, [InstanceVariable] = answers.Instance,
         }, ct);
+
+    private async Task MakeUpdaterAsync(CancellationToken ct)
+    {
+        await machine.MakeServiceAsync(Updater, Path.Combine(VersionFolder, InstalledNames.Updater), new Dictionary<string, string>(), ct, ofWindows: true);
+        machine.StartService(Updater);
+    }
 
     private Task MakeData()
     {

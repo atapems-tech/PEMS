@@ -435,6 +435,12 @@
     },
     {
       "kind": "hostedService",
+      "type": "PEMS.Updater.UpdaterService",
+      "status": "static",
+      "reason": "the second Windows service (SCRUM-1577): puts a new version beside the running one and changes over; it knows no database and no definitions"
+    },
+    {
+      "kind": "hostedService",
       "type": "PEMS.Web.Configuration.StartWork",
       "status": "static",
       "reason": "the start of the program: waits for the database, updates it, then starts the background services"

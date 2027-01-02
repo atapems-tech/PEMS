@@ -8,7 +8,8 @@ The installer itself is not ready yet (SCRUM-186); until then the steps of [DEPL
 `PEMS-Setup-<version>.exe` asks, in Persian or English, for the program folder, the data folder, the database, the address and the certificate. **Test** tries
 the database at once, and before anything is changed the whole server is checked. Then it copies the program to `versions\<version>`, makes the Windows service
 `PEMS` with an account of its own (`NT SERVICE\PEMS`), gives this account the data folder and nobody else, opens the port when you want it, starts the program
-and waits until it is ready. The last page shows the setup code for the first administrator. When a step fails, the steps before it are taken back.
+and waits until it is ready. A second, small service, `PEMS-Updater`, runs as Windows itself: it alone may write the program folder, puts a signed new version
+beside the running one, changes over, and changes back when the new one does not start. It knows no database. The last page shows the setup code for the first administrator. When a step fails, the steps before it are taken back.
 
 | Question | Good to know |
 |---|---|

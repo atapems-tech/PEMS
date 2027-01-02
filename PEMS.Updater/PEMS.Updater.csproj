@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The second Windows service of an installation (plan/adr/0018): it alone writes the program folder. It knows no database. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- the same framework and packages as PEMS.Web: both lie in one folder and share their files -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PEMS.Licensing\PEMS.Licensing.csproj" />
+    <ProjectReference Include="..\PEMS.Shared\PEMS.Shared.csproj" />
+  </ItemGroup>
+</Project>
