@@ -16,7 +16,7 @@ public static class LicensingExtensions
     {
         var build = ProductBuild.Of(typeof(LicensingExtensions).Assembly);
         var settings = new LicensingSettings(
-            configuration.RequiredBool("Licensing:Enforce"),
+            configuration.RequiredBool("Licensing:Enforce") || build.IsRelease,
             SealDirectory(configuration),
             configuration.RequiredInt("Licensing:PeriodicCheckHours"),
             configuration.RequiredInt("Licensing:HeartbeatHours"),
@@ -56,7 +56,7 @@ public static class LicensingExtensions
         return setting.Equals("auto", StringComparison.OrdinalIgnoreCase) ? folders.Seal! : folders.PathOf(setting, folders.Root);
     }
 
-    /// <summary>Adds V2 only when enforcement is on; a developer machine has Enforce=false.</summary>
+    /// <summary>Adds V2 only when the licence is checked: in a release, and where a development build is set so.</summary>
     public static void UsePemsLicensing(this WebApplication app)
     {
         if (app.Services.GetRequiredService<LicensingSettings>().Enforce) app.UseMiddleware<LicenseGateMiddleware>();

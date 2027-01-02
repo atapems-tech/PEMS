@@ -38,6 +38,7 @@ public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory sc
         {
             await Task.Delay(TimeSpan.FromMinutes(o.TimedIntervalMinutes), stoppingToken);
             using var scope = scopes.CreateScope();
+            if (ScheduledRuns.Paused(scope.ServiceProvider)) return;
             var sent = await RecordReminders.RunAsync(scope.ServiceProvider, Clock.Now, culture, timed: true, _ => true, stoppingToken);
             if (sent > 0) logger.LogInformation("Timed record reminders sent: {Count}.", sent);
         }, stoppingToken);
@@ -82,6 +83,7 @@ public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes,
             var wait = next - Clock.Now;
             await Task.Delay(wait > TimeSpan.Zero ? wait : TimeSpan.FromSeconds(1), stoppingToken);
             using var scope = scopes.CreateScope();
+            if (ScheduledRuns.Paused(scope.ServiceProvider)) return;
             var sent = await RecordReminders.RunAsync(scope.ServiceProvider, Clock.Now, culture, timed: false, r => (r.Time ?? time) == next.TimeOfDay,
                 stoppingToken);
             logger.LogInformation("Record reminders sent: {Count}.", sent);

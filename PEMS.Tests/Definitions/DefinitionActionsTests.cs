@@ -1,6 +1,8 @@
 using PEMS.Application.Definitions;
+using PEMS.Licensing.Evaluation;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
+using PEMS.Web.Licensing;
 
 namespace PEMS.Tests.Definitions;
 
@@ -23,6 +25,7 @@ public sealed class DefinitionActionsTests
         public int Runs;
         public ActionInvocation? Last;
         public string Key => key;
+        public bool OnlyReads { get; init; }
         public IReadOnlyCollection<string>? AllowedRoles => roles;
         public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct) { Runs++; Last = invocation; return Task.FromResult(outcome); }
     }
@@ -98,6 +101,21 @@ public sealed class DefinitionActionsTests
         Assert.Equal(ActionStatus.Forbidden, (await executor.RunAsync("a", Invocation("Other"))).Status);   // the definition's permission
         Assert.Equal(ActionStatus.Forbidden, (await executor.RunAsync("a", Invocation("Admin"))).Status);   // the handler's roles
         Assert.Equal(0, handler.Runs);
+    }
+
+    /// <summary>SCRUM-130: read only means read only; an export goes on.</summary>
+    [Theory]
+    [InlineData(LicenseState.Restricted, false, ActionStatus.Refused)]
+    [InlineData(LicenseState.Restricted, true, ActionStatus.Ok)]
+    [InlineData(LicenseState.Active, false, ActionStatus.Ok)]
+    public async Task While_the_licence_allows_no_changes_only_an_action_that_reads_runs(LicenseState state, bool reads, ActionStatus expected)
+    {
+        var licence = new LicenseStateHolder();
+        licence.Set(LicenseStatus.NotEnforced with { State = state });
+        var handler = new Handler("h", ActionOutcome.Done()) { OnlyReads = reads };
+        var executor = new ActionExecutor(new Store(Def("action", "a", ActionJson)), new Access((_, _) => true), [handler], licence: licence);
+        Assert.Equal(expected, (await executor.RunAsync("a", Invocation("Admin"))).Status);
+        Assert.Equal(expected == ActionStatus.Ok ? 1 : 0, handler.Runs);
     }
 
     private sealed class Broken : IActionHandler

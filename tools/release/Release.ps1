@@ -67,6 +67,12 @@ try {
     if ($tags.Count -eq 0) { Write-Warning "This commit has no tag v$Version, so this is a trial: its list names no tag." }
     if (Test-Path $release) { throw "$release is there already. A version is built once; remove the folder if it was a trial." }
 
+    # A version that is handed out checks its licence, so it needs the public key a licence is signed with
+    if (-not @(Get-Content 'PEMS.Licensing\Crypto\trusted-keys.json' -Raw | ConvertFrom-Json | ForEach-Object { $_.keys }).Count) {
+        $noKey = 'PEMS.Licensing\Crypto\trusted-keys.json holds no key, so this program accepts no licence (docs/process/KEY_MANAGEMENT.md).'
+        if ($tags.Count -gt 0) { throw $noKey } else { Write-Warning $noKey }
+    }
+
     # ---- the checks; a red one stops
     Invoke-Step 'Definitions' { python tools/unify/convert.py --check }
     Invoke-Step 'Versions of the modules' { python tools/definitions/module_versions.py }
@@ -81,7 +87,7 @@ try {
     # ---- one build
     Invoke-Step 'Program' {
         dotnet publish PEMS.Web/PEMS.Web.csproj -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable `
-            "-p:PathMap=$repo=/_/" -o $program --nologo -v minimal   # the folder of this computer stands in no library
+            -p:PemsRelease=true "-p:PathMap=$repo=/_/" -o $program --nologo -v minimal   # the folder of this computer stands in no library
     }
     Copy-Item (Join-Path $repo 'THIRD-PARTY-NOTICES.txt') $program
     Invoke-Step 'Scan' { python tools/release/scan.py $program }

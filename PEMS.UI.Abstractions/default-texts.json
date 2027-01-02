@@ -1377,6 +1377,10 @@
       "en": "{0}: {1} could not be restored, and neither could the state before it. {2}",
       "fa": "{0}: نه {1} بازگردانده شد و نه وضعیت پیش از آن. {2}"
     },
+    "licence.readOnly": {
+      "en": "The licence allows no changes now. Everything can still be read and exported. A system administrator finds the next step on the page Licence.",
+      "fa": "مجوز اکنون اجازه‌ی تغییر نمی‌دهد. همه‌چیز همچنان خوانده می‌شود و خروجی گرفته می‌شود. مدیر سامانه گام بعدی را در صفحه‌ی «مجوز» می‌بیند."
+    },
     "start.starting": {
       "en": "PEMS is starting.",
       "fa": "PEMS در حال راه‌اندازی است."

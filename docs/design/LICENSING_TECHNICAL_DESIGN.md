@@ -349,7 +349,7 @@ All five call the one verifier library. The independence is in **separate call s
 | Failed check | Consequence |
 |---|---|
 | V1 | state set; product starts in `Restricted` or `ActivationRequired` (never crashes) |
-| V2 | blocks writes (HTTP 403 with the licence page link for browsers; problem details for APIs) |
+| V2 | blocks writes (a browser of an administrator goes to the licence page, other users see whom to ask; problem details for programs) |
 | V3 | state change + event + administrator notification; flips to `Restricted` |
 | V4 | refuses the single operation |
 | V5 | rejects the file, nothing changes |
@@ -372,9 +372,11 @@ Code order of severity: `NotEnforced < Active < ActiveWarning < Restricted < Act
 
 ### 7.3 Allowlist and environments (#110, rule 11)
 
-- One class, one list, one place (`LicenceFreeSurfaces`): login, licence page, first-run setup, the public demo page, the administrator recovery page (#346), static assets they need. Proposed addition (Q9): the anonymous details-free `/health/database` endpoint used by deploy pipelines (Lessons 25), because a pipeline must be able to probe an unlicensed install.
+- One class, one list, one place (`LicenceFreeSurfaces`): sign-in, licence page, first run until it is finished, help, language, health answers, and the recovery page of a lost administrator (#346), with the static assets they need.
+- Checking is switched on by the build of a release (`tools/release/Release.ps1`); the setting `Licensing__Enforce` counts in a development build only.
+- In `Restricted` everything is read and exported. `ActionExecutor` refuses each action that changes something, with a text in the page, and the timed runs (flow timers, reminders) pause. Backups, clean-up and the licence check go on.
 - Everything else is checked. There is no bypass flag, no `Development` shortcut, no per-environment branch in the verifier. A package scan (#119) fails a release that contains a bypass symbol, the vendor tool, a private key or a dev-only public key.
-- **"A build without a licence does not start"** (#110) is read as: the licensed application does not come up; the process starts in `ActivationRequired` and serves only the allowlist, which is the only way the customer can reach the licence page. Q10 asks the owner to confirm this reading.
+- **"A build without a licence does not start"** (#110) is read as: the licensed application does not come up; the process starts in `ActivationRequired` and serves only the allowlist, which is the only way the customer can reach the licence page (Q10).
 - **Dev and CI licences:** developers, CI and the demo need licences too, but the signing private key must never be on a development machine or CI (rule 10). Recommended: a **separate dev key pair** whose public half is compiled into non-release configurations only; its private half is held in the team's development secret store (not the production key); release builds do not trust it, and the package scan proves it. Counter-option: dev licences signed by the production key on an owner computer, with `type: demo` and a short term, per developer, which is safer but slower. Decision needed (Q11).
 
 ## 8. Types and behaviour (#102)
@@ -603,7 +605,7 @@ The design is implemented for local use behind one switch, so that developers wh
 - `Licensing__Enforce` (settings key `Licensing:Enforce`) exists in every `env/*.env` file and is `false` in all of them. Eight further keys (`SealDirectory`, `PeriodicCheckHours`, `HeartbeatHours`, `ClockToleranceMinutes`, `WarningDays`, `RestoreGraceHours`, `HostMachineIdPath`) are read with `Required*` like every setting.
 - With `Enforce=false`: the startup check does nothing (no seal, key, file or event is created), the request middleware is not added to the pipeline, the Hangfire job is not scheduled, and `IsBuildEntitledAsync` returns true. The licence page still opens and can create a request and verify an uploaded licence, so the flow can be tried; creating a request is the only action that writes a seal.
 - The only change a developer sees after merging is an automatic migration that adds two tables (`LicenseSeal`, `LicenseEvent`) and a new menu entry *Administration > System Monitoring > Licence*.
-- With `Enforce=true` the full design applies. Switching it on per environment is the rollout tasks, not this change.
+- With `Enforce=true`, and in every release, the full design applies. Switching it on per environment is the rollout tasks, not this change.
 
 ### 14.2 What is built, where
 

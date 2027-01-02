@@ -2309,6 +2309,15 @@
                           }
                         },
                         {
+                          "codes": [402],
+                          "icon": "bi-key",
+                          "title": { "en": "A valid licence is needed", "fa": "مجوز معتبر لازم است" },
+                          "text": {
+                            "en": "This installation has no valid licence for this page now. Ask a system administrator to open the page Licence.",
+                            "fa": "این نصب اکنون مجوز معتبری برای این صفحه ندارد. از مدیر سامانه بخواهید صفحه‌ی «مجوز» را باز کند."
+                          }
+                        },
+                        {
                           "codes": [409],
                           "icon": "bi-arrow-repeat",
                           "title": { "en": "The record was changed", "fa": "رکورد تغییر کرده است" },

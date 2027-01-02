@@ -72,6 +72,7 @@ public sealed class ModelFlowTimerBackgroundService(IServiceScopeFactory scopes,
         {
             await Task.Delay(every, stoppingToken);
             using var scope = scopes.CreateScope();
+            if (ScheduledRuns.Paused(scope.ServiceProvider)) return;
             var acted = await ModelFlowTimers.RunAsync(scope.ServiceProvider, Clock.Now, stoppingToken);
             logger.LogInformation("Flow timers acted: {Count}.", acted);
         }, stoppingToken);
