@@ -36,6 +36,7 @@ public sealed class UpdaterWorkTests : IDisposable
         public Dictionary<string, string> Programs { get; } = new();
         public Func<string, ProgramAnswer?> Answers { get; set; } = version => new("Ready", null, version);
         public bool Stopped { get; set; }
+        public string? Listed { get; private set; }
         public string Version => Path.GetFileName(Path.GetDirectoryName(Programs["PEMS"]))!;
 
         public string? ProgramOf(string service) => Programs.GetValueOrDefault(service);
@@ -43,6 +44,7 @@ public sealed class UpdaterWorkTests : IDisposable
         public bool IsStopped(string service) => Stopped;
         public void Start(string service) => Stopped = false;
         public Task StopAsync(string service, CancellationToken ct) { Stopped = true; return Task.CompletedTask; }
+        public void Lists(string instance, string version) => Listed = instance + " " + version;
         public Task<ProgramAnswer?> StateAsync(int port, CancellationToken ct) => Task.FromResult(Stopped ? null : Answers(Version));
     }
 
@@ -72,6 +74,7 @@ public sealed class UpdaterWorkTests : IDisposable
         await TurnAsync();
         Assert.Equal([Old, New], Directory.EnumerateFileSystemEntries(_program.Versions).Select(Path.GetFileName).Order());
         Assert.Equal(Path.Combine(Of(New), "PEMS.Updater.exe"), _server.Programs["PEMS-Updater"]);
+        Assert.Equal("PEMS " + New, _server.Listed);
     }
 
     [Fact]

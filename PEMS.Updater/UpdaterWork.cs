@@ -137,6 +137,7 @@ public sealed class UpdaterWork(ProgramFolder folder, string instance, int port,
         var (service, updater) = (InstalledNames.UpdaterOf(instance), Path.Combine(running, InstalledNames.Updater));
         var moves = File.Exists(updater) && services.ProgramOf(service) is { } own && !Same(own, updater);
         if (moves) services.PointTo(service, updater);
+        services.Lists(instance, Path.GetFileName(running));
         File.Delete(Copy);
         return moves;
     }

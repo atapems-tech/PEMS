@@ -14,6 +14,8 @@ public interface IServices
     bool IsStopped(string service);
     void Start(string service);
     Task StopAsync(string service, CancellationToken ct);
+    /// <summary>The version in the list of programs of Windows, where the installer wrote this instance; without its entry nothing is written.</summary>
+    void Lists(string instance, string version);
 }
 
 [SupportedOSPlatform("windows")]
@@ -59,4 +61,10 @@ public sealed class WindowsServices : IServices
         if (it.Status != ServiceControllerStatus.StopPending) it.Stop();
         it.WaitForStatus(ServiceControllerStatus.Stopped, StopTime);
     }, ct);
+
+    public void Lists(string instance, string version)
+    {
+        using var entry = Registry.LocalMachine.OpenSubKey($@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{instance}", writable: true);
+        entry?.SetValue("DisplayVersion", version);
+    }
 }
