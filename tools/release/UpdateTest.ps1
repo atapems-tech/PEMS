@@ -324,7 +324,7 @@ switch ($Do) {
 
             & 'deploy\installer\Build-Installer.ps1' -Version $version -ProgramFolder $program -OutFile (Join-Path $versions "$version\PEMS-Setup-$version.exe") -MakeNsis $MakeNsis | Out-Host
 
-            $origin = Get-ChildItem $versions -Directory | Where-Object { $_.Name -ne $version } | Select-Object -First 1
+            $origin = Get-ChildItem $versions -Directory | Where-Object { [version]$_.Name -lt [version]$version } | Select-Object -First 1
             if (-not $origin) { Write-Host "The origin $version is built."; return }
             $files = New-Item (Join-Path $Root 'files') -ItemType Directory -Force
             $from, $made = (Join-Path $origin.FullName 'program'), (Join-Path $keys "pems-$($origin.Name)-$version.pemsupdate")
