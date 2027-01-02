@@ -21,7 +21,7 @@ They stand in the modules `admin` and `workspace`, marked `program: true`: read-
 | `admin.status` | `status-page` | `StatusPage` |
 | `admin.start` | `start-page` | `StartGate` |
 | `admin.setup` | `setup` | `SetupController` |
-| `admin.first-run` | `first-run-licence`, `first-run-finish` | `FirstRunController` |
+| `admin.first-run` | `first-run-finish` | `FirstRunController` |
 | `admin.server-settings` | `server-settings` | `ServerSettingsController` |
 | `admin.updates` | `updates` | `UpdatesController` |
 | `admin.auth-frames` | the frames around them | `_AuthLayout` |

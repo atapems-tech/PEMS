@@ -5,11 +5,12 @@ using PEMS.Licensing.Evaluation;
 using PEMS.Persistence.Initialization;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Checks;
+using PEMS.Web.Installing;
 using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Services;
 
-public sealed class LicencePageService(LicenseManager manager, LicenceChecker licence, RunningServers? servers = null) : ILicencePageService
+public sealed class LicencePageService(LicenseManager manager, LicenceChecker licence, RunningServers? servers = null, IConfiguration? settings = null) : ILicencePageService
 {
     public async Task<LicenceStatusDto> StatusAsync(CancellationToken ct = default)
     {
@@ -20,7 +21,7 @@ public sealed class LicencePageService(LicenseManager manager, LicenceChecker li
             State = (manager.Settings.Enforce ? s.State : LicenseState.NotEnforced).ToString(), Reasons = Words(s.Reasons, others),
             LicenceType = s.LicenceType, Edition = s.Edition,
             LastDay = LastDay(s.ExpiresUtc), DaysLeft = s.DaysLeft, UpdatesUntil = LastDay(s.UpdatesUntil),
-            Installation = s.InstallId, Machine = s.FingerprintShort,
+            Installation = s.InstallId, Machine = s.FingerprintShort, Agreement = settings is null ? null : Agreement.Line(settings),
         };
     }
 

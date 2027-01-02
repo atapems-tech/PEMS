@@ -1,7 +1,6 @@
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
-using PEMS.Licensing;
 using PEMS.Web.Configuration;
 using PEMS.Web.Security;
 
@@ -26,30 +25,21 @@ public sealed class FirstRunTests : IDisposable
     }
 
     /// <summary>The setup as a new start of the program finds it.</summary>
-    private FirstRun Started(bool licence) => new(new DataFolders(_folder), new Env(_folder),
-        new LicensingSettings(licence, _folder, 6, 24, 5, 30, 72, "/host/etc/machine-id", "1.0.0", "2026-10-31"), NullLogger<FirstRun>.Instance);
+    private FirstRun Started(bool dataFolder = true) => new(new DataFolders(dataFolder ? _folder : null), new Env(_folder), NullLogger<FirstRun>.Instance);
 
-    [Fact]
-    public void The_steps_go_on_after_a_new_start_and_end()
+    [Theory]
+    [InlineData(true, FirstRunStep.Settings)]
+    [InlineData(false, FirstRunStep.Finish)]   // no place to keep settings in
+    public void The_steps_go_on_after_a_new_start_and_end(bool dataFolder, FirstRunStep first)
     {
-        Assert.Null(Started(licence: true).Now);
+        Assert.Null(Started(dataFolder).Now);
 
-        Started(licence: true).Begins();
-        var run = Started(licence: true);
-        Assert.Equal(FirstRunStep.Licence, run.Now);
-        run.GoesOn(FirstRunStep.Licence);
-        run.GoesOn(FirstRunStep.Licence);   // a second click
-        while (Started(licence: true).Now is { } step) Started(licence: true).GoesOn(step);
+        Started(dataFolder).Begins();
+        var run = Started(dataFolder);
+        Assert.Equal(first, run.Now);
+        run.GoesOn(first);
+        run.GoesOn(first);   // a second click
+        while (Started(dataFolder).Now is { } step) Started(dataFolder).GoesOn(step);
         Assert.Empty(Directory.GetFiles(_folder, "*", SearchOption.AllDirectories));
-    }
-
-    [Fact]
-    public void A_licence_that_is_not_checked_is_no_step()
-    {
-        var run = Started(licence: false);
-        run.Begins();
-        Assert.DoesNotContain(FirstRunStep.Licence, run.Steps);
-        Assert.NotEqual(FirstRunStep.Licence, run.Now);
-        Assert.NotNull(run.Now);
     }
 }

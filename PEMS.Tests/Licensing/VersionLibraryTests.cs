@@ -9,7 +9,7 @@ namespace PEMS.Tests.Licensing;
 /// the key are made in the test.</summary>
 public sealed class VersionLibraryTests : IDisposable
 {
-    private readonly TestUpdateKey _key = new();
+    private readonly TestSigningKey _key = new();
     private readonly VendorSide _vendor = new();
     private readonly VersionLedger _ledger;
     private readonly VersionLibrary _library;

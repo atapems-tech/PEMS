@@ -13,7 +13,7 @@ public class SurfaceAndPackageTests
 {
     [Theory]
     [InlineData("/Account/Login", true)] [InlineData("/account/logout", true)] [InlineData("/Admin/License", false)] [InlineData("/p/license", true)] [InlineData("/f/license-upload", true)] [InlineData("/f/license-requests", false)]
-    [InlineData("/p/quick-setup", false)] [InlineData("/setup", true)] [InlineData("/first-run/next/Licence", false)] [InlineData("/p/help", true)] [InlineData("/p/help-admin", false)] [InlineData("/AccountRecovery", true)] [InlineData("/break-glass", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
+    [InlineData("/p/quick-setup", false)] [InlineData("/setup", true)] [InlineData("/first-run/next/Settings", false)] [InlineData("/p/help", true)] [InlineData("/p/help-admin", false)] [InlineData("/AccountRecovery", true)] [InlineData("/break-glass", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
     [InlineData("/", false)] [InlineData("/Equipment", false)] [InlineData("/Admin/Users", false)] [InlineData("/p/licenses", false)]
     [InlineData("/Accounting", false)] [InlineData("/api/work-orders", false)] [InlineData(null, false)]
     public void Only_allowlisted_surfaces_are_free(string? path, bool free)
@@ -28,7 +28,7 @@ public class SurfaceAndPackageTests
         new(state, new[] { "x" }, null, null, null, null, null, null, null, null);
 
     internal static FirstRun NoFirstRun() => new(new DataFolders(null), new Microsoft.Extensions.Hosting.Internal.HostingEnvironment { ContentRootPath = Path.GetTempPath() },
-        new LicensingSettings(true, "auto", 6, 24, 5, 30, 72, "", "1.0.0", "2026-10-31"), Microsoft.Extensions.Logging.Abstractions.NullLogger<FirstRun>.Instance);
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<FirstRun>.Instance);
 
     private static async Task<DefaultHttpContext> Run(LicenseState state, string method, string path, string accept = "text/html", string? role = null)
     {
@@ -129,7 +129,7 @@ public class SurfaceAndPackageTests
     public void No_private_key_material_is_committed_in_the_repository_sources()
     {
         var tests = $"{Path.DirectorySeparatorChar}PEMS.Tests{Path.DirectorySeparatorChar}";
-        var found = Sources(Root(), ".cs", ".json", ".env", ".md", ".pem", ".key").Where(f => Path.GetFileName(f) is var name && (name.EndsWith(".pem") || name.StartsWith("vendor-key-") || name.StartsWith("update-key-") || name == "install.key")
+        var found = Sources(Root(), ".cs", ".json", ".env", ".md", ".pem", ".key").Where(f => Path.GetFileName(f) is var name && (name.EndsWith(".pem") || name.StartsWith("vendor-key-") || name == "install.key")
             || !f.Contains(tests) && File.ReadAllText(f) is var text && (text.Contains("BEGIN PRIVATE KEY", StringComparison.Ordinal) || text.Contains("BEGIN EC PRIVATE KEY", StringComparison.Ordinal)));
         Assert.Empty(found);
     }

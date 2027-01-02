@@ -35,12 +35,16 @@ public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifest
     private const string PageView = "~/Views/PageHost/Index.cshtml";
 
     /// <summary>The posted values of the fields the form declares, as they were typed (nothing else of the post is read); what the form refuses goes into
-    /// <paramref name="state"/>.</summary>
-    public async Task<IReadOnlyDictionary<string, string?>> ReadAsync(string page, IFormCollection post, ModelStateDictionary state)
+    /// <paramref name="state"/>. Of a file it is the name; its content is for the controller.</summary>
+    /// <param name="without">Fields this request does not ask for.</param>
+    public async Task<IReadOnlyDictionary<string, string?>> ReadAsync(string page, IFormCollection post, ModelStateDictionary state,
+        IReadOnlyCollection<string>? without = null)
     {
         var payload = JsonNode.Parse((await PageAsync(page)).PayloadJson)!.AsObject();
         var form = Parts(payload).Select(FormOf).OfType<FormDefinition>().First();
-        var posted = form.Fields.ToDictionary(f => f.Name, f => post[f.Name].FirstOrDefault() is { Length: > 0 } value ? value : null, StringComparer.Ordinal);
+        form = form with { Fields = form.Fields.Where(f => without?.Contains(f.Name) != true).ToList() };
+        var posted = form.Fields.ToDictionary(f => f.Name, f => (f.Kind == FieldKind.File ? post.Files.GetFile(f.Name)?.FileName : post[f.Name].FirstOrDefault())
+            is { Length: > 0 } value ? value : null, StringComparer.Ordinal);
         var checkedForm = FormEngine.Validate(form, posted, new FormRequestContext(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, page, [], null));
         foreach (var (field, error) in checkedForm.Errors) state.AddModelError(field, error.Resolve(CultureInfo.CurrentUICulture));
         foreach (var error in checkedForm.FormErrors) state.AddModelError("", error.Resolve(CultureInfo.CurrentUICulture));

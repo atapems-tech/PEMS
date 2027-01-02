@@ -9,7 +9,7 @@ public enum FileProblem { Missing, Changed, NotListed }
 public static class ProductFolder
 {
     /// <summary>The signed list that lies in the folder.</summary>
-    public static LicenseResult<ReadList> ListOf(string folder, UpdateKeys keys)
+    public static LicenseResult<ReadList> ListOf(string folder, TrustedKeySet keys)
     {
         var path = Path.Combine(folder, ProductListFile.Signed);
         return ProductListFile.ReadSigned(File.Exists(path) ? File.ReadAllText(path) : null, keys);

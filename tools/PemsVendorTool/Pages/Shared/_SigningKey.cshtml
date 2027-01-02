@@ -1,0 +1,15 @@
+@inject SigningKey Signing
+@inject VendorKeyStore Store
+@if (Signing.Open is { } open) { <p>Signed with the key <strong>@open</strong>, which is open.</p> }
+else
+{
+    var keys = Store.List().Reverse().ToList();   // the newest name first
+    if (keys.Count == 0) { <p class="warn">There is no signing key yet: make it on the page <a asp-page="/Keys">Keys</a>.</p> }
+    else
+    {
+        <label for="keyId">Signing key</label>
+        <select id="keyId" name="keyId">@foreach (var k in keys) { <option value="@k.KeyId">@k.KeyId</option> }</select>
+        <label for="passphrase">Its passphrase (asked once; it is not stored)</label>
+        <input id="passphrase" name="passphrase" type="password" required autocomplete="off" />
+    }
+}

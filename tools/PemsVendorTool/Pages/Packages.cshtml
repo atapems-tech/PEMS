@@ -12,28 +12,26 @@ else
         <label for="site">Installation</label>
         <select id="site" name="site">@foreach (var d in Model.Sites) { <option value="@PackagesModel.KeyOf(d)">@d.CustomerRef, @d.Site: @d.Version</option> }</select>
         <label for="file">Package (.unsigned.zip)</label><input id="file" name="file" type="file" required accept=".zip" />
-        <label for="keyFile">File of the update key</label><input id="keyFile" name="keyFile" required size="60" />
-        <label for="passphrase">Passphrase of the update key</label><input id="passphrase" name="passphrase" type="password" required autocomplete="off" />
+        <partial name="_SigningKey" />
         <p><button type="submit">Sign and download</button></p>
     </form>
 }
 @functions {
-    public class PackagesModel(PackageSigner packages, ClientLedger clients, VendorSettings settings) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    public class PackagesModel(PackageSigner packages, ClientLedger clients, SigningKey signing, VendorSettings settings) : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
         public IReadOnlyList<Deployment> Sites => clients.Deployments();
         public string? Message { get; private set; }
 
         public static string KeyOf(Deployment d) => $"{d.CustomerRef}/{d.Site}";
 
-        public Microsoft.AspNetCore.Mvc.IActionResult OnPost(string site, Microsoft.AspNetCore.Http.IFormFile file, string keyFile, string? passphrase)
+        public Microsoft.AspNetCore.Mvc.IActionResult OnPost(string site, Microsoft.AspNetCore.Http.IFormFile file, string? keyId, string? passphrase)
         {
             try
             {
                 var to = Sites.FirstOrDefault(d => KeyOf(d) == site) ?? throw new InvalidOperationException("Choose the installation.");
                 using var content = new MemoryStream();
                 file.CopyTo(content);
-                using var signer = VendorKeyStore.UnlockFile(keyFile.Trim(), passphrase ?? "", KeyPurpose.Update);
-                var made = packages.Sign(to, content.ToArray(), signer, System.IO.Path.Combine(settings.DataDirectory, "packages"), settings.OperatorName);
+                var made = packages.Sign(to, content.ToArray(), signing.Use(keyId, passphrase), System.IO.Path.Combine(settings.DataDirectory, "packages"), settings.OperatorName);
                 return PhysicalFile(System.IO.Path.GetFullPath(made), "application/octet-stream", System.IO.Path.GetFileName(made));
             }
             catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }

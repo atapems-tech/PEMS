@@ -2066,8 +2066,8 @@
       "admin.setup": {
         "title": { "en": "First administrator", "fa": "نخستین مدیر" },
         "description": {
-          "en": "The setup page of a new installation: the code of the server makes the first administrator",
-          "fa": "صفحه‌ی راه‌اندازی سامانه‌ی تازه: با کد روی سرور نخستین مدیر ساخته می‌شود"
+          "en": "The setup page of a new installation: its licence file and its first administrator",
+          "fa": "صفحه‌ی راه‌اندازی سامانه‌ی تازه: فایل مجوز آن و نخستین مدیر آن"
         },
         "payload": {
           "screen": { "module": "admin", "slug": "setup", "program": true },
@@ -2095,10 +2095,30 @@
                     "settings": { "css": "subtitle" },
                     "inputs": {
                       "text": {
+                        "en": "Send this licence key to your supplier. With the licence file you get back, make the first administrator here; then PEMS is open.",
+                        "fa": "این کلید مجوز را برای فروشنده بفرستید. با فایل مجوزی که می‌گیرید، نخستین مدیر را همین‌جا بسازید؛ سپس PEMS باز است."
+                      }
+                    },
+                    "visible": "params.licence == 'yes'"
+                  },
+                  {
+                    "id": "key",
+                    "component": "secret-reveal",
+                    "settings": { "compact": true },
+                    "inputs": { "download": "pems-key.pemsreq", "items": [] },
+                    "visible": "params.licence == 'yes'"
+                  },
+                  {
+                    "id": "by-code",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
                         "en": "This installation has no administrator yet. Make the first one here. The setup code is on the server, in the file setup-code.txt of the secrets folder; only an administrator of the server can read it.",
                         "fa": "این سامانه هنوز مدیری ندارد. نخستین مدیر را اینجا بسازید. کد راه‌اندازی روی سرور است، در فایل setup-code.txt از پوشه‌ی secrets؛ فقط مدیر سرور می‌تواند آن را بخواند."
                       }
-                    }
+                    },
+                    "visible": "params.licence != 'yes'"
                   },
                   {
                     "id": "setup-form",
@@ -2116,9 +2136,10 @@
                             "field": "ConfirmPassword"
                           }
                         ],
-                        "submitLabel": { "en": "Make the administrator", "fa": "ساختن مدیر" },
+                        "submitLabel": { "en": "Set up PEMS", "fa": "راه‌اندازی PEMS" },
                         "submit": { "css": "btn-pems" },
                         "fields": [
+                          { "name": "Licence", "label": { "en": "Licence file", "fa": "فایل مجوز" }, "kind": "file", "accept": ".pemslic,.zip", "required": true },
                           {
                             "name": "Code",
                             "label": { "en": "Setup code", "fa": "کد راه‌اندازی" },
@@ -2178,69 +2199,6 @@
         "payload": {
           "screen": { "module": "admin", "slug": "first-run", "program": true },
           "pages": {
-            "first-run-licence": {
-              "title": { "en": "Licence", "fa": "مجوز" },
-              "layout": "form-card",
-              "frame": "card",
-              "regions": {
-                "main": [
-                  {
-                    "id": "steps",
-                    "component": "stepper",
-                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
-                  },
-                  { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "Licence", "fa": "مجوز" } } },
-                  {
-                    "id": "missing",
-                    "component": "text",
-                    "settings": { "css": "subtitle" },
-                    "inputs": {
-                      "text": {
-                        "en": "Copy the key of this installation, send it to your supplier, and upload the licence file you get back. The program opens at once. This can wait: the other steps work without a licence, and the key stays the same.",
-                        "fa": "کلید این نصب را کپی کنید، برای فروشنده بفرستید و فایل مجوزی را که می‌گیرید بارگذاری کنید؛ سامانه همان لحظه باز می‌شود. این کار می‌تواند بماند: مرحله‌های دیگر بدون مجوز هم کار می‌کنند و کلید همان می‌ماند."
-                      }
-                    },
-                    "visible": "params.licensed != 'yes'"
-                  },
-                  {
-                    "id": "key",
-                    "component": "secret-reveal",
-                    "settings": { "compact": true },
-                    "inputs": { "download": "pems-key.pemsreq", "items": [] },
-                    "visible": "params.licensed != 'yes'"
-                  },
-                  {
-                    "id": "upload",
-                    "component": "button",
-                    "settings": { "css": "w-100 mb-3" },
-                    "inputs": { "label": { "en": "Upload the licence file", "fa": "بارگذاری فایل مجوز" }, "href": "/f/license-upload" },
-                    "visible": "params.licensed != 'yes'"
-                  },
-                  {
-                    "id": "licensed",
-                    "component": "text",
-                    "settings": { "css": "subtitle" },
-                    "inputs": { "text": { "en": "This installation has a valid licence.", "fa": "این سامانه مجوز معتبر دارد." } },
-                    "visible": "params.licensed == 'yes'"
-                  },
-                  {
-                    "id": "next",
-                    "component": "form",
-                    "inputs": {
-                      "definition": {
-                        "id": "next",
-                        "title": { "en": "Go on", "fa": "ادامه" },
-                        "titleHidden": true,
-                        "action": "/first-run/next/Licence",
-                        "submitLabel": { "en": "Go on", "fa": "ادامه" },
-                        "submit": { "css": "btn-pems" },
-                        "fields": []
-                      }
-                    }
-                  }
-                ]
-              }
-            },
             "first-run-finish": {
               "title": { "en": "Ready", "fa": "آماده" },
               "layout": "form-card",

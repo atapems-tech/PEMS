@@ -34,31 +34,30 @@ public sealed class TrustedKeySet
             : LicenseResult<OpenedFile>.Fail(LicenseFailure.BadSignature);
     }
 
-    /// <summary>The licence keys compiled into this assembly (empty until the real public key exists, plan row #107).</summary>
+    /// <summary>The public signing keys of the supplier compiled into this assembly (empty until the owner makes the first one).</summary>
     public static TrustedKeySet LoadEmbedded() => new(EmbeddedKeys("trusted-keys.json"));
 
-    /// <summary>The keys this program accepts a licence of: <see cref="LoadEmbedded"/>, and in a development build also the developer's own key, whose name
-    /// begins with <c>dev-</c> (docs/guidelines/05).</summary>
-    public static TrustedKeySet OfThisBuild() => new(EmbeddedKeys("trusted-keys.json").Concat(OfDeveloper(forUpdates: false)));
+    /// <summary>The keys this program accepts a licence, a version, an update or a package of: <see cref="LoadEmbedded"/>, and in a development build also the
+    /// developer's own, whose name begins with <c>dev-</c> (docs/guidelines/05). What a signature is for says its prefix (<see cref="FileFormats"/>), so a
+    /// file of one kind never stands in for another.</summary>
+    public static TrustedKeySet OfThisBuild { get; } = new(LoadEmbedded().Keys.Concat(OfDeveloper()));
 
-    /// <summary>What the name of a developer's own key begins with; the longer one signs versions, the other one licences.</summary>
-    private const string Developer = "dev-";
-    public const string DeveloperUpdates = Developer + "update-";
+    /// <summary>What the name of a developer's own key begins with.</summary>
+    public const string Developer = "dev-";
 #if DEVELOPMENT_KEY
     public const string DeveloperFile = "development-keys.json";
 #endif
 
-    internal static IEnumerable<TrustedKey> OfDeveloper(bool forUpdates)
+    private static IEnumerable<TrustedKey> OfDeveloper()
     {
 #if DEVELOPMENT_KEY
         if (typeof(TrustedKeySet).Assembly.GetManifestResourceInfo("PEMS.Licensing." + DeveloperFile) is not null)
-            return EmbeddedKeys(DeveloperFile).Where(k => k.KeyId.StartsWith(Developer, StringComparison.Ordinal)
-                && k.KeyId.StartsWith(DeveloperUpdates, StringComparison.Ordinal) == forUpdates);
+            return EmbeddedKeys(DeveloperFile).Where(k => k.KeyId.StartsWith(Developer, StringComparison.Ordinal));
 #endif
         return [];
     }
 
-    internal static IReadOnlyList<TrustedKey> EmbeddedKeys(string name)
+    private static IReadOnlyList<TrustedKey> EmbeddedKeys(string name)
     {
         using var stream = typeof(TrustedKeySet).Assembly.GetManifestResourceStream("PEMS.Licensing." + name)
             ?? throw new InvalidOperationException($"Embedded {name} is missing.");
@@ -66,18 +65,4 @@ public sealed class TrustedKeySet
     }
 
     private sealed record TrustedKeyFile(List<TrustedKey> Keys);
-}
-
-/// <summary>The keys that may sign versions and packages. It is a type and a list of its own, so a licence key never opens an update and an update key never
-/// a licence.</summary>
-public sealed class UpdateKeys(IEnumerable<TrustedKey> keys)
-{
-    private readonly TrustedKeySet _keys = new(keys);
-
-    /// <summary>The update keys compiled into this assembly (empty until the owner makes the first one); in a development build also the developer's own.</summary>
-    public static UpdateKeys Embedded { get; } = new(TrustedKeySet.EmbeddedKeys("trusted-update-keys.json").Concat(TrustedKeySet.OfDeveloper(forUpdates: true)));
-
-    public IReadOnlyCollection<TrustedKey> Keys => _keys.Keys;
-
-    public LicenseResult<OpenedFile> Open(string? text) => _keys.Open(text, FileFormats.List);
 }

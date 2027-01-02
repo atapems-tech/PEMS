@@ -24,22 +24,22 @@ public sealed class VersionLedger
                 signed_by TEXT NOT NULL, taken_in_utc TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS artifacts(version TEXT NOT NULL, path TEXT NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, sha256 TEXT NOT NULL,
                 PRIMARY KEY(version, path));
-            CREATE TABLE IF NOT EXISTS update_keys(key_id TEXT PRIMARY KEY, public_key TEXT NOT NULL, created_utc TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS signing_keys(key_id TEXT PRIMARY KEY, public_key TEXT NOT NULL, created_utc TEXT NOT NULL);
             """);
     }
 
-    /// <summary>The public halves of the update keys this tool made or signed with.</summary>
-    public UpdateKeys Keys()
-        => new(_ledger.Read("SELECT key_id,public_key FROM update_keys ORDER BY created_utc", r => new TrustedKey(r.GetString(0), r.GetString(1))));
+    /// <summary>The public halves of the keys versions, updates and packages were signed with. They go with the copy of the library, which has no key store.</summary>
+    public TrustedKeySet Keys()
+        => new(_ledger.Read("SELECT key_id,public_key FROM signing_keys ORDER BY created_utc", r => new TrustedKey(r.GetString(0), r.GetString(1))));
 
-    /// <summary>Keeps the public half of an update key, once.</summary>
+    /// <summary>Keeps the public half of a signing key, once.</summary>
     public void Know(string keyId, string publicKey, string operatorName, DateTimeOffset now)
     {
         var known = Keys().Keys.FirstOrDefault(k => k.KeyId == keyId);
         if (known?.PublicKey == publicKey) return;
-        if (known is not null) throw new InvalidOperationException($"Another update key has the name {keyId} already.");
-        _ledger.Record(operatorName, "update_key", keyId, "public=" + publicKey, now, (c, t) => Ledger.Exec(c, t,
-            "INSERT INTO update_keys(key_id,public_key,created_utc) VALUES($k,$p,$u)", ("$k", keyId), ("$p", publicKey), ("$u", Ledger.Iso(now))));
+        if (known is not null) throw new InvalidOperationException($"Another signing key has the name {keyId} already.");
+        _ledger.Record(operatorName, "signing_key", keyId, "public=" + publicKey, now, (c, t) => Ledger.Exec(c, t,
+            "INSERT INTO signing_keys(key_id,public_key,created_utc) VALUES($k,$p,$u)", ("$k", keyId), ("$p", publicKey), ("$u", Ledger.Iso(now))));
     }
 
     public IReadOnlyList<LibraryVersion> Versions()

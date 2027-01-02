@@ -14,7 +14,7 @@ This agreement is made between the Licensor and the Customer. It applies to the 
 
 2. Acceptance
 
-2.1 The Customer accepts this agreement by choosing "I Agree" in the installer, or by installing or using PEMS.
+2.1 The Customer accepts this agreement by ticking "I accept the agreement" in the installer, or by installing or using PEMS.
 2.2 The person who accepts confirms that they may do so for the Customer.
 2.3 Who does not accept this agreement may not install or use PEMS.
 

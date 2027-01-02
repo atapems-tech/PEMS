@@ -30,10 +30,10 @@ public static partial class ProductListFile
 
     public static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
-    /// <summary>Reads a signed list: only a key that may sign updates is taken, a licence key is not.</summary>
-    public static LicenseResult<ReadList> ReadSigned(string? text, UpdateKeys keys)
+    /// <summary>Reads a signed list: signed by a key the program trusts, and as a list.</summary>
+    public static LicenseResult<ReadList> ReadSigned(string? text, TrustedKeySet keys)
     {
-        var opened = keys.Open(text);
+        var opened = keys.Open(text, FileFormats.List);
         if (!opened.Ok) return LicenseResult<ReadList>.Fail(opened.Failure, opened.Detail);
         var (file, key) = opened.Value!;
         var read = Read(file.PayloadBytes, key.KeyId);

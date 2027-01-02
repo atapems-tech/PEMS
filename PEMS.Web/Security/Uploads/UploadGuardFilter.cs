@@ -19,7 +19,8 @@ public sealed class UploadPolicyAttribute : Attribute
 
 /// <summary>On the generic hosts (<c>/f</c>, <c>/a</c>) the profile of an upload is not fixed in code: the action definition names it (<c>file.upload</c>,
 /// parameter <c>profile</c>) and the handler runs the same <see cref="IUploadGuard"/> before anything is stored. A file that no <c>file.upload</c> step reads
-/// is never saved, so the filter lets the request through.</summary>
+/// is never saved, so the filter lets the request through. A controller that shows the answer of the guard at its field asks the guard itself and has this
+/// mark too.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class DefinitionUploadPolicyAttribute : Attribute;
 

@@ -45,7 +45,7 @@ public sealed class UpdateFileTests : IDisposable
     public void A_file_for_another_version_with_another_key_or_changed_is_refused()
     {
         var (file, old) = (_made.File("one"), _made.Installed("2027.1.0"));
-        Assert.Equal(UpdateProblem.List, UpdateFile.Read(file, TestUpdateKey.Nobody).Refusal!.Problem);
+        Assert.Equal(UpdateProblem.List, UpdateFile.Read(file, TestSigningKey.Nobody).Refusal!.Problem);
         Assert.Equal(UpdateProblem.OtherOrigin, UpdateFile.Check(file, _made.Installed("2027.2.0"), _made.Key.Trust)!.Problem);
 
         File.AppendAllText(Path.Combine(old, "wwwroot/site.css"), "!");

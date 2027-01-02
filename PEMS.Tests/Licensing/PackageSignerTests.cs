@@ -11,7 +11,7 @@ namespace PEMS.Tests.Licensing;
 public sealed class PackageSignerTests : IDisposable
 {
     private readonly VendorSide _vendor = new();
-    private readonly TestUpdateKey _key = new();
+    private readonly TestSigningKey _key = new();
 
     public void Dispose()
     {

@@ -246,19 +246,20 @@ public class VendorToolTests
     }
 
     [Fact]
-    public void An_update_key_is_written_where_the_owner_says_and_never_opens_as_a_licence_key()
+    public void The_passphrase_is_asked_once_until_the_key_rests()
     {
-        const string passphrase = "test-passphrase-not-a-secret";
         using var vendor = new VendorSide();
-        var folder = Path.Combine(vendor.Dir, "stick");
-        var made = VendorKeyStore.MakeUpdateKey(folder, "update-1", passphrase, vendor.Time.GetUtcNow());
-        var file = VendorKeyStore.UpdateKeyFile(folder, "update-1");
-        using (var signer = VendorKeyStore.UnlockFile(file, passphrase, KeyPurpose.Update)) Assert.Equal(made.PublicKey, signer.PublicKey);
-        Assert.Throws<System.Security.Cryptography.CryptographicException>(() => VendorKeyStore.UnlockFile(file, passphrase, KeyPurpose.Licence));
-        var licenceKey = Directory.GetFiles(Path.Combine(vendor.Dir, "keys")).Single();
-        Assert.Throws<System.Security.Cryptography.CryptographicException>(() => VendorKeyStore.UnlockFile(licenceKey, passphrase, KeyPurpose.Update));
-        Assert.Throws<InvalidOperationException>(() => VendorKeyStore.MakeUpdateKey(folder, "update-1", passphrase, vendor.Time.GetUtcNow()));
-        Assert.Equal($$"""{"key_id":"update-1","public_key":"{{made.PublicKey}}"}""", VendorKeyStore.PublicLine(new(made.KeyId, made.PublicKey)));
+        using var signing = new SigningKey(vendor.Keys, vendor.Time);
+        Assert.Throws<InvalidOperationException>(() => signing.Use(null, null));
+        Assert.Throws<System.Security.Cryptography.CryptographicException>(() => signing.Use("vend-TEST0001", "a-wrong-passphrase!!"));
+        Assert.Null(signing.Open);
+
+        Assert.Equal("vend-TEST0001", signing.Use("vend-TEST0001", "test-passphrase-not-a-secret").KeyId);
+        vendor.Time.Advance(SigningKey.Rest - TimeSpan.FromSeconds(1));
+        Assert.Equal(vendor.Signer.PublicKey, signing.Use(null, null).PublicKey);   // another page, no passphrase
+        vendor.Time.Advance(SigningKey.Rest);
+        Assert.Null(signing.Open);
+        Assert.Throws<InvalidOperationException>(() => signing.Use(null, null));
     }
 
     [Fact]

@@ -85,7 +85,7 @@ public class UpdatesController(ProgramUpdates updates, LicenseManager licence, C
         if (state.Fault is not null) parts["ended"] = new { message = Why(state) };
         if (state.IsOver) parts["report"] = new { values = ReportOf(state) };
         if (updates.Trial is { } trial) parts["trial"] = new { message = trial.Told };
-        if (phase is "ready" && UpdateFile.Read(updates.FileOf(state), UpdateKeys.Embedded).List?.List.Changes is { } changes)
+        if (phase is "ready" && UpdateFile.Read(updates.FileOf(state), TrustedKeySet.OfThisBuild).List?.List.Changes is { } changes)
             parts["changes"] = new { text = TranslatableText.Of(("en", changes.En), ("fa", changes.Fa)) };
         return parts;
     }

@@ -199,9 +199,9 @@ Refer to checks, do not copy them. Screens: [README.md](../../README.md) "Manual
 - `Licensing__*` stands in every `env/*.env`; `Licensing__Enforce` stays `false` until the rollout ([chapter 04](04-platform-direction.md) section 5).
 - `tools/PemsVendorTool` runs on an owner's computer only, on the loopback address, with its own `vendor.env` (from `vendor.env.example`, named by `VENDOR_ENV_FILE`).
 - **Try the licence on your own computer** (SCRUM-399). You use a key of your own, never the key of the owner:
-  1. Start the vendor tool with a folder of your own. On the page **Keys** make a licence key named `dev-<your name>`.
-  2. Save the text under "Public keys for the product" as `PEMS.Licensing/Crypto/development-keys.json`. Git ignores the file.
-  3. Build PEMS and start it with the variable `Licensing__Enforce=true`. Change no file in `env/`.
+  1. Start the vendor tool with a folder of your own. On the page **Keys** make a key named `dev-<your name>`.
+  2. Save the text under "For the program" as `PEMS.Licensing/Crypto/development-keys.json`. Git ignores the file.
+  3. Build PEMS and start it with the variable `Licensing__Enforce=true`, in PowerShell as an administrator: Windows lets nobody else make the key of an installation. Change no file in `env/`.
   4. Sign in as system administrator, copy the key of the page **Licence**, make the licence in the vendor tool and upload the file.
   5. Without the variable nothing is checked again.
 - A release always checks and knows no `dev-` key: `Release.ps1` builds it without the file and the code that reads it, and `scan.py` stops a program that has one.
@@ -213,19 +213,21 @@ One real installation on the computer of the owner, to see that an update by one
 | Part | Where |
 |---|---|
 | Branch | `update-test`: `main` and one commit with the next version and a migration of its own. It is never merged into `main`. |
-| Folder | `C:\titan-wt\update-test`: `source` (the checkout of the branch), `versions` (with their installers), `files` (the update files), `program`, `data` (with the backups), `origin` (to start again), `keys` |
+| Folder | `C:\titan-wt\update-test`: `source` (the checkout of the branch), `versions` (with their installers), `files` (the update files), `program`, `data` (with the backups), `origin` (to start again), `vendor` (the vendor tool of this environment with its key) |
 | Databases on `localhost` | `PEMS_NEW_TRY` and `PEMS_NEW_TRY_update_trial`. Every name that starts with `PEMS_NEW_TRY` belongs to it, and nothing else does. |
 | Services | `PEMS-UpdateTest` and `PEMS-UpdateTest-Updater`, `https://localhost:8449` |
 
 Everything goes through `tools/release/UpdateTest.ps1`. Everything but *Build* and *Look* works on services of Windows, so it needs PowerShell as an administrator. The window says which step it is at, what is expected and what goes on; the closing report is also in `report.txt` of the folder.
 
-1. **Prove everything in one go:** `UpdateTest.ps1 Prove`, about 20 minutes: it removes the test installation of before, installs the first version as a customer does, gives it the three files and brings the first version back.
-1. **Set it up**, or after a change in `main`: a checkout of `origin/main`, `UpdateTest.ps1 Build`; then the branch, `git merge origin/main`, `UpdateTest.ps1 Build`. Then `UpdateTest.ps1 Install`, once: it runs the installer of the origin on an empty database, so it proves a first installation too. For an origin that is there already, take its folder out of `versions` and remove the old installation in the settings of Windows first.
-2. **Run an update:** `UpdateTest.ps1 Update -File good`, `damaged` or `broken`. `damaged` has to be refused, `broken` has to go back.
-3. **Look at the result:** the script says each stage with its time and compares the rows of every table and every file before and after (not the setup code, which each start makes anew). After `damaged` and `broken` nothing may be changed. `UpdateTest.ps1 Look` shows what is installed.
-4. **Start again from the origin:** `UpdateTest.ps1 Again`.
+1. **Build it**, or after a change in `main`: a checkout of `origin/main`, `UpdateTest.ps1 Build`; then the branch, `git merge origin/main`, `UpdateTest.ps1 Build`.
+2. **Install it:** `UpdateTest.ps1 Prove`, about 8 minutes: it removes the test installation of before and installs the first version as a customer does. It checks its licence like a real one, because *Build* turns the check on in the programs it makes.
+3. **Give it its licence**, in the browser: the setup page shows the licence key; `UpdateTest.ps1 Vendor` opens the vendor tool with the key of this environment; the page *Issue* makes the licence file, and the setup page takes it with the first administrator. Before that nothing else opens, and no update is taken.
+4. **Prove the updates:** `UpdateTest.ps1 Updates`, about 15 minutes: it keeps the installation as it is now, with its users and their work, gives it the three files and brings back what was kept.
+5. **Run one update:** on the page of PEMS with a file of `files`, or `UpdateTest.ps1 Update -File good`, `damaged` or `broken`. `damaged` has to be refused, `broken` has to go back.
+6. **Look at the result:** the script says each stage with its time and compares the rows of every table and every file before and after (not what an update or a start writes itself). After `damaged` and `broken` nothing may be changed. `UpdateTest.ps1 Look` shows what is installed.
+7. **Start again from what was kept:** `UpdateTest.ps1 Again`.
 
-It is signed with a key of its own, `dev-update-test`, which the script makes in `keys`. Only a development build trusts such a key; a release knows none. The two real keys are never used here.
+It is signed with a key of its own, `dev-test`, which the script makes in `vendor\keys` with its passphrase beside it. Only a development build trusts such a key; a release knows none. The real key is never used here. The library of the vendor tool takes no version without a tag, so the page *Updates* makes no file here; the files are those of `files`.
 
 ## Cloud sessions
 

@@ -52,8 +52,7 @@
 <form method="post" asp-page-handler="TakeIn" class="card">
     <h2>Take in a release</h2>
     <label for="release">Folder of the release (pems-&lt;version&gt;)</label><input id="release" name="release" required size="60" />
-    <label for="keyFile">File of the update key (not needed when the program is signed already)</label><input id="keyFile" name="keyFile" size="60" />
-    <label for="passphrase">Passphrase of the update key</label><input id="passphrase" name="passphrase" type="password" autocomplete="off" />
+    <partial name="_SigningKey" />
     <p><button type="submit">Sign and take in</button></p>
 </form>
 <form method="post" class="card">
@@ -68,6 +67,7 @@
     {
         private readonly VersionLedger _ledger;
         private readonly ClientLedger _clients;
+        private readonly SigningKey _signing;
         private readonly VendorSettings _settings;
         public VersionLibrary Library { get; }
         public IReadOnlyList<LibraryVersion> Versions => _ledger.Versions();
@@ -75,8 +75,8 @@
         public string? CopyDirectory => _settings.LibraryCopyDirectory;
         public string? Message { get; private set; }
 
-        public VersionsModel(VersionLibrary library, VersionLedger ledger, ClientLedger clients, VendorSettings settings)
-            => (Library, _ledger, _clients, _settings) = (library, ledger, clients, settings);
+        public VersionsModel(VersionLibrary library, VersionLedger ledger, ClientLedger clients, SigningKey signing, VendorSettings settings)
+            => (Library, _ledger, _clients, _signing, _settings) = (library, ledger, clients, signing, settings);
 
         public IEnumerable<Deployment> ClientsOf(string version) => _clients.Deployments().Where(d => d.Version == version);
 
@@ -88,11 +88,8 @@
 
         public string? NotesOf(string version) => Library.FileOf(version, VersionLibrary.Notes) is { } file && System.IO.File.Exists(file) ? System.IO.File.ReadAllText(file) : null;
 
-        public void OnPostTakeIn(string release, string? keyFile, string? passphrase) => Try(() =>
-        {
-            using var signer = string.IsNullOrWhiteSpace(keyFile) ? null : VendorKeyStore.UnlockFile(keyFile.Trim(), passphrase ?? "", KeyPurpose.Update);
-            return $"Version {Library.TakeIn(release.Trim(), signer, _settings.OperatorName).Version} is in the library.";
-        });
+        public void OnPostTakeIn(string release, string? keyId, string? passphrase)
+            => Try(() => $"Version {Library.TakeIn(release.Trim(), _signing.Use(keyId, passphrase), _settings.OperatorName).Version} is in the library.");
 
         public void OnPostAddSetup(string version, string file) => Try(() =>
         {

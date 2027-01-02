@@ -43,6 +43,7 @@ builder.Services.AddSingleton(settings);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(new Ledger(Path.Combine(settings.DataDirectory, "ledger.sqlite")));
 builder.Services.AddSingleton(new VendorKeyStore(Path.Combine(settings.DataDirectory, "keys")));
+builder.Services.AddSingleton<SigningKey>();
 builder.Services.AddSingleton(sp => new RequestValidator(sp.GetRequiredService<Ledger>(), settings.TransferCap));
 builder.Services.AddSingleton<LicenseIssuer>();
 builder.Services.AddSingleton<VersionLedger>();

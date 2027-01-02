@@ -22,7 +22,6 @@ public sealed class LicenceForm
     public string? ModuleUpdates { get; set; }
     public List<string> Deployment { get; set; } = [];
     public string? Note { get; set; }
-    public string? KeyId { get; set; }
 
     public static LicenceForm For(RequestPayload request, LedgerRow? last, string? site)
     {

@@ -18,7 +18,7 @@ public static class SignCommand
         if (!File.Exists(target) && !Directory.Exists(target)) { told.WriteLine($"There is no folder or package: {target}"); return 1; }
         try
         {
-            using var signer = VendorKeyStore.UnlockFile(key, passphrase(), KeyPurpose.Update);
+            using var signer = VendorKeyStore.UnlockFile(key, passphrase());
             if (Directory.Exists(target)) ListSigner.SignFolder(target, signer);
             else
             {

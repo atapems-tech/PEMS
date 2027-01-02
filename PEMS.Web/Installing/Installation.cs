@@ -208,6 +208,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
     {
         Directory.CreateDirectory(_data.Root!);
         machine.Protect(_data.Root!, [AccountOf(answers.Instance)]);
+        machine.LetUseLicenceKey(answers.Instance, AccountOf(answers.Instance));
         foreach (var folder in _data.All) Directory.CreateDirectory(folder);
         if (DatabaseAccount(answers.DatabaseServer) is { } database && !machine.Allow(_data.Backups!, database))
             log.Say("install.sqlBackup", database);
@@ -244,6 +245,7 @@ public sealed class Installation(InstallAnswers answers, IMachine machine, Insta
         }
         var settings = answers.Settings();
         settings[ServerCertificate.PathSetting] = CertificateFile;
+        foreach (var (key, value) in Agreement.Accepted(source, Clock.UtcNow)) settings[key] = value;
         // the files take the rights of their folder, so the account of the service can read and change them
         new OwnSettings(_data, new ConfigurationManager()).Keep(settings, new Dictionary<string, string>
         {

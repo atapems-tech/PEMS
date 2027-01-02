@@ -1,7 +1,7 @@
 # Licence acceptance
 
 Done once before the first sale, and again when a version changed the licence. Everything is done on the two pages people use: *Licence* in PEMS, and the
-[vendor tool](../../tools/PemsVendorTool/README.md). It needs a built version, two test servers (or virtual machines), and a licence key pair
+[vendor tool](../../tools/PemsVendorTool/README.md). It needs a built version, two test servers (or virtual machines), and the signing key
 ([KEY_MANAGEMENT.md](KEY_MANAGEMENT.md)). Copy the table into the Jira issue and write the day and *yes* or what was seen behind each line.
 
 The last column names the test that proves the same without people (`PEMS.Tests/Licensing`). Run them first:
@@ -9,9 +9,9 @@ The last column names the test that proves the same without people (`PEMS.Tests/
 
 | # | Do | Must be seen | Proven by |
 |---|---|---|---|
-| 1 | Install PEMS new, make the administrator, go to the step *Licence* | A key that can be copied. Every other page leads back to *Licence* | `UploadOpensTests`, `SurfaceAndPackageTests` |
+| 1 | Install PEMS new and open its address | The last page of the installer and the setup page show the same licence key, with a button to copy it. Every other page leads back to the setup page; no code is asked | `FirstAdministratorTests` |
 | 2 | Vendor tool, *Issue*: paste the key, name the client, *term*, last day in 20 days, make the file | The file is offered. *Ledger* has one row with the same installation and machine as the page of PEMS | `LicenceLifeTests` |
-| 3 | Upload the file in PEMS | The program opens at once, without a new start. Kind, last day and days left are right | `UploadOpensTests`, `LicenceLifeTests` |
+| 3 | On the setup page give the file of another installation, then the own file with one sign changed, then the own file, with a user name and a password | The first two are refused with a reason and no user is there. With the third the program opens at once, and the setup page is not found any more. On *Licence* kind, last day and days left are right, and the agreement with its day | `FirstAdministratorTests`, `UploadOpensTests`, `LicenceLifeTests` |
 | 4 | Paste the same key into *Issue* again | The same file is offered again; *Ledger* still has one row | `LicenceLifeTests`, `VendorToolTests` |
 | 5 | Upload a file of the second server, then the own file with one sign changed in a text editor | Both are refused with a reason; the licence in use stays | `ActivationFlowTests` |
 | 6 | Sign in as an administrator now that fewer than 30 days are left | A message names the last day | `LicenceReminderTests` |

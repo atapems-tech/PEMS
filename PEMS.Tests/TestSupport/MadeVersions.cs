@@ -11,7 +11,7 @@ public sealed class MadeVersions : IDisposable
     private readonly VendorSide _vendor = new();
     private readonly VersionLibrary _library;
 
-    public TestUpdateKey Key { get; } = new();
+    public TestSigningKey Key { get; } = new();
     public ClientLedger Clients { get; }
     public UpdateBuilder Updates { get; }
     public string Dir => _vendor.Dir;

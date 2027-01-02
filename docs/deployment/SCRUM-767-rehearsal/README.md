@@ -15,7 +15,7 @@ Everything here is synthetic (keys `rehearsal-767*`, module `Rehearsal`); fa and
 | `make_import_files.py` | Writes the three import files from `source/` (`python make_import_files.py`, standard library only). Run it again after any change to `source/`. |
 | `check_rehearsal.py` | Checks the import files with the rules the server applies (content hash, key patterns, menu / form / permission-set rules, fa+en labels, no collision with product keys, step 3 really rolls back). `python check_rehearsal.py` prints `all checks passed`. |
 
-No signed zip is in the repository: a migrator package is signed with the update key, which never leaves the computer of the
+No signed zip is in the repository: a migrator package is signed with the signing key, which never leaves the computer of the
 owner. So the package is built from these files on the vendor instance, signed with the vendor tool and then run on demo.
 
 ## Before you start
@@ -25,7 +25,7 @@ owner. So the package is built from these files on the vendor instance, signed w
   `Definitions.Create`, and publishing in the workbench needs `Definitions.Approve`).
   No menu shows these forms, because they are for us only: `/f/packager-definitions`, `/f/packager-feed`
   and `/f/packager-feed-preview`.
-- **Demo**: its build holds the public update key (`trusted-update-keys.json`); you are signed in as SystemAdmin.
+- **Demo**: its build holds the public signing key (`trusted-keys.json`); you are signed in as SystemAdmin.
 - **Signing**: each downloaded `*.unsigned.zip` is signed once with `PemsVendorTool sign <file> --key <key file>`
   ([vendor tool](../../../tools/PemsVendorTool/README.md)); the signed `*.zip` is the file for demo.
 - **No version is named**: the packages are built with `/f/packager-definitions` (SCRUM-1224), a signed feed with only
