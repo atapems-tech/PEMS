@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.DTOs;
+using PEMS.Persistence.Recovery;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Services;
@@ -17,7 +18,7 @@ namespace PEMS.Tests.Deployment;
 /// build through the real migrator, and the result is the same database a fresh install gives:
 ///   1. a throw-away database is brought to exactly the release's migration set (also when later merges inserted older
 ///      timestamps into the chain), 2. every table that can take one gets a representative row, 3. DatabaseUpdateService
-///      updates it, 4. nothing is pending, no table lost rows, and the schema equals a fresh install's.
+///      updates it, 4. nothing is pending, no table lost rows or values a migration does not name, and the schema equals a fresh install's.
 /// Also: the pre-update backup is the rollback point (a failed backup stops the update; restoring the backup returns
 /// the pre-update state). Server: <see cref="ThrowawaySqlServer"/>. Run in CI by .github/workflows/migration-chain.yml.
 /// </summary>
@@ -79,7 +80,7 @@ public class DatabaseUpgradePathSqlTests : IClassFixture<DatabaseUpgradePathSqlT
                 _output.WriteLine($"  not filled: {table} - {why}");
             Assert.True(fill.TablesWithRows >= fill.TablesTotal * MinimumFilledShare,
                 $"only {fill.TablesWithRows} of {fill.TablesTotal} tables could be filled; the data check would prove too little");
-            var before = await RepresentativeDataFiller.RowCountsAsync(cs);
+            var before = await FingerprintsAsync(cs);
 
             await using (var ctx = ThrowawaySqlServer.NewContext(cs))
             {
@@ -93,10 +94,8 @@ public class DatabaseUpgradePathSqlTests : IClassFixture<DatabaseUpgradePathSqlT
                 Assert.Equal(DatabaseSetupState.UpToDate, update.StateAfter);
             }
 
-            var after = await RepresentativeDataFiller.RowCountsAsync(cs);
-            var lost = before.Where(b => after.TryGetValue(b.Key, out var a) && a < b.Value)
-                .Select(b => $"{b.Key}: {b.Value} -> {after[b.Key]}").ToList();
-            Assert.True(lost.Count == 0, "rows lost by the upgrade: " + string.Join("; ", lost));
+            var lost = TableFingerprints.Lost(before, await FingerprintsAsync(cs), MeantBy(chain.Except(release.MigrationSet(chain))));
+            Assert.True(lost.Count == 0, "the upgrade lost or changed data no migration names: " + string.Join("; ", lost));
 
             // the start of the program makes the table of the uploads; a migration makes it before that only where old uploads wait to be kept
             var diff = SqlSchemaSnapshot.Diff(_fresh.Schema, await SqlSchemaSnapshot.ReadAsync(cs)).Where(line => !line.Contains("|mod|staged_import_batch", StringComparison.Ordinal)).ToList();
@@ -108,6 +107,27 @@ public class DatabaseUpgradePathSqlTests : IClassFixture<DatabaseUpgradePathSqlT
         {
             await ThrowawaySqlServer.DropAsync(master, dbName);
         }
+    }
+
+    private static async Task<Dictionary<string, TableFingerprints.Table>> FingerprintsAsync(string cs)
+    {
+        await using var connection = new SqlConnection(cs);
+        await connection.OpenAsync();
+        return await TableFingerprints.ReadAsync(connection);
+    }
+
+    /// <summary>What these migrations may change: a table that is dropped, a column they name together with its table, and the record of the updates itself.</summary>
+    private static Func<string, string?, bool> MeantBy(IEnumerable<string> migrations)
+    {
+        var texts = migrations.Select(id => File.ReadAllText(Path.Combine(SupportedReleases.MigrationsDirectory(), id + ".cs")))
+            .Select(text => text.Split("void Down(")[0]).ToList();
+        static bool Names(string text, string name) => System.Text.RegularExpressions.Regex.IsMatch(text, $@"\b{System.Text.RegularExpressions.Regex.Escape(name)}\b");
+        return (table, column) =>
+        {
+            var name = table.Split('.', 2)[1];
+            if (name is "__EFMigrationsHistory" or "DatabaseUpdateRuns") return true;
+            return texts.Any(text => Names(text, name) && (column is null ? text.Contains("DropTable", StringComparison.Ordinal) || text.Contains("DROP TABLE", StringComparison.Ordinal) : Names(text, column)));
+        };
     }
 
     [Fact]
@@ -203,7 +223,8 @@ public class DatabaseUpgradePathSqlTests : IClassFixture<DatabaseUpgradePathSqlT
     }
 
     private static DatabaseUpdateService NewService(PEMSDbContext ctx, bool backupBeforeUpdate = false, string? backupDirectory = null)
-        => new(ctx, NullLogger<DatabaseUpdateService>.Instance, 30, backupBeforeUpdate, backupDirectory);
+        => new(ctx, NullLogger<DatabaseUpdateService>.Instance, 30, backupBeforeUpdate,
+            BackupStore.DatabaseOnly(ctx.Database.GetConnectionString()!, 30, backupDirectory, NullLogger<BackupStore>.Instance));
 
     private static async Task<string> DefaultBackupFolderAsync(string master)
     {

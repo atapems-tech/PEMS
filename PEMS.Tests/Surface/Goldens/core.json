@@ -1014,6 +1014,7 @@
           "event-type": {
             "choices": [
               "admin-recovery",
+              "first-administrator",
               "password-help"
             ]
           },
@@ -1042,6 +1043,7 @@
               "forgot-password",
               "recovery-code",
               "second-admin-reset",
+              "setup-code",
               "unknown",
               "vendor-token"
             ]

@@ -1,10 +1,11 @@
 using PEMS.Application.Interfaces;
 using PEMS.Licensing;
 using PEMS.Licensing.Formats;
+using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Services;
 
-public sealed class LicencePageService(LicenseManager manager) : ILicencePageService
+public sealed class LicencePageService(LicenseManager manager, LicenceChecker licence) : ILicencePageService
 {
     public async Task<List<LicenceStatusRowDto>> StatusAsync(CancellationToken ct = default)
     {
@@ -30,7 +31,7 @@ public sealed class LicencePageService(LicenseManager manager) : ILicencePageSer
     public async Task<LicenceApplyResult> ApplyAsync(byte[] file, CancellationToken ct = default)
     {
         if (file is null || file.Length == 0) return new LicenceApplyResult(false, "Lic_Err_NoFile");
-        var outcome = await manager.ApplyLicenceAsync(file, ct);
+        var outcome = await licence.ApplyAsync(file, ct);
         return outcome.Applied ? new LicenceApplyResult(true, "Lic_Applied") : new LicenceApplyResult(false, "Lic_Fail_" + outcome.Failure);
     }
 }

@@ -107,7 +107,7 @@ public abstract class ConversionStep(string name)
         string Filled(string text)
             => values.Aggregate(text, (now, v) => now.Replace("@" + v.Name, "N'" + v.Value.Replace("'", "''") + "'", StringComparison.Ordinal));
         var rows = await AdminDb.ExecuteAsync(Db, Filled(sql), [], ct);
-        if (rows != 0) await KeepAsync(Filled(undo), null, ct);
+        if (rows != 0) await KeepAsync(Db, Name, Filled(undo), null, ct);
         return rows;
     }
 
@@ -115,11 +115,12 @@ public abstract class ConversionStep(string name)
     protected async Task ChangeAsync(string table, string column, string where, string old, string now, CancellationToken ct)
     {
         await AdminDb.ExecuteAsync(Db, $"UPDATE {table} SET {column} = @p0 WHERE {where};", [now], ct);
-        await KeepAsync($"UPDATE {table} SET {column} = @old WHERE {where};", old, ct);
+        await KeepAsync(Db, Name, $"UPDATE {table} SET {column} = @old WHERE {where};", old, ct);
     }
 
-    private Task KeepAsync(string undo, string? old, CancellationToken ct)
-        => AdminDb.ExecuteAsync(Db, "INSERT INTO [dbo].[ConversionUndo] ([Step], [Undo], [Old]) VALUES (@p0, @p1, @p2);", [Name, undo, old], ct);
+    /// <summary>Keeps the statement that undoes a change, with the value it puts back (<c>@old</c>).</summary>
+    internal static Task KeepAsync(PEMSDbContext db, string step, string undo, string? old, CancellationToken ct)
+        => AdminDb.ExecuteAsync(db, "INSERT INTO [dbo].[ConversionUndo] ([Step], [Undo], [Old]) VALUES (@p0, @p1, @p2);", [step, undo, old], ct);
 
     /// <summary>Saves the changed rows and keeps the old value of every changed column. A new definition or version is served no more after an undo; its row
     /// stays.</summary>
@@ -130,7 +131,7 @@ public abstract class ConversionStep(string name)
             .SelectMany(e => e.Properties.Where(p => p.IsModified && !p.Metadata.IsPrimaryKey())
                 .Select(p => (Undo: $"UPDATE {Table(e)} SET {Column(p.Metadata)} = @old WHERE {Key(e)};", Old: Text(p.OriginalValue)))).ToList();
         await Db.SaveChangesAsync(ct);
-        foreach (var (undo, old) in changed) await KeepAsync(undo, old, ct);
+        foreach (var (undo, old) in changed) await KeepAsync(Db, Name, undo, old, ct);
     }
 
     private static string Table(EntityEntry row) => $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}]";

@@ -1,0 +1,158 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.Data.SqlClient;
+using PEMS.Shared.Configuration;
+using PEMS.Web.Installing;
+
+namespace PEMS.Tests.Installing;
+
+/// <summary>SCRUM-186: what the installer does on a server, with a server that only notes what it is told.</summary>
+public sealed class InstallationTests : IDisposable
+{
+    private const string Secret = "S3cret;of=the database";
+
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "pems-install-" + Guid.NewGuid().ToString("N"));
+    private readonly Machine _machine = new();
+    private readonly StringWriter _screen = new();
+
+    private string Source => Path.Combine(_root, "source");
+    private string Programs => Path.Combine(_root, "program");
+    private string Data => Path.Combine(_root, "data");
+    private string Installed => Path.Combine(Programs, "versions", "1.2.3", "PEMS.Web.exe");
+
+    public InstallationTests()
+    {
+        Directory.CreateDirectory(Path.Combine(Source, "env"));
+        File.WriteAllText(Path.Combine(Source, "PEMS.Web.exe"), "new");
+        File.WriteAllText(Path.Combine(Source, "env", "production.env"), "A=1");
+    }
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private sealed class Machine : IMachine
+    {
+        public Dictionary<string, IReadOnlyDictionary<string, string>> Services { get; } = new();
+        public List<string> Ports { get; } = [];
+        public List<string> Databases { get; } = [];
+        public Dictionary<string, IReadOnlyList<string>> Rights { get; } = new();
+        public (string, string?)? State { get; set; } = ("Ready", null);
+
+        public bool HasService(string name) => Services.ContainsKey(name);
+        public Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct)
+        {
+            Assert.True(File.Exists(program));
+            Services.Add(name, environment);
+            return Task.CompletedTask;
+        }
+        public Task DeleteServiceAsync(string name) { Services.Remove(name); return Task.CompletedTask; }
+        public Task StopServiceAsync(string name) => Task.CompletedTask;
+        public void StartService(string name) => Assert.True(HasService(name));
+        public bool IsStopped(string name) => false;
+        public void Protect(string folder, IReadOnlyList<string> accounts, bool readers = false) => Rights[folder] = accounts;
+        public bool Allow(string folder, string account) => true;
+        public Task OpenDatabaseAsync(string connectionString, string account, CancellationToken ct) { Databases.Add(account); return Task.CompletedTask; }
+        public Task OpenPortAsync(string rule, int port, CancellationToken ct) { Ports.Add(rule); return Task.CompletedTask; }
+        public Task ClosePortAsync(string rule) { Ports.Remove(rule); return Task.CompletedTask; }
+        public Task<(string State, string? Reason)?> StateAsync(int port, CancellationToken ct) => Task.FromResult(State);
+    }
+
+    private InstallAnswers Answers(params (string Name, string Value)[] more) => new(new Dictionary<string, string>
+    {
+        ["Install:ProgramFolder"] = Programs, ["Data:Directory"] = Data, ["Install:Address"] = "https://pems.example.com", ["Install:Firewall"] = "yes",
+    }.Concat(more.Select(m => KeyValuePair.Create(m.Name, m.Value))).ToDictionary());
+
+    private Installation Of(InstallAnswers answers) => new(answers, _machine, new InstallLog(_screen, answers.Secrets), Source, new Version(1, 2, 3)) { Look = TimeSpan.FromMilliseconds(1) };
+
+    private Dictionary<string, string> Kept() => EnvFiles.LoadFolders(Path.Combine(Data, "settings"), Path.Combine(Data, "secrets"))!.Values.ToDictionary();
+
+    [Fact]
+    public async Task An_installation_makes_the_service_the_rights_the_certificate_and_the_settings()
+    {
+        var answers = Answers(("Install:DatabaseServer", @"db\one"), ("Install:DatabaseUser", "pems"), ("Install:DatabasePassword", Secret));
+        Assert.Empty(answers.Wrong());
+
+        await Of(answers).InstallAsync(default);
+
+        Assert.True(File.Exists(Installed));
+        Assert.Equal(("production", Data, "PEMS"), (_machine.Services["PEMS"]["PEMS_ENV"], _machine.Services["PEMS"]["Data__Directory"], _machine.Services["PEMS"]["PEMS_INSTANCE"]));
+        Assert.Equal([@"NT SERVICE\PEMS"], _machine.Rights[Data]);
+        Assert.Empty(_machine.Databases);   // an account of SQL Server was given
+        var kept = Kept();
+        Assert.Equal(Secret, new SqlConnectionStringBuilder(kept["ConnectionStrings:PEMSConnection"]).Password);
+        using var certificate = X509CertificateLoader.LoadPkcs12FromFile(kept["Kestrel:Certificates:Default:Path"], kept["Kestrel:Certificates:Default:Password"]);
+        Assert.True(certificate.MatchesHostname("pems.example.com"));
+        Assert.DoesNotContain(Secret, _screen.ToString() + File.ReadAllText(Path.Combine(Programs, "installation.env")) + File.ReadAllText(Path.Combine(Data, "settings", "installation.env")));
+    }
+
+    [Fact]
+    public async Task A_start_that_fails_takes_every_step_back_and_leaves_the_data_folder()
+    {
+        _machine.State = ("Stopped", "the disk is full");
+        var failed = await Assert.ThrowsAsync<InvalidOperationException>(() => Of(Answers()).InstallAsync(default));
+
+        Assert.Equal("the disk is full", failed.Message);
+        Assert.Empty(_machine.Services);
+        Assert.Empty(_machine.Ports);
+        Assert.False(File.Exists(Installed));
+        Assert.True(Directory.Exists(Data));
+        Assert.Empty(Directory.GetFiles(Data, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task A_repair_brings_the_files_back_and_a_removal_leaves_data_and_says_where_it_is()
+    {
+        await Of(Answers()).InstallAsync(default);
+        Assert.Equal([@"NT SERVICE\PEMS"], _machine.Databases);
+        var record = InstallAnswers.Read(Path.Combine(Programs, "installation.env"));
+        Assert.Empty(record.Wrong());
+        File.WriteAllText(Installed, "broken");
+
+        await Of(record).RepairAsync(default);
+        Assert.Equal("new", File.ReadAllText(Installed));
+        Assert.Single(Directory.GetDirectories(Path.Combine(Programs, "versions")));
+
+        File.WriteAllText(Installed, "works");
+        _machine.State = ("Stopped", "no");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Of(record).RepairAsync(default));
+        Assert.Equal("works", File.ReadAllText(Installed));   // the files before the repair are back
+
+        await Of(record).RemoveAsync();
+        Assert.Empty(_machine.Services);
+        Assert.Empty(_machine.Ports);
+        Assert.NotEmpty(Kept());
+        Assert.Contains(Data, _screen.ToString());
+        Assert.Contains("PEMSDB", _screen.ToString());
+    }
+
+    [Theory]
+    [InlineData("Install:Port", "0")]
+    [InlineData("Install:Address", "http://pems.example.com")]
+    [InlineData("Install:Instance", "two words")]
+    [InlineData("Install:Certificate", "own")]
+    [InlineData("Data:Directory", "data")]
+    [InlineData("Seed:Admin:Password", "x")]
+    public void An_answer_that_cannot_be_used_is_named(string name, string value)
+        => Assert.NotEmpty(new InstallAnswers(new Dictionary<string, string> { [name] = value }).Wrong());
+
+    [Fact]
+    public void The_data_folder_does_not_lie_in_the_program_folder()
+        => Assert.NotEmpty(new InstallAnswers(new Dictionary<string, string> { ["Install:ProgramFolder"] = Programs, ["Data:Directory"] = Path.Combine(Programs, "data") }).Wrong());
+
+    [Fact]
+    public void A_certificate_file_without_its_key_or_password_is_refused()
+    {
+        var (file, open) = ServerCertificate.Make("pems.example.com", "right");
+        var (pfx, cer) = (Path.Combine(_root, "own.pfx"), Path.Combine(_root, "own.cer"));
+        File.WriteAllBytes(pfx, file);
+        File.WriteAllBytes(cer, open);
+        Assert.Equal(file, ServerCertificate.Read(pfx, "right"));
+        Assert.ThrowsAny<CryptographicException>(() => ServerCertificate.Read(pfx, "wrong"));
+        Assert.ThrowsAny<CryptographicException>(() => ServerCertificate.Read(cer, null));
+    }
+
+    [Theory]
+    [InlineData(".", @"NT SERVICE\MSSQLSERVER")]
+    [InlineData(@"localhost\SQLEXPRESS", @"NT SERVICE\MSSQL$SQLEXPRESS")]
+    [InlineData("db-01,1433", null)]
+    public void The_account_of_a_database_server_here_may_write_the_backups(string server, string? account) => Assert.Equal(account, Installation.DatabaseAccount(server));
+}

@@ -121,6 +121,26 @@ public sealed class PermissionSetTests
         Assert.Contains("Create", await StoredRights.HeldAsync(db, "ToolLoans.StoreKeeper", "ToolLoans"));
     }
 
+    [Fact]
+    public async Task A_right_the_product_takes_back_goes_and_one_an_administrator_gave_stays()   // SCRUM-1565
+    {
+        await using var db = await WithAdminAsync("permission-set-taken-back");
+        await ApplyAsync(db, Sample);
+        var (keeper, admin) = (await db.Roles.SingleAsync(r => r.Name == "ToolLoans.StoreKeeper"), await db.Roles.SingleAsync(r => r.Name == "Admin"));
+        db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = admin.Id, PermissionId = (await db.Permissions.SingleAsync(p => p.Name == "ToolLoans.Create")).PermissionId, IsActive = true });
+        await db.SaveChangesAsync();
+
+        var next = Sample.Replace("[\"ToolLoans.StoreKeeper\", \"Admin\"]", "[\"Admin\"]");
+        await ApplyAsync(db, next);
+        Assert.Equal(["Delete"], await StoredRights.HeldAsync(db, "ToolLoans.StoreKeeper", "ToolLoans"));
+        Assert.Equal(["Create", "View"], await StoredRights.HeldAsync(db, "Admin", "ToolLoans"));
+
+        (await db.RolePermissionGrants.SingleAsync(g => g.RoleId == keeper.Id && g.Permission!.Name == "ToolLoans.View")).IsActive = true;   // the administrator gives it again
+        await db.SaveChangesAsync();
+        await ApplyAsync(db, next);
+        Assert.Equal(["Delete", "View"], await StoredRights.HeldAsync(db, "ToolLoans.StoreKeeper", "ToolLoans"));
+    }
+
     private static async Task<PEMSDbContext> WithAdminAsync(string name)
     {
         var db = PemsDbContextFactory.CreateInMemory(name);

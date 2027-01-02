@@ -8,7 +8,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Initialization;
+using PEMS.Persistence.Recovery;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
@@ -22,30 +24,29 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private readonly ILogger<DatabaseUpdateService> _logger;
     private readonly int _migrationCommandTimeoutMinutes;
     private readonly bool _backupBeforeUpdate;
-    private readonly string? _backupDirectory;
+    private readonly BackupStore? _backups;
     private readonly DefinitionInstall? _install;
 
     /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so
     /// tests can build the service without the settings.</param>
-    /// <param name="backupBeforeUpdate">setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when
-    /// the backup fails.</param>
-    /// <param name="backupDirectory">Setting Database:BackupDirectory: a folder on the SQL Server machine; empty = the instance's default backup
-    /// folder.</param>
+    /// <param name="backupBeforeUpdate">setting Database:BackupBeforeUpdate: an update first takes a backup and is not started when the backup
+    /// fails.</param>
+    /// <param name="backups">what takes that backup; needed when there is one.</param>
     /// <param name="install">what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
     public DatabaseUpdateService(PEMSDbContext db, ILogger<DatabaseUpdateService> logger, int migrationCommandTimeoutMinutes = 10,
-        bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null)
+        bool backupBeforeUpdate = false, BackupStore? backups = null, DefinitionInstall? install = null)
     {
         _db = db;
         _logger = logger;
         _migrationCommandTimeoutMinutes = migrationCommandTimeoutMinutes;
         _backupBeforeUpdate = backupBeforeUpdate;
-        _backupDirectory = string.IsNullOrWhiteSpace(backupDirectory) ? null : backupDirectory.Trim();
+        _backups = backups;
         _install = install;
     }
 
     public async Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
     {
-        var known = _db.Database.GetMigrations().ToList();
+        var known = _db.Database.GetMigrations().Concat(_install?.Migrations ?? []).Order(StringComparer.Ordinal).ToList();
         var dto = new DatabaseUpdateStatusDto
         {
             KnownMigrationCount = known.Count,
@@ -71,7 +72,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             return dto;
         }
 
-        var applied = (await _db.Database.GetAppliedMigrationsAsync(ct)).ToList();
+        var applied = (await _db.Database.GetAppliedMigrationsAsync(ct)).Concat(await RanFilesAsync(ct)).Order(StringComparer.Ordinal).ToList();
         var hasUserTables = await HasUserTablesAsync(ct);
 
         dto.AppliedMigrationCount = applied.Count;
@@ -126,6 +127,30 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
     }
 
+    public async Task<OperationAnswer> AdoptAsync(string? performedBy, CancellationToken ct = default)
+    {
+        await Gate.WaitAsync(ct);
+        try
+        {
+            await using var one = await StartLock.AcquireAsync(_db, new StartLockOptions(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes)), _logger, ct);
+            var state = (await GetStatusAsync(ct)).State;
+            if (state != DatabaseSetupState.UnmanagedSchema) return Told(false, "database.adopt.notNow", state);
+            if (await DatabaseAdoption.RefusalAsync(_db, ct) is { } refusal) return Told(false, refusal.Text, refusal.Values);
+            var run = new DatabaseUpdateRun { StartedAtUtc = Clock.UtcNow, Trigger = "Admin", Mode = "Adopted", PerformedBy = performedBy, Succeeded = true };
+            run.MigrationsApplied = await DatabaseAdoption.WriteAsync(_db, ct);
+            run.ToMigration = _db.Database.GetMigrations().Last();
+            await RecordRunAsync(run, ct);
+            _logger.LogWarning("The database was taken up as it is at {Migration}, by {Actor}.", run.ToMigration, performedBy);
+            return Told(true, "database.adopt.done", run.MigrationsApplied);
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    public Task<List<KeptDefinition>> KeptAsync(string? culture = null, CancellationToken ct = default) => KeptDefinitions.ReadAsync(_db, culture, ct);
+
     private static OperationAnswer Told(bool success, string text, params object[] values)
     {
         var told = DefaultTexts.Format(text, values);
@@ -142,6 +167,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             if (done == DefinitionInstall.Unchanged) return;
             result.NothingToDo = false;
             result.Message += " " + done;
+            result.StateAfter = (await GetStatusAsync(ct)).State;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -194,9 +220,10 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                 status.LatestKnownMigration);
             _db.Database.SetCommandTimeout(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes));
             await _db.Database.MigrateAsync(ct);
+            var tables = _db.Database.GetMigrations().ToList();   // the files of the definitions follow with the install
             run.Succeeded = true;
-            run.ToMigration = status.LatestKnownMigration;
-            run.MigrationsApplied = status.PendingMigrations.Count;
+            run.ToMigration = tables[^1];
+            run.MigrationsApplied = status.PendingMigrations.Intersect(tables).Count();
         }
         catch (Exception ex)
         {
@@ -226,7 +253,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     {
         try
         {
-            run.BackupFile = await BackupAsync(ct);
+            run.BackupFile = _backups!.DatabaseFileOf(await _backups.MakeAsync(BackupKind.BeforeUpdate, run.PerformedBy, ct));
             _logger.LogInformation("Database pre-update backup written to {BackupFile}.", run.BackupFile);
             return null;
         }
@@ -237,52 +264,6 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             run.Error = Truncate("Pre-update backup failed: " + reason, 2000);
             return reason;
         }
-    }
-
-    /// <summary>Full COPY_ONLY backup of the current database (does not break the customer's own backup chain), with CHECKSUM. The folder is on the SQL
-    /// Server machine: Database:BackupDirectory, or the instance default backup folder. Restore: docs/deployment/CODE_FIRST_DATABASE.md "Rollback".</summary>
-    private async Task<string> BackupAsync(CancellationToken ct)
-    {
-        var connection = _db.Database.GetDbConnection();
-        var wasClosed = connection.State != ConnectionState.Open;
-        if (wasClosed) await connection.OpenAsync(ct);
-        try
-        {
-            var directory = _backupDirectory;
-            if (directory is null)
-            {
-                await using var folder = connection.CreateCommand();
-                // InstanceDefaultBackupPath exists from SQL Server 2019; older instances fall back to the data folder.
-                folder.CommandText =
-                    "SELECT CAST(COALESCE(SERVERPROPERTY('InstanceDefaultBackupPath'), SERVERPROPERTY('InstanceDefaultDataPath')) AS nvarchar(4000))";
-                directory = await folder.ExecuteScalarAsync(ct) as string;
-                if (string.IsNullOrWhiteSpace(directory))
-                    throw new InvalidOperationException(
-                        Say("database.backupFolderUnknown"));
-            }
-
-            var file = BackupFilePath(directory, connection.Database, Clock.UtcNow);
-            await using var command = connection.CreateCommand();
-            command.CommandTimeout = _migrationCommandTimeoutMinutes * 60;
-            command.CommandText = "BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, INIT, CHECKSUM";
-            command.Parameters.Add(new SqlParameter("@database", SqlDbType.NVarChar, 128) { Value = connection.Database });
-            command.Parameters.Add(new SqlParameter("@file", SqlDbType.NVarChar, 4000) { Value = file });
-            await command.ExecuteNonQueryAsync(ct);
-            return file;
-        }
-        finally
-        {
-            if (wasClosed) await connection.CloseAsync();
-        }
-    }
-
-    /// <summary>"&lt;folder&gt;&lt;sep&gt;&lt;database&gt;_preupdate_yyyyMMdd_HHmmss.bak"; the separator follows the folder (a Linux SQL Server in a
-    /// container uses '/'). Characters other than letters, digits, '-' and '_' in the database name become '_'.</summary>
-    public static string BackupFilePath(string directory, string database, DateTime utcNow)
-    {
-        var separator = directory.Contains('/') && !directory.Contains('\\') ? '/' : '\\';
-        var safeName = new string(database.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_').ToArray());
-        return directory.TrimEnd('/', '\\') + separator + $"{safeName}_preupdate_{utcNow:yyyyMMdd_HHmmss}.bak";
     }
 
     private async Task<bool> HasUserTablesAsync(CancellationToken ct)
@@ -301,6 +282,18 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         finally
         {
             if (wasClosed) await connection.CloseAsync();
+        }
+    }
+
+    /// <summary>The migration files of the definitions this database had; none while it is older than their record.</summary>
+    private async Task<IEnumerable<string>> RanFilesAsync(CancellationToken ct)
+    {
+        if (_install is null) return [];
+        try { return (await DefinitionMigrations.RanAsync(_db, ct)).Keys; }
+        catch (SqlException ex)
+        {
+            _logger.LogDebug(ex, "The record of the migration files is not available yet.");
+            return [];
         }
     }
 

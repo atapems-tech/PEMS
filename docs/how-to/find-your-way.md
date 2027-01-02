@@ -70,7 +70,13 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | A day, a time or a number in a script; copying a text; the focus after a part is drawn again | `day`, `moment`, `number`, `digits`, `copy`, `focusIn` and `focusAgain` of `pems-dom.js` |
 | What a server needs (the page `server-checks`, `PEMS.Web check`) | one class per group in `PEMS.Web/Checks`, shown by `ServerChecksProvider.cs`; the database in `DatabaseChecks.cs`; the texts `environment.*` in `default-texts.json` |
 | The start: what runs before the program opens, and the page shown until then | `StartWork.cs` (order), `DatabaseStart.cs` (the database), `StartGate.cs` (the page `admin.start`, `/health/ready`); a hosted service starts after the database |
+| The first administrator of a new installation | `SetupCode.cs` (the code and its file), `SetupGate.cs` (every page leads to `/setup`), `FirstAdministrator.cs` (the account), `FirstRun.cs` (the steps after it, `/first-run`); with `Seed__Admin__Password` `IdentitySeeder.cs` makes it instead |
+| Installing, repairing and removing on a server | `deploy/installer` (the pages, NSIS) asks; `PEMS.Web/Installing` does it: `InstallAnswers.cs` (the answers), `Installation.cs` (the steps and the way back), `WindowsMachine.cs` (service, rights, firewall) |
+| A setting a person changes on the page `/server-settings` or in the installer | `OwnSettings.cs`: `installation.env` in the data folder, read last and from the next start on |
+| The licence state every request is decided by | `LicenceChecker.cs` sets it (start, timed check, upload), `LicenseGateMiddleware.cs` reads it |
+| A later change of a shipped definition, as a file | `DefinitionMigration.cs` (form), `DefinitionMigrations.cs` (folder and record), `KeptDefinitions.cs` (what an update left as the customer's) |
 | The path of a file of the installation (upload, log, key, seal, backup) | `DataFolders.cs`; no other class joins such a path |
+| Backup and restore: the update, the page `/p/backups`, the daily job, a copy of the database to try something on | `BackupStore.cs` in `PEMS.Persistence/Recovery` does it all; `StartBackup.cs` says what belongs to one and plans it, `BackupHandlers.cs` feeds the page, `StartWork.cs` closes the program for a restore |
 | A test of a script that needs elements | `tools/js-tests/small-dom.js`: a small page with the real script templates |
 | A screen part in the browser | one script `PEMS.UI/wwwroot/pems-<part>.js` beside its component |
 

@@ -1,7 +1,51 @@
 # Installing PEMS at a client
 
 What the server and the database need, where the files lie, and how an older installation moves into the one data folder.
-The installer itself is not ready yet (SCRUM-186); until then the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md) put the program in its place.
+Without the installer, the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md) put the program in its place.
+
+## With the installer
+
+`PEMS-Setup-<version>.exe` asks, in Persian or English, for the program folder, the data folder, the database, the address and the certificate. **Test** tries
+the database at once, and before anything is changed the whole server is checked. Then it copies the program to `versions\<version>`, makes the Windows service
+`PEMS` with an account of its own (`NT SERVICE\PEMS`), gives this account the data folder and nobody else, opens the port when you want it, starts the program
+and waits until it is ready. The last page shows the setup code for the first administrator. When a step fails, the steps before it are taken back.
+
+| Question | Good to know |
+|---|---|
+| Database | With the Windows account of the service, whoever installs needs the right to make a login and a database on that SQL Server. A SQL Server on another machine sees the account of this machine (`DOMAIN\MACHINE$`); without a domain take an account of SQL Server. |
+| Certificate | Your own file (`.pfx`), or one made here for five years. Install the public part of a made one, `settings\server.cer`, as a trusted root on the computers of the users; passkeys work only then. |
+| Port | 443, or another one, which then belongs to the address people type. |
+
+Started again, the installer of the same version **repairs**: files, service and rights, not your settings and data. **Remove** is in the list of programs of
+Windows; it leaves the data folder and the database and says where they are. The log is `logs\install.log` in the data folder.
+
+### Without pages
+
+Write the answers in a file, one per line, then start the installer as an administrator. What you leave out has the value of the pages.
+
+```
+Data__Directory=D:\PEMS-data
+Install__Address=https://pems.example.com
+Install__Port=443
+Install__Certificate=own
+Install__CertificateFile=D:\cert\pems.pfx
+Install__CertificatePassword=<password>
+Install__Firewall=yes
+Install__DatabaseServer=.\SQLEXPRESS
+Install__DatabaseName=PEMSDB
+```
+
+```powershell
+Start-Process -Wait .\PEMS-Setup-1.2.3.exe -ArgumentList '/S', '/ANSWERS=C:\answers.env', '/D=D:\PEMS'
+```
+
+Add `Install__DatabaseUser` and `Install__DatabasePassword` for an account of SQL Server. Delete the file afterwards: it can hold passwords. The program does the
+same without the installer: `PEMS.Web.exe install --answers C:\answers.env`, also with `repair` and `remove`.
+
+### Making the installer
+
+`deploy/installer/Build-Installer.ps1 -Version 1.2.3 -ProgramFolder <finished program> -OutFile <folder>\PEMS-Setup-1.2.3.exe` needs NSIS 3 on the machine that
+builds. The text of the agreement in `deploy/installer/agreement.*.txt` is a draft.
 
 ## The two folders
 
@@ -21,7 +65,7 @@ the server may read `secrets`, `keys` and `seal`.
 | Collation | `Persian_100_CI_AS` | another one without regard to case works, but does not sort Persian letters in their order; one that regards case is refused |
 | Compatibility level | 130 or higher | refused |
 | Login | owner (`db_owner`) of its own database, and nothing else on the server | each missing right is named before the first table |
-| A second database | the server right `CREATE ANY DATABASE`, only if you want it | without it an update is not tried on a copy first, and a backup is read back but not restored |
+| A second database | the server right `CREATE ANY DATABASE`, only if you want it | without it an update is not tried on a copy first, and a backup is neither read back by SQL Server nor restored from the page; the page needs the role `dbcreator` for a restore ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)) |
 
 **Why this collation.** It knows the order of the Persian letters, takes `Admin` and `admin` for one name as the program does, and sorts English as usual. The
 program uses it when it makes the database itself. The collation of a database that holds data is not changed.
@@ -71,6 +115,31 @@ minutes. When the page says that PEMS could not start, the reason stands in the 
 ```powershell
 curl.exe http://localhost:<port>/health/ready
 ```
+
+### The first administrator
+
+There is no default password. While the database has no user, every address leads to `/setup`. The page asks for the setup code, which a start writes to
+`secrets\setup-code.txt` in the data folder (`App_Data\setup-code.txt` of the program without one); only administrators of the server can read it:
+
+```powershell
+Get-Content D:\PEMS-data\secrets\setup-code.txt
+```
+
+Enter the code, a user name, an e-mail address and a password. The file is deleted then and the page does not exist any more. After five wrong codes the page
+waits ten minutes; a new start makes a new code. Each attempt stands in Security Events.
+
+With `Seed__Admin__Password` in the secrets file the program makes the administrator itself and asks for a new password at the first sign-in.
+
+### The steps after it
+
+The administrator is signed in and led on: the licence (only where it is checked), the general settings, and a passkey and recovery codes for the own account.
+Each step can be left for later; the home page leads back to the first one that is left, also after a new start.
+
+The general settings are the address people type, which passkeys need, and the mail server. They are saved in `settings\installation.env` and
+`secrets\installation.secrets.env` of the data folder and count from the next start of the service on. Later they are on **Checks of the server >
+Settings of the server**. Dates and times follow the time zone of Windows.
+
+### After an error
 
 Put the reason right and start the program again; every step can be repeated. Windows can run it as a service: `PEMS.Web.exe` tells Windows when it runs and when
 it has stopped.

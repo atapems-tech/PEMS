@@ -29,9 +29,9 @@ OWN = re.compile(r"PEMS\.[\w.]*dll")
 RULES = {
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "key of a service": re.compile(r"\b(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{40,}|xox[abprs]-[\w-]{10,}|AIza[\w-]{35}|sk-[\w-]{32,})"),
-    "password": re.compile(r"(?i)\b(password|pwd)\s*=\s*[^;\"'\s<>{$*][^;\"'\s]{2,}"),
+    "password": re.compile(r"(?i)\b(password|pwd)[ \t]*=[ \t]*[^;\"'\s<>{$*][^;\"'\s]{2,}"),
     "secret with a value": re.compile(r'(?i)"[a-z_:]*(password|secret|api_?key|access_?token)"\s*:\s*"(?!field:)[^"{]{6,}"'),   # field:… names a field
-    "internal address": re.compile(r"(?<![\w.-])(?<!Version=)(?<!Version\": \")(10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2})(?![\w.-])"),
+    "internal address": re.compile(r"(?<![\w.-])(?<!Version=)(?<!Version\": \")(?!10\.0\.\d{1,3}\.0(?![\w./]))(10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2})(?![\w.-])"),
     "folder of an account": re.compile(r"(?i)\b[a-z]:[\\/]+users[\\/]+(?!public\b)\w|(?<![\w.])/(home|Users)/\w+/"),
     "local SQL Server": re.compile(r"(?i)\\(SQLEXPRESS|MSSQL\w*)\b|\(localdb\)"),
 }

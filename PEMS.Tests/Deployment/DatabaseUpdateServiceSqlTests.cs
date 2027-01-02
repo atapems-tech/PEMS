@@ -137,5 +137,37 @@ public class DatabaseUpdateServiceSqlTests
         }
     }
 
+    [Fact]
+    public async Task A_database_that_lost_its_history_is_taken_up_when_it_equals_this_version()   // SCRUM-351
+    {
+        var master = ServerConnection();
+        var dbName = "PEMS_CodeFirstTest_" + Guid.NewGuid().ToString("N")[..12];
+        var cs = DatabaseConnection(master, dbName);
+        try
+        {
+            await DatabaseInitializer.EnsureDatabaseExistsAsync(cs, new DatabaseInitializationOptions(), NullLogger.Instance);
+            await using var ctx = NewContext(cs);
+            var service = NewService(ctx);
+            Assert.True((await service.ApplyAsync("Startup", null)).Succeeded);
+            Assert.False((await service.AdoptAsync("tester")).Success);                       // it has its history
+
+            await ctx.Database.ExecuteSqlRawAsync("DROP TABLE [dbo].[__EFMigrationsHistory]; ALTER TABLE [dbo].[Definitions] ALTER COLUMN [CreatedBy] nvarchar(300) NULL;");
+            var refused = await service.AdoptAsync("tester");
+            Assert.False(refused.Success);
+            Assert.Contains("dbo.Definitions.CreatedBy", refused.Message);
+            Assert.Equal(DatabaseSetupState.UnmanagedSchema, (await service.GetStatusAsync()).State);
+
+            var type = ctx.Model.FindEntityType(typeof(PEMS.Domain.Entities.Definitions.Definition))!.FindProperty("CreatedBy")!.GetColumnType();
+            await ctx.Database.ExecuteSqlRawAsync("ALTER TABLE [dbo].[Definitions] ALTER COLUMN [CreatedBy] " + type + " NULL;");
+            Assert.True((await service.AdoptAsync("tester")).Success);
+            var status = await service.GetStatusAsync();
+            Assert.Equal((DatabaseSetupState.UpToDate, "Adopted"), (status.State, status.RecentRuns[0].Mode));
+        }
+        finally
+        {
+            await DropAsync(master, dbName);
+        }
+    }
+
     private static Task DropAsync(string master, string dbName) => ThrowawaySqlServer.DropAsync(master, dbName);
 }

@@ -9,7 +9,7 @@
 #   rollback                            recreate pems-web from the recorded previous image (database is NOT reverted)
 #   status | smoke | verify-runtime      state / health+Caddy checks / OCR + DataProtection-decrypt proof inside the release image
 #   export-cipher                       save the stored provider credential ciphertext (mode 600) for verify-runtime (never printed)
-#   db-backup | db-apply <file> --confirm-reviewed   explicit database operations; deployment NEVER migrates by itself
+#   db-backup | db-apply <file> --confirm-reviewed   explicit database operations; the script never migrates, the program updates its database at its start
 #
 # Guarantees (enforced by d() and covered by the kit's tests): never `compose down`, never `-v`, never prune, never remove volumes/images,
 # never print secrets, never run migrations during deploy.

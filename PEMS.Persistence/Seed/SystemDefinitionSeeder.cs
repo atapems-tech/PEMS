@@ -1,5 +1,3 @@
-using System.Text;
-using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -10,7 +8,8 @@ namespace PEMS.Persistence.Seed;
 
 /// <summary>The definitions that ship with the product (<c>definitions-system</c> next to the application, from
 /// <c>Definitions/System</c>) are written into the definition tables as System definitions once per content, as the first part of the install: a fresh
-/// install gets them, an upgrade gets the new versions of the ones nobody changed. After this the engines read the database only; the files are not an owner,
+/// install gets them, an upgrade gets the new versions of the ones nobody changed. Later changes stand in migration files beside them (<see
+/// cref="DefinitionMigrations"/>). After this the engines read the database only; the files are not an owner,
 /// they are the package this seeder installs. Idempotent.</summary>
 public static class SystemDefinitionSeeder
 {
@@ -29,7 +28,11 @@ public static class SystemDefinitionSeeder
         var db = services.GetService<PEMS.Persistence.Context.PEMSDbContext>();
         // what a database of an earlier version holds is converted once, before anything of this version reads it
         ConversionStep[] steps = [new FourKindsStep(), .. MovedKeysStep.All(), .. MovedWordsStep.All(package), new ModelTablesStep(), new SeedStateStep()];
+        var leftovers = new LeftoversStep(package);   // of a new database: nothing
+        if (db is not null && !await db.Definitions.AnyAsync(ct)) steps = [.. steps, leftovers];
         if (db is not null && await ConversionStep.RunAsync(db, steps, log, ct)) await shipper.ReadReferencesAsync(ct);
+        var migrations = DefinitionMigrations.Of(root);
+        if (db is not null) package = await DefinitionMigrations.PackageAsync(db, migrations, package, log, ct);
         var result = await shipper.ShipAsync(package, "system", ct);
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, "
             + "{Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
@@ -50,6 +53,8 @@ public static class SystemDefinitionSeeder
         foreach (var key in kept)
             log?.LogInformation(
                 "Definition no longer shipped, kept published (customized, an open draft or still used): {Definition}.", key);
+        if (db is not null) await ConversionStep.RunAsync(db, [leftovers], log, ct);
+        if (db is not null) await DefinitionMigrations.RecordAsync(db, migrations, log, ct);
         services.GetService<ModuleSwitch>()?.Changed();   // the module definitions may have changed; the appliers that follow read the switch again
         // What a stored row holds that nothing reads is told once per install, never a refusal to run
         if (log is not null && db is not null)
@@ -108,23 +113,13 @@ public static class SystemDefinitionSeeder
         });
     }
 
-    /// <summary>Every file of the package as it is, one definition per file, for the definition tables. <see cref="CheckPackage"/> checks the files; this only
+    /// <summary>Every definition of the package, one for each file, as the migration files leave it, for the definition tables. <see cref="CheckPackage"/> checks the files; this only
     /// reads their envelopes.</summary>
     public static IReadOnlyList<ShippedDefinition> LoadContainers(string folder)
     {
         if (!Directory.Exists(folder)) return [];
         ShippedDefinitionFiles.Pieces(folder).Ship();   // the definitions use the pieces of the modules
-        var found = new List<ShippedDefinition>();
-        foreach (var file in Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
-        {
-            if (JsonNode.Parse(File.ReadAllText(file, Encoding.UTF8)) is not JsonObject root || root["payload"] is not JsonObject payload) continue;
-            var kind = (string?)root["kind"];
-            var key = (string?)root["key"];
-            if (string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(key)) continue;
-            found.Add(new ShippedDefinition(kind, key, (string?)root["appKey"] ?? "core", root["title"]?.ToJsonString() ?? "{}",
-                root["description"]?.ToJsonString(), payload.ToJsonString()));
-        }
-        return found.OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.AppKey, StringComparer.Ordinal)
+        return ShippedDefinitionFiles.Envelopes(folder).Select(d => ShippedDefinitionFiles.Shipped(d.Envelope)).OfType<ShippedDefinition>().OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.AppKey, StringComparer.Ordinal)
             .ThenBy(d => d.Key, StringComparer.Ordinal).ToList();
     }
 

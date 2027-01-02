@@ -41,6 +41,7 @@ public static class LicensingExtensions
         services.AddSingleton(sp => new LicenseManager(settings, sp.GetRequiredService<SealService>(), sp.GetRequiredService<IInstallKeyStore>(),
             () => OperatingSystem.IsWindows() ? new WindowsSignalSource() : new LinuxSignalSource("/", settings.HostMachineIdPath),
             sp.GetRequiredService<TrustedKeySet>()));
+        services.AddSingleton<LicenceChecker>();
         services.AddSingleton<LicensePeriodicJob>();
         services.AddHostedService<LicenseStartupService>();
         return services;

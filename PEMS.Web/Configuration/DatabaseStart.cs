@@ -10,7 +10,7 @@ namespace PEMS.Web.Configuration;
 
 /// <summary>The database of a start: waits until it answers, with growing pauses, then brings it to this version.</summary>
 public sealed class DatabaseStart(IServiceScopeFactory scopes, IConfiguration configuration, IWebHostEnvironment environment, StartLockOptions wait,
-    ProgramStart start, ILogger<DatabaseStart> log)
+    ProgramStart start, SetupCode setup, ILogger<DatabaseStart> log)
 {
     public const string Connection = "PEMSConnection";
 
@@ -93,9 +93,19 @@ public sealed class DatabaseStart(IServiceScopeFactory scopes, IConfiguration co
         await using (await StartLock.AcquireAsync(ConnectionString, wait, log, ct))
             await report.RunAsync("accounts", async () =>
             {
-                await IdentitySeeder.SeedAsync(services);
+                if (await IdentitySeeder.SeedAsync(services)) OpenSetup();
+                else setup.Closes();
                 await DevAdminPasswordReset.ResetIfRequestedAsync(services, environment, log);
             });
         log.LogInformation("{Summary}", report.Summary());
+    }
+
+    private void OpenSetup()
+    {
+        try { setup.Opens(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new StartStopException(StopReason.Folders, $"The setup code could not be written to {setup.FilePath}: {ex.Message}");
+        }
     }
 }

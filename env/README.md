@@ -10,7 +10,7 @@ Each environment has two files:
 | `env/<name>.secrets.env.example` | template listing the secret keys of that environment | yes |
 
 Environments: `local` (developer machine), `docker` (docker-compose), `demo` (online demo), `staging` (pre-production copy of the demo), `uat` (Azure UAT),
-`production-kangan` (Kangan production). All files define exactly the same keys; a test enforces it.
+`production-kangan` (Kangan production), `production` (the defaults every installation of the installer starts with; the answers lie in its data folder). All files define exactly the same keys; a test enforces it.
 
 Decision record: [ADR-0004](../plan/adr/0004-environment-and-secrets-files.md) (Instructions rule 24).
 
@@ -31,12 +31,13 @@ an environment variable of the same name. Empty: every file keeps its own place.
 
 | Folder | Holds | A path of its own |
 |---|---|---|
-| `settings`, `secrets` | every `*.env` file there is read, by name, the secrets last; they win over the files of the program | |
+| `settings`, `secrets` | every `*.env` file there is read, by name, `installation.env` after the others (the installer and the page `/server-settings` write it), the secrets last; they win over the files of the program | |
 | `uploads` | the uploaded files | `Uploads__Store` |
 | `keys` | the keys of the sign-in cookies; on Windows only this machine can read them | |
 | `seal` | the seal of the licence | `Licensing__SealDirectory` |
 | `logs` | the log | `Serilog__File__Path` |
-| `backups`, `updates` | kept for the backup and the update; the backup before an update still goes to `Database__BackupDirectory`, a folder of the database server | |
+| `backups` | one folder per backup: database, data and description ([BACKUP_AND_RESTORE.md](../docs/deployment/BACKUP_AND_RESTORE.md)) | `Database__BackupDirectory`, a folder of the database server, for the database file |
+| `updates` | kept for the update | |
 
 A single path wins: a full one stays as it is, a relative one lies below the data folder. A start makes the missing folders, writes a small file into each and
 stops with the names of those it may not change. Moving an installation: [INSTALL_GUIDE.md](../docs/deployment/INSTALL_GUIDE.md).

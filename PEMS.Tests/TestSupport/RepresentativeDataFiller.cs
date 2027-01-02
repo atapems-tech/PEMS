@@ -50,23 +50,6 @@ public static class RepresentativeDataFiller
         return new Result(tables.Count, withRows, skipped);
     }
 
-    /// <summary>Row count of every user table ("schema.table" -> rows).</summary>
-    public static async Task<Dictionary<string, long>> RowCountsAsync(string connectionString)
-    {
-        await using var conn = new SqlConnection(connectionString);
-        await conn.OpenAsync();
-        await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"SELECT s.name + '.' + t.name, SUM(p.rows)
-                            FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id
-                            JOIN sys.partitions p ON p.object_id = t.object_id AND p.index_id IN (0, 1)
-                            GROUP BY s.name, t.name";
-        var counts = new Dictionary<string, long>(StringComparer.Ordinal);
-        await using var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
-            counts[reader.GetString(0)] = Convert.ToInt64(reader.GetValue(1));
-        return counts;
-    }
-
     /// <returns>null when a row was inserted, otherwise why not.</returns>
     private static async Task<string?> TryInsertAsync(SqlConnection conn, string table, IReadOnlyList<Column> cols, IReadOnlyList<ForeignKey> fks)
     {

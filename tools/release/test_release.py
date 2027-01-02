@@ -96,7 +96,7 @@ class Scan(unittest.TestCase):
     def test_code_versions_and_what_a_release_leaves_out_are_no_finds(self):
         self.assertEqual([], self.finds({
             "wwwroot/js/site.js": b"form.password=input.value",
-            "PEMS.Web.deps.json": b'{"assemblyVersion": "10.0.0.0"}', "PEMS.AI.dll": b"Some.Library, Version=10.0.0.0",
+            "PEMS.Web.deps.json": b'{"assemblyVersion": "10.0.0.0"}', "PEMS.AI.dll": b"Some.Library, Version=10.0.0.0\x0010.0.16.0\x00, Password = \x00next text",
             "env/demo.env": b"Host=desk-computer", "PEMS.Web.pdb": b"desk-computer",
             "definitions-system/model/core/a.json": b'{"Password": "field:password"}'}))
 

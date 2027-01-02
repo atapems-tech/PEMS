@@ -48,6 +48,22 @@ public sealed class StartGateTests
     }
 
     [Fact]
+    public async Task While_a_backup_comes_back_everybody_sees_that_and_only_the_first_request_counts()
+    {
+        var start = new ProgramStart();
+        start.Opens();
+        Assert.True(start.AskRestore("one", "admin"));
+        Assert.False(start.AskRestore("two", "admin"));
+        Assert.Equal(("one", "admin"), await start.RestoreAsked);
+
+        start.Restores();
+        Assert.False(start.IsReady);
+        var (response, html) = await PageAsync("en", start.Now);
+        Assert.Equal((503, "30"), (response.StatusCode, response.Headers.RetryAfter.ToString()));
+        Assert.Contains("A backup is being restored", html);
+    }
+
+    [Fact]
     public async Task A_program_that_asks_gets_the_status_and_when_to_ask_again()
     {
         var (response, body) = await PageAsync("fa", Step(s => s.Updates()), "application/json");

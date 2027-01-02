@@ -172,7 +172,7 @@ The notices that ship with the program are `THIRD-PARTY-NOTICES.txt`. Programs t
 | [System.CodeDom](https://dot.net/) | 10.0.16 | MIT | keep |
 | [System.Configuration.ConfigurationManager](https://dot.net/) | 9.0.21 | MIT | keep |
 | [System.Diagnostics.EventLog](https://dot.net/) | 10.0.16 | MIT | keep |
-| [System.Formats.Cbor](https://dot.net/) | 9.0.0 | MIT | keep |
+| [System.Formats.Cbor](https://dot.net/) | 10.0.16 | MIT | keep |
 | [System.IdentityModel.Tokens.Jwt](https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet) | 7.7.1 | MIT | keep |
 | [System.IO.Packaging](https://dot.net/) | 10.0.2 | MIT | keep |
 | [System.Management](https://dot.net/) | 10.0.16 | MIT | keep |

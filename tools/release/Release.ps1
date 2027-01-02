@@ -8,7 +8,7 @@
     program\      the program with pems-list.unsigned.json
     symbols\      the debug symbols, for the library only
     changes.md    what is new, by issue
-    PEMS-Setup-<version>-unsigned.exe    when the installer can be built here; only to try it
+    trial\        the installer of the unsigned program, when it can be built here; only to try it
   Then the owner signs the program folder with the vendor tool, where the key is, and runs this script again with -SetupOnly for the installer that is
   handed out. No key is read or asked for here. Nothing is uploaded, and no database is touched.
 
@@ -21,7 +21,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$OutDir,        # default: deploy\artifacts
     [switch]$SkipTests,     # without the tests in .NET; the checks of the sources always run
-    [switch]$SetupOnly      # only the installer, of a program folder that is signed
+    [switch]$SetupOnly,     # only the installer, of a program folder that is signed
+    [string]$MakeNsis = @(@((Get-Command makensis -ErrorAction SilentlyContinue).Source, "${env:ProgramFiles(x86)}\NSIS\makensis.exe") | Where-Object { $_ -and (Test-Path $_) })[0]
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -35,21 +36,17 @@ function Invoke-Step([string]$What, [scriptblock]$Run) {
     if ($LASTEXITCODE -ne 0) { throw "$What failed (exit $LASTEXITCODE); there is no release." }
 }
 
-# The installer of the program folder as it is. It is left out with a word when the script or the free tool NSIS is not here.
-function New-Setup([string]$Name) {
-    $build = Join-Path $repo 'deploy\installer\Build-Installer.ps1'
-    $known = (Get-Command makensis -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'))
-    if (-not (Test-Path $build) -or -not $known) {
-        Write-Warning 'No installer was made: NSIS (makensis) or deploy\installer\Build-Installer.ps1 is not here.'
-        return
-    }
-    Write-Host "== Installer $Name"
-    & $build -Version $Version -ProgramFolder $program -OutFile (Join-Path $release $Name) | Out-Host
+# The installer of the program folder as it is, signed or not. It is left out with a word when the free tool NSIS is not here.
+function New-Setup([string]$Folder) {
+    if (-not $MakeNsis) { Write-Warning 'No installer was made: NSIS (makensis.exe) is not here; give its path with -MakeNsis.'; return }
+    Write-Host "== Installer in $Folder"
+    & (Join-Path $repo 'deploy\installer\Build-Installer.ps1') -Version $Version -ProgramFolder $program -OutFile (Join-Path $Folder "PEMS-Setup-$Version.exe") `
+        -MakeNsis $MakeNsis | Out-Host
 }
 
 if ($SetupOnly) {
     if (-not (Test-Path (Join-Path $program 'pems-list.json'))) { throw "The program folder is not signed yet: $program" }
-    New-Setup "PEMS-Setup-$Version.exe"
+    New-Setup $release
     return
 }
 
@@ -80,7 +77,7 @@ try {
 
     # ---- one build
     Invoke-Step 'Program' {
-        dotnet publish PEMS.Web/PEMS.Web.csproj -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable `
+        dotnet publish PEMS.Web/PEMS.Web.csproj -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable -p:PemsEnv=production `
             "-p:PathMap=$repo=/_/" -o $program --nologo -v minimal   # the folder of this computer stands in no library
     }
     Copy-Item (Join-Path $repo 'THIRD-PARTY-NOTICES.txt') $program
@@ -89,7 +86,7 @@ try {
     $changes = python -X utf8 tools/release/changes.py
     if ($LASTEXITCODE -ne 0) { throw 'The list of changes could not be made.' }
     [System.IO.File]::WriteAllLines((Join-Path $release 'changes.md'), [string[]]$changes)
-    New-Setup "PEMS-Setup-$Version-unsigned.exe"
+    New-Setup (Join-Path $release 'trial')
 }
 finally { Pop-Location }
 

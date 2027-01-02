@@ -6,7 +6,7 @@ namespace PEMS.Web.Security;
 /// Written by hand, because the middleware of the framework does not compile with the packages of this project.</summary>
 public static class TrustedProxies
 {
-    /// <summary>The networks the proxies send from, as CIDR with commas (10.0.0.5/32, 10.1.0.0/16). Left empty, every sender is believed.</summary>
+    /// <summary>The networks the proxies send from, as CIDR with commas (192.0.2.5/32, 198.51.100.0/24). Left empty, every sender is believed.</summary>
     public const string Setting = "Security:TrustedProxies";
 
     public static void UseForwardedScheme(this WebApplication app)
@@ -26,7 +26,7 @@ public static class TrustedProxies
     public static IReadOnlyList<IPNetwork> Read(string? setting)
         => (setting ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(part => IPNetwork.TryParse(part, out var network) ? network
-                : throw new InvalidOperationException($"{Setting} has an invalid network '{part}' (use CIDR, e.g. 10.0.0.5/32).")).ToList();
+                : throw new InvalidOperationException($"{Setting} has an invalid network '{part}' (use CIDR, e.g. 192.0.2.5/32).")).ToList();
 
     public static bool Trusts(IReadOnlyList<IPNetwork> proxies, IPAddress? sender)
     {

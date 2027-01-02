@@ -48,6 +48,34 @@ public static class ProductLines
         return true;
     }
 
+    /// <summary>Writes one line of a definition by its path: a new one (<paramref name="adds"/>; an item of a list after the one named, empty: first, null:
+    /// last), another value, or none (null). False when a new line is there already, any other one is not, or the value has another name than its
+    /// place.</summary>
+    public static bool Write(JsonObject root, string path, JsonNode? value, bool adds, string? after = null)
+    {
+        var names = JsonPointer.Segments(path);
+        var holder = names.SkipLast(1).Aggregate((JsonNode?)root, At);
+        if (names.Count == 0 || holder is null || (At(holder, names[^1]) is not null) == adds) return false;
+        if (holder is JsonObject here)
+        {
+            if (value is null) here.Remove(names[^1]); else here[names[^1]] = value.DeepClone();
+            return true;
+        }
+        var list = (JsonArray)holder;
+        var at = adds ? after switch { null => list.Count, "" => 0, _ => IndexOf(list, after) + 1 } : IndexOf(list, names[^1]);
+        if (adds && (NameOf(value) != names[^1] || (at == 0 && after is { Length: > 0 }))) return false;
+        if (!adds) list.RemoveAt(at);
+        if (value is not null) list.Insert(at, value.DeepClone());
+        return true;
+    }
+
+    public static JsonNode? ValueAt(JsonObject root, string path) => JsonPointer.Segments(path).Aggregate((JsonNode?)root, At);
+
+    /// <summary>The item before this one in its list, empty for the first; null when it is no item of a list.</summary>
+    public static string? Before(JsonObject root, string path)
+        => JsonPointer.Segments(path) is { Count: > 0 } names && names.SkipLast(1).Aggregate((JsonNode?)root, At) is JsonArray list
+            && IndexOf(list, names[^1]) is >= 0 and var at ? at == 0 ? "" : NameOf(list[at - 1]) : null;
+
     private static void Put(JsonArray list, JsonArray product, string name, JsonNode? wanted)
     {
         var at = IndexOf(list, name);

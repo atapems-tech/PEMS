@@ -16,11 +16,21 @@ decides what the next run is:
 | `FirstRun` | no history, no tables: empty database | yes - installs the whole schema |
 | `UpdateAvailable` | history exists, shipped migrations are missing | yes - applies only the missing ones |
 | `UpToDate` | every shipped migration is applied | nothing to do |
-| `UnmanagedSchema` | tables exist but there is no history (not created by this migrator) | **never** - reported, left untouched |
+| `UnmanagedSchema` | tables exist but there is no history (not created by this migrator) | **never** - reported, left untouched; an administrator can take it up (below) |
 | `DatabaseNewerThanApplication` | history holds migrations this build does not know | **never** - deploy the matching/newer build |
 | `Unreachable` | server or database cannot be reached | no |
 
 Every attempt is written to `DatabaseUpdateRuns` (trigger, mode, from/to migration, result, error, who).
+
+## Take up a database without history
+
+A database restored without `__EFMigrationsHistory` is taken up by a confirmed action, never by itself:
+
+1. Use the version of the program the database belongs to. Start it once with `Database__MigrateOnStartup=false`: then it opens and installs nothing.
+2. Admin > Database Update > "Take up a restored database without history", confirm, press Take up.
+3. The program compares: the last run in `DatabaseUpdateRuns` names the newest migration of this version, and every table and column of this version is there
+   with its type. Then it writes the history and nothing else. If not, it says what differs, and a complete backup has to be restored.
+4. Set `Database__MigrateOnStartup` back and start again; an update to a newer version follows as always.
 
 ## Before the first table
 
@@ -139,7 +149,7 @@ upgrade from (keep at least the last three, N-2). A release is its **migration s
 2. fills every table it can with one representative row (generic, from the catalog: required columns, parents before
    children; a refused table is reported, at least 60 % must take a row);
 3. updates it with the real `DatabaseUpdateService`;
-4. checks that nothing is pending, no table lost rows, and the schema (tables, columns, keys, indexes, foreign keys,
+4. checks that nothing is pending, no table lost rows, no column has other values unless a migration names it (`TableFingerprints`), and the schema (tables, columns, keys, indexes, foreign keys,
    checks, defaults, modules, full-text) equals a fresh install's.
 
 It also proves the rollback point: a failed pre-update backup stops the update and leaves the database unchanged, and
@@ -173,6 +183,8 @@ comm -23 <(git ls-files PEMS.Migrations/Migrations | ids | awk -v l="<lastMigrat
 An update is rolled back by restoring the pre-update backup and deploying the previous application version.
 With `BackupBeforeUpdate=true` the file is `<database>_preupdate_<yyyyMMdd_HHmmss>.bak` (UTC) in `BackupDirectory` or
 the instance's default backup folder; Admin > Database Update shows it in the run history and the log names it.
+With a data folder (`Data__Directory`) the backup holds the files too and stands on the page of the backups:
+[BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md). The steps below are for an installation without one.
 
 1. Stop the application (or the container) so nothing writes to the database.
 2. On the SQL Server (sqlcmd or SSMS, as a login allowed to restore):
@@ -186,5 +198,5 @@ the instance's default backup folder; Admin > Database Update shows it in the ru
 3. Deploy the previous application version and start it. Its startup check sees an up-to-date database
    (`/health/database` = 200). Starting the new version again would simply re-apply the update.
 
-The backups are not deleted automatically; remove old ones by hand once the update has been accepted. A login that may
+Without a data folder the backups are not deleted automatically; remove old ones by hand once the update has been accepted. A login that may
 not back up (shared hosting) keeps `BackupBeforeUpdate=false` and takes the host's backup before an update.

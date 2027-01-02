@@ -27,7 +27,7 @@ public static class StartGate
 
     public static async Task AnswerAsync(HttpContext http, ProgramStart.Step now)
     {
-        var seconds = (now.State == StartState.Stopped ? 30 : 5).ToString(CultureInfo.InvariantCulture);
+        var seconds = (now.State is StartState.Stopped or StartState.Restoring ? 30 : 5).ToString(CultureInfo.InvariantCulture);
         http.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
         http.Response.Headers.RetryAfter = seconds;
         http.Response.Headers.CacheControl = "no-store";
@@ -55,13 +55,16 @@ public static class StartGate
     private static Dictionary<string, object> Parts(ProgramStart.Step now) => new()
     {
         ["told"] = new { text = now.Told },
-        ["next"] = new { text = DefaultTexts.Text(now.State == StartState.Stopped ? "start.next.stopped" : "start.next") },
+        ["next"] = new { text = DefaultTexts.Text(now.State switch
+        {
+            StartState.Stopped => "start.next.stopped", StartState.Restoring => "start.next.restoring", _ => "start.next"
+        }) },
         ["steps"] = new { steps = Steps(now) },
     };
 
     private static List<Step> Steps(ProgramStart.Step now)
     {
-        if (now.State == StartState.Stopped) return [];
+        if (now.State is StartState.Stopped or StartState.Restoring) return [];
         var at = now.State == StartState.Updating ? 1 : 0;
         return new[] { "database", "update", "open" }.Select((name, place) => new Step
         {

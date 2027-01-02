@@ -23,7 +23,8 @@
         "required": true,
         "choices": [
           { "slug": "admin-recovery", "title": { "en": "Recovery of an administrator account", "fa": "بازیابی حساب مدیر" }, "value": "AdminRecovery" },
-          { "slug": "password-help", "title": { "en": "Help with a forgotten password", "fa": "کمک برای گذرواژه‌ی فراموش‌شده" }, "value": "PasswordHelp" }
+          { "slug": "password-help", "title": { "en": "Help with a forgotten password", "fa": "کمک برای گذرواژه‌ی فراموش‌شده" }, "value": "PasswordHelp" },
+          { "slug": "first-administrator", "title": { "en": "First administrator of the installation", "fa": "نخستین مدیر سامانه" }, "value": "FirstAdministrator" }
         ]
       },
       {
@@ -41,6 +42,7 @@
             "title": { "en": "Request on the page of the forgotten password", "fa": "درخواست از صفحه‌ی فراموشی گذرواژه" },
             "value": "ForgotPassword"
           },
+          { "slug": "setup-code", "title": { "en": "Setup code", "fa": "کد راه‌اندازی" }, "value": "SetupCode" },
           { "slug": "unknown", "title": { "en": "Unknown", "fa": "نامشخص" }, "value": "Unknown" }
         ]
       },

@@ -19,7 +19,10 @@
       ],
       "parts": {
         "actions": {
-          "component": "content-blocks"
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/server-settings"
+          }
         },
         "checks": {
           "component": "table"
